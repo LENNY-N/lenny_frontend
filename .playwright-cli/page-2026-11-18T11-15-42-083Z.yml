@@ -1,0 +1,93 @@
+- generic [ref=f1e3]:
+  - complementary "Admin Console navigation" [ref=f1e4]:
+    - generic [ref=f1e5]:
+      - generic [ref=f1e6]:
+        - link "LENNY Admin Console Home" [ref=f1e7] [cursor=pointer]:
+          - /url: /admin
+          - generic [aria-hidden] [ref=f1e8]: L
+          - generic [ref=f1e9]: LENNY
+        - generic [ref=f1e10]: CONSOLE
+      - navigation "Primary admin sections" [ref=f1e11]:
+        - link "Overview" [ref=f1e12] [cursor=pointer]:
+          - /url: /admin
+        - link "Users" [ref=f1e20] [cursor=pointer]:
+          - /url: /admin/users
+        - link "Verifications" [ref=f1e27] [cursor=pointer]:
+          - /url: /admin/verifications
+        - link "Jobs" [ref=f1e33] [cursor=pointer]:
+          - /url: /admin/jobs
+        - link "Posting Fees" [ref=f1e39] [cursor=pointer]:
+          - /url: /admin/payments
+        - link "Support & Moderation" [ref=f1e44] [cursor=pointer]:
+          - /url: /admin/support
+        - link "Notifications" [ref=f1e50] [cursor=pointer]:
+          - /url: /notifications
+        - link "Settings" [ref=f1e56] [cursor=pointer]:
+          - /url: /admin/settings
+    - generic [ref=f1e62]:
+      - generic [ref=f1e63]:
+        - generic [aria-hidden] [ref=f1e64]: OA
+        - generic [ref=f1e65]:
+          - generic [ref=f1e66]: ops.admin
+          - generic [ref=f1e67]: ops.admin@lenny.et
+      - button "Log Out" [ref=f1e68] [cursor=pointer]
+  - generic [ref=f1e70]:
+    - banner [ref=f1e71]:
+      - generic [ref=f1e72]: Platform › Posting Fee Metrics
+      - generic [ref=f1e74]:
+        - generic [ref=f1e75]: System Active · Addis Ababa HQ
+        - link "Notifications" [ref=f1e76] [cursor=pointer]:
+          - /url: /notifications
+        - group "Language switcher" [ref=f1e80]:
+          - button "EN" [pressed] [ref=f1e81] [cursor=pointer]
+          - button "አማ" [ref=f1e82] [cursor=pointer]
+    - main [ref=f1e83]:
+      - generic [ref=f1e84]:
+        - generic [ref=f1e85]:
+          - generic [ref=f1e86]:
+            - generic [ref=f1e87]:
+              - generic [ref=f1e88]:
+                - heading "Posting Fee Payments" [level=1] [ref=f1e89]
+                - generic [ref=f1e90]: LIVE LEDGER
+              - paragraph [ref=f1e91]: Track authoritative posting fee status aggregates and immutable audit ledger events across Addis Ababa job broadcasts.
+            - button "Refresh Ledger" [ref=f1e93] [cursor=pointer]
+          - note "Posting fee scope policy" [ref=f1e95]:
+            - generic [ref=f1e100]:
+              - generic [ref=f1e101]:
+                - paragraph [ref=f1e102]: LENNY Marketplace Policy Note
+                - generic [ref=f1e103]: JOB POSTING FEES ONLY
+              - paragraph [ref=f1e104]: This console tracks upfront open Job Posting Fees only. Direct 1-on-1 provider invitations require no posting fee, and customer-to-provider service pricing is settled independently upon verified completion outside the platform.
+        - generic "Loading posting fee metrics" [ref=f1e105]:
+          - status "Loading posting fee metrics" [ref=f1e106]
+        - generic [ref=f1e109]:
+          - generic [ref=f1e110]:
+            - generic [ref=f1e112]:
+              - heading "Posting Fee Audit Events" [level=2] [ref=f1e113]
+              - paragraph [ref=f1e114]: Newest-first activity records from /admin/audit-events filtered by event type or actor UUID.
+            - generic [ref=f1e115]:
+              - generic [ref=f1e116]:
+                - generic [ref=f1e117]:
+                  - generic [ref=f1e118]: Event Type
+                  - textbox "Event Type" [ref=f1e119]:
+                    - /placeholder: e.g. POSTING_FEE_PAID
+                - generic [ref=f1e120]:
+                  - generic [ref=f1e121]: Actor Account ID
+                  - textbox "Actor Account ID" [ref=f1e122]:
+                    - /placeholder: Actor UUID (optional)
+                - generic [ref=f1e123]:
+                  - button "Apply Filters" [ref=f1e124] [cursor=pointer]
+                  - button "Reset" [ref=f1e126] [cursor=pointer]
+              - group "Posting fee event presets" [ref=f1e128]:
+                - button "All Recorded Events" [pressed] [ref=f1e129] [cursor=pointer]
+                - button "Posting Fee Paid" [ref=f1e130] [cursor=pointer]
+                - button "Posting Fee Initiated" [ref=f1e131] [cursor=pointer]
+                - button "Posting Fee Failed" [ref=f1e132] [cursor=pointer]
+                - button "Request Published" [ref=f1e133] [cursor=pointer]
+          - complementary "Posting fee event inspector" [ref=f1e138]:
+            - generic [ref=f1e139]:
+              - generic [ref=f1e141]:
+                - heading "Audit Event Record" [level=2] [ref=f1e142]
+                - paragraph [ref=f1e143]: Verified ledger metadata for selected posting fee activity
+              - generic [ref=f1e145]:
+                - heading "Select an event row" [level=3] [ref=f1e146]
+                - paragraph [ref=f1e147]: Choose any record from the ledger table to inspect its subject and actor identifiers.

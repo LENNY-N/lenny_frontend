@@ -1,0 +1,163 @@
+- generic [ref=f2e3]:
+  - complementary "Admin Console navigation" [ref=f2e4]:
+    - generic [ref=f2e5]:
+      - generic [ref=f2e6]:
+        - link "LENNY Admin Console Home" [ref=f2e7] [cursor=pointer]:
+          - /url: /admin
+          - generic [aria-hidden] [ref=f2e8]: L
+          - generic [ref=f2e9]: LENNY
+        - generic [ref=f2e10]: CONSOLE
+      - navigation "Primary admin sections" [ref=f2e11]:
+        - link "Overview" [ref=f2e12] [cursor=pointer]:
+          - /url: /admin
+        - link "Users" [ref=f2e20] [cursor=pointer]:
+          - /url: /admin/users
+        - link "Verifications" [ref=f2e27] [cursor=pointer]:
+          - /url: /admin/verifications
+        - link "Jobs" [ref=f2e33] [cursor=pointer]:
+          - /url: /admin/jobs
+        - link "Posting Fees" [ref=f2e39] [cursor=pointer]:
+          - /url: /admin/payments
+        - link "Support & Moderation" [ref=f2e44] [cursor=pointer]:
+          - /url: /admin/support
+        - link "Notifications" [ref=f2e50] [cursor=pointer]:
+          - /url: /notifications
+        - link "Settings" [ref=f2e56] [cursor=pointer]:
+          - /url: /admin/settings
+    - generic [ref=f2e62]:
+      - generic [ref=f2e63]:
+        - generic [aria-hidden] [ref=f2e64]: OA
+        - generic [ref=f2e65]:
+          - generic [ref=f2e66]: ops.admin
+          - generic [ref=f2e67]: ops.admin@lenny.et
+      - button "Log Out" [ref=f2e68] [cursor=pointer]
+  - generic [ref=f2e70]:
+    - banner [ref=f2e71]:
+      - generic [ref=f2e72]: Platform › Support & Moderation
+      - generic [ref=f2e74]:
+        - generic [ref=f2e75]: System Active · Addis Ababa HQ
+        - link "Notifications" [ref=f2e76] [cursor=pointer]:
+          - /url: /notifications
+        - group "Language switcher" [ref=f2e80]:
+          - button "EN" [pressed] [ref=f2e81] [cursor=pointer]
+          - button "አማ" [ref=f2e82] [cursor=pointer]
+    - main [ref=f2e83]:
+      - generic [ref=f2e84]:
+        - generic [ref=f2e85]:
+          - generic [ref=f2e87]:
+            - generic [ref=f2e88]:
+              - heading "Support, Reports & Feedback Moderation" [level=1] [ref=f2e89]
+              - generic [ref=f2e90]: Addis Ababa Operations Queue
+            - paragraph [ref=f2e91]: Review customer and provider support cases, moderate user reports, and control public feedback visibility.
+          - tablist "Moderation and support queues" [ref=f2e92]:
+            - tab "Support & Dispute Cases" [selected] [ref=f2e93] [cursor=pointer]
+            - tab "User Reports Queue" [ref=f2e94] [cursor=pointer]
+            - tab "Feedback Moderation" [ref=f2e95] [cursor=pointer]
+        - tabpanel "Support & Dispute Cases" [ref=f2e96]:
+          - generic [ref=f2e97]:
+            - generic [ref=f2e98]:
+              - generic [ref=f2e99]:
+                - heading "Support & Dispute Cases" [level=2] [ref=f2e100]
+                - paragraph [ref=f2e101]: 2 matching cases
+              - group "Support case status filter" [ref=f2e102]:
+                - button "All Statuses" [pressed] [ref=f2e103] [cursor=pointer]
+                - button "Open" [ref=f2e104] [cursor=pointer]
+                - button "In Review" [ref=f2e105] [cursor=pointer]
+                - button "Resolved" [ref=f2e106] [cursor=pointer]
+                - button "Closed" [ref=f2e107] [cursor=pointer]
+            - table [ref=f2e123]:
+              - rowgroup [ref=f2e124]:
+                - row [ref=f2e125]:
+                  - columnheader "Case ID" [ref=f2e126]
+                  - columnheader "Type" [ref=f2e127]
+                  - columnheader "Linked Entity" [ref=f2e128]
+                  - columnheader "Status" [ref=f2e129]
+                  - columnheader "Opened (EAT)" [ref=f2e130]
+                  - columnheader "Action" [ref=f2e131]
+              - rowgroup [ref=f2e132]:
+                - row [ref=f2e133]:
+                  - cell "sup-1042 22222222-2222-2222-2222-222222222222" [ref=f2e134]:
+                    - generic [ref=f2e135]: sup-1042
+                    - generic [ref=f2e136]: 22222222-2222-2222-2222-222222222222
+                  - cell "Booking Dispute" [ref=f2e137]
+                  - 'cell "Booking: book-1024" [ref=f2e139]'
+                  - cell "In Review" [ref=f2e140]
+                  - cell "17 Nov 2026, 12:00" [ref=f2e142]
+                  - cell [ref=f2e143]:
+                    - button "Review case sup-1042" [active] [ref=f2e144] [cursor=pointer]:
+                      - generic [ref=f2e145]: Review Case
+                - row [ref=f2e146]:
+                  - cell "sup-1038 11111111-1111-1111-1111-111111111111" [ref=f2e147]:
+                    - generic [ref=f2e148]: sup-1038
+                    - generic [ref=f2e149]: 11111111-1111-1111-1111-111111111111
+                  - cell "Support" [ref=f2e150]
+                  - 'cell "Request: req-1018" [ref=f2e152]'
+                  - cell "Open" [ref=f2e153]
+                  - cell "16 Nov 2026, 14:00" [ref=f2e155]
+                  - cell [ref=f2e156]:
+                    - button "Review case sup-1038" [ref=f2e157] [cursor=pointer]:
+                      - generic [ref=f2e158]: Review Case
+            - generic [ref=f2e159]:
+              - generic [ref=f2e160]: Page 1 of 1 · 2 total cases
+              - generic [ref=f2e161]:
+                - button "Previous" [disabled] [ref=f2e162]
+                - button "Next" [disabled] [ref=f2e164]
+          - complementary "Support case review inspector" [ref=f2e112]:
+            - generic [ref=f2e113]:
+              - generic [ref=f2e114]:
+                - generic [ref=f2e115]:
+                  - heading "Case Review Drawer" [level=2] [ref=f2e116]
+                  - paragraph [ref=f2e117]: Administrative outcome & private internal notes
+                - generic [ref=f2e166]: In Review
+              - generic [ref=f2e118]:
+                - generic [ref=f2e167]:
+                  - generic [ref=f2e168]:
+                    - generic [ref=f2e169]: Case ID
+                    - generic [ref=f2e170]: sup-1042
+                  - generic [ref=f2e171]:
+                    - generic [ref=f2e172]: Type
+                    - generic [ref=f2e173]: Booking Dispute
+                  - generic [ref=f2e174]:
+                    - generic [ref=f2e175]: Creator Account
+                    - generic [ref=f2e176]: 22222222-2222-2222-2222-222222222222
+                    - link "Inspect Creator Account" [ref=f2e177] [cursor=pointer]:
+                      - /url: /admin/users?accountId=22222222-2222-2222-2222-222222222222
+                  - generic [ref=f2e178]:
+                    - generic [ref=f2e179]: Assigned Admin
+                    - generic [ref=f2e180]: acc-admin-e2e-0001
+                  - generic [ref=f2e181]:
+                    - generic [ref=f2e182]: Booking ID
+                    - generic [ref=f2e183]: book-1024
+                  - generic [ref=f2e184]:
+                    - generic [ref=f2e185]: Request ID
+                    - generic [ref=f2e186]: req-1024
+                  - generic [ref=f2e187]:
+                    - generic [ref=f2e188]: Resolved At (EAT)
+                    - generic [ref=f2e189]: —
+                  - generic [ref=f2e190]:
+                    - generic [ref=f2e191]: Last Updated (EAT)
+                    - generic [ref=f2e192]: 18 Nov 2026, 11:00
+                - generic [ref=f2e193]:
+                  - text: Submitted Description
+                  - paragraph [ref=f2e194]: Ball valve replacement scope clarification requested in Bole.
+                - generic [ref=f2e195]: Recording a support or dispute review updates the case status, private internal note, and administrative resolution outcome only. Platform resolution performs no payment reversal or financial settlement and does not automatically transition an UNDER_REVIEW booking.
+                - generic [ref=f2e196]:
+                  - generic [ref=f2e197]:
+                    - generic [ref=f2e198]: Case Status
+                    - combobox "Case Status" [ref=f2e199]:
+                      - option "OPEN"
+                      - option "IN_REVIEW" [selected]
+                      - option "RESOLVED"
+                      - option "CLOSED"
+                  - generic [ref=f2e200]:
+                    - generic [ref=f2e201]:
+                      - generic [ref=f2e202]: Internal Admin Note (Private)
+                      - generic [ref=f2e203]: Admin-Only
+                    - textbox "Internal Admin Note (Private)" [ref=f2e204]:
+                      - /placeholder: Private administrative notes (omitted from customer/provider projections)...
+                      - text: Provider confirmed warranty follow-up window.
+                  - generic [ref=f2e205]:
+                    - generic [ref=f2e206]: Resolution Outcome
+                    - textbox "Resolution Outcome" [ref=f2e207]:
+                      - /placeholder: Official administrative outcome recorded for this case...
+                  - button "Save Case Review" [ref=f2e208] [cursor=pointer]

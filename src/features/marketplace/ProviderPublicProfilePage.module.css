@@ -1,0 +1,554 @@
+.page {
+  padding-block: var(--space-6) var(--space-16);
+}
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-label-size);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .breadcrumbLink:hover {
+    color: var(--color-brand-primary);
+  }
+}
+
+.breadcrumbCurrent {
+  color: var(--color-text-primary);
+}
+
+.skeletonHero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.skeletonHeroBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Hero Card */
+.heroCard {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+@media (min-width: 1024px) {
+  .heroCard {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-8);
+  }
+}
+
+.heroGlow {
+  position: absolute;
+  top: -64px;
+  right: -64px;
+  width: 240px;
+  height: 240px;
+  border-radius: var(--radius-full);
+  background-color: rgba(171, 239, 235, 0.35);
+  filter: blur(32px);
+  pointer-events: none;
+}
+
+.heroLeft {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .heroLeft {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.avatarWrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+}
+
+.verifiedEmblem {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-success-bg);
+  color: var(--color-success-ink-strong);
+  font-size: var(--text-body-size);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-xs);
+  border: 2px solid var(--color-bg-surface);
+}
+
+.heroIdentity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.heroTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.heroTitle {
+  font-size: clamp(1.375rem, 2.2vw, var(--text-h2-size));
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.heroShortCode {
+  font-size: var(--text-body-size);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.verificationCaption {
+  font-size: var(--text-label-size);
+  font-weight: 500;
+  color: var(--color-brand-primary);
+}
+
+.heroBio {
+  max-width: 60ch;
+  font-size: var(--text-body-size);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.heroBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-1);
+}
+
+.ratingChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 221, 184, 0.45);
+  color: var(--color-warning-ink);
+  font-size: var(--text-label-size);
+}
+
+.starGlyph {
+  color: #b76e00;
+}
+
+.metaItem {
+  font-size: var(--text-label-size);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.heroStatsBox {
+  position: relative;
+  background-color: rgba(238, 244, 255, 0.75);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  gap: var(--space-5);
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .heroStatsBox {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2);
+  }
+}
+
+.statRow {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+  .statRow {
+    align-items: flex-end;
+  }
+}
+
+.statLabel {
+  font-size: var(--text-eyebrow-size);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary);
+}
+
+.statValue {
+  font-size: var(--text-h3-size);
+  font-weight: 700;
+  color: var(--color-brand-primary);
+}
+
+/* Two-Column Workspace */
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .twoCol {
+    grid-template-columns: minmax(0, 8fr) minmax(300px, 4fr);
+    gap: var(--space-8);
+  }
+}
+
+.mainCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.sectionCard {
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .sectionCard {
+    padding: var(--space-8);
+  }
+}
+
+.sectionHeadingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sectionHeading {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.sectionSubMeta {
+  font-size: var(--text-label-size);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.prose {
+  font-size: var(--text-body-size);
+  line-height: 1.62;
+  color: var(--color-text-secondary);
+}
+
+.categoryTagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.skillChipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.skillPill {
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  font-size: var(--text-label-size);
+  font-weight: 500;
+}
+
+.availabilityList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.availabilityRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+}
+
+.dayName {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.timeWindow {
+  font-weight: 600;
+  color: var(--color-brand-primary);
+}
+
+.mutedNote {
+  font-size: var(--text-body-size);
+  color: var(--color-text-muted);
+}
+
+.scheduleHintNote {
+  font-size: var(--text-eyebrow-size);
+  font-weight: 600;
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+
+/* Reviews */
+.reviewsHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.reviewScoreSummary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.reviewList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.reviewCard {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: rgba(238, 244, 255, 0.45);
+  border: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.reviewCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.reviewerName {
+  font-size: var(--text-body-size);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.reviewDate {
+  font-size: var(--text-eyebrow-size);
+  color: var(--color-text-muted);
+}
+
+.reviewStars {
+  color: #b76e00;
+  letter-spacing: 0.04em;
+}
+
+.reviewComment {
+  font-size: var(--text-body-size);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.reviewsPagination {
+  padding-top: var(--space-2);
+}
+
+/* Right Sidebar */
+.sideCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .sideCol {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-6));
+  }
+}
+
+.bookingCard {
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.bookingCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bookingEyebrow {
+  font-size: var(--text-eyebrow-size);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-success-ink);
+}
+
+.bookingTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.priceBox {
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background-color: rgba(238, 244, 255, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.priceValue {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--color-brand-primary);
+}
+
+.priceDisclaimer {
+  font-size: var(--text-eyebrow-size);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.coverageBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.coverageTitle {
+  font-size: var(--text-label-size);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.coverageValue {
+  font-size: var(--text-caption-size);
+  color: var(--color-text-secondary);
+}
+
+.sidebarSlots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.slotPill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+  font-size: var(--text-label-size);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.ctaStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.safeHireCard {
+  background-color: var(--color-bg-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.safeHireTitle {
+  font-size: var(--text-body-size);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.safeHireList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-caption-size);
+  color: var(--color-text-secondary);
+  list-style: disc;
+  padding-left: var(--space-4);
+}

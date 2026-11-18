@@ -1,0 +1,621 @@
+.page {
+  padding-block: var(--space-8) var(--space-16);
+}
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.skeletonWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.skeletonHero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Welcome Section */
+.welcomeSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.welcomeTopRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .welcomeTopRow {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.welcomeTitle {
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-lh);
+  letter-spacing: var(--text-display-tracking);
+  font-weight: 700;
+  color: var(--color-text-hero);
+}
+
+.welcomePrompt {
+  margin-top: var(--space-1);
+  font-size: var(--text-body-size);
+  color: var(--color-text-secondary);
+}
+
+.districtPillRow {
+  display: flex;
+  align-items: center;
+}
+
+.districtPill,
+.districtSetupPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 6px var(--space-4);
+  border-radius: var(--radius-full);
+  font-size: var(--text-caption-size);
+  font-weight: 500;
+}
+
+.districtPill {
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-default);
+  box-shadow: var(--shadow-xs);
+}
+
+.districtName {
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.districtDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-success-ink);
+  flex-shrink: 0;
+}
+
+.districtSetupPill {
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning-ink);
+  border: 1px solid var(--color-warning-bg);
+  font-weight: 600;
+}
+
+/* Readiness Banner */
+.readinessBanner {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  box-shadow: var(--shadow-xs);
+}
+
+@media (min-width: 768px) {
+  .readinessBanner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.readinessWarning {
+  background-color: var(--color-warning-soft);
+  border: 1px solid var(--color-warning-bg);
+}
+
+.readinessInfo {
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-default);
+}
+
+.readinessBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 70ch;
+}
+
+.readinessBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.readinessTitle {
+  font-size: var(--text-h2-size);
+  line-height: var(--text-h2-lh);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.readinessDesc {
+  font-size: var(--text-body-size);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.checklist {
+  margin-top: var(--space-1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.checkItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.readinessAction {
+  flex-shrink: 0;
+}
+
+/* Primary Actions (2-Col Equal Cards matching Figma Page 3) */
+.actionsSection {
+  display: block;
+}
+
+.actionsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .actionsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+.primaryActionCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-7);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  box-shadow: var(--shadow-card);
+  transition-property: border-color, box-shadow;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primaryActionCard:hover {
+    border-color: var(--color-brand-aqua);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.actionIconBox {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-brand-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.actionContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.actionTitle {
+  font-size: var(--text-h2-size);
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--color-text-hero);
+}
+
+.actionDesc {
+  margin-top: var(--space-2);
+  font-size: var(--text-body-size);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.actionCtaRow {
+  margin-top: var(--space-1);
+}
+
+/* Section Headers */
+.sectionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sectionHeaderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sectionTitleGroup {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.sectionTitle {
+  font-size: var(--text-h2-size);
+  line-height: var(--text-h2-lh);
+  letter-spacing: var(--text-h2-tracking);
+  font-weight: 700;
+  color: var(--color-text-hero);
+}
+
+.activeCountLabel {
+  font-size: var(--text-caption-size);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sectionSubtitle {
+  margin-top: var(--space-1);
+  font-size: var(--text-body-size);
+  color: var(--color-text-secondary);
+}
+
+.sectionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+  padding-inline: var(--space-1);
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+  color: var(--color-brand-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sectionLink:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Current Jobs Grid (Figma Page 3) */
+.jobsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .jobsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .jobsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.jobCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  box-shadow: var(--shadow-card);
+}
+
+.jobCardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.categoryChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--text-label-size);
+  font-weight: 600;
+}
+
+.jobDescription {
+  font-size: var(--text-h3-size);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-text-hero);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.jobLocationRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-label-size);
+  color: var(--color-text-muted);
+}
+
+.jobDetailWell {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.wellTopRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wellLabel {
+  font-size: var(--text-label-size);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.priceTag {
+  font-size: var(--text-caption-size);
+  font-weight: 700;
+  color: var(--color-brand-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.jobTime {
+  font-size: var(--text-label-size);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.jobFooter {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.cardActionLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+  color: var(--color-brand-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cardActionLink:hover {
+    color: var(--color-brand-primary-hover);
+  }
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* Browse Services Grid (3x2 matching Figma Page 3) */
+.categoriesGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .categoriesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .categoriesGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.categoryCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 76px;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  box-shadow: var(--shadow-xs);
+  transition-property: transform, border-color, box-shadow;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.categoryCard:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .categoryCard:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-brand-aqua);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.categoryIconBox {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-brand-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.categoryBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.categoryName {
+  font-size: var(--text-body-size);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.categoryChevron {
+  font-size: 1.25rem;
+  color: var(--color-text-muted);
+}
+
+/* Recent Activity List (Figma Page 3) */
+.activityListCard {
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.emptyActivityWrap {
+  padding: var(--space-6);
+}
+
+.notificationList {
+  display: flex;
+  flex-direction: column;
+}
+
+.notificationItem + .notificationItem {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.notificationLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  transition-property: background-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .notificationLink:hover {
+    background-color: var(--color-bg-subtle);
+  }
+}
+
+.activityCircle {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.activityCircleUnread {
+  background-color: var(--color-success-soft);
+  color: var(--color-success-ink-strong);
+}
+
+.activityCircleRead {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-brand-primary);
+}
+
+.notificationMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notificationTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.unreadDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-brand-primary);
+  flex-shrink: 0;
+}
+
+.notificationTitle {
+  font-size: var(--text-body-size);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.notificationMessage {
+  font-size: var(--text-caption-size);
+  color: var(--color-text-secondary);
+}
+
+.notificationTime {
+  font-size: var(--text-label-size);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.activityArrow {
+  font-size: 1rem;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}

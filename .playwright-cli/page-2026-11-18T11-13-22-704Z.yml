@@ -1,0 +1,61 @@
+- generic [ref=f4e4]:
+  - banner [ref=f4e5]:
+    - generic [ref=f4e6]:
+      - button "Open admin navigation" [ref=f4e7] [cursor=pointer]
+      - generic [ref=f4e12]: Platform › Posting Fee Metrics
+    - generic [ref=f4e13]:
+      - link "Notifications" [ref=f4e14] [cursor=pointer]:
+        - /url: /notifications
+      - group "Language switcher" [ref=f4e18]:
+        - button "EN" [pressed] [ref=f4e19] [cursor=pointer]
+        - button "አማ" [ref=f4e20] [cursor=pointer]
+  - main [ref=f4e21]:
+    - generic [ref=f4e22]:
+      - generic [ref=f4e23]:
+        - generic [ref=f4e24]:
+          - generic [ref=f4e25]:
+            - generic [ref=f4e26]:
+              - heading "Posting Fee Payments" [level=1] [ref=f4e27]
+              - generic [ref=f4e28]: LIVE LEDGER
+            - paragraph [ref=f4e29]: Track authoritative posting fee status aggregates and immutable audit ledger events across Addis Ababa job broadcasts.
+          - button "Refresh Ledger" [ref=f4e31] [cursor=pointer]
+        - note "Posting fee scope policy" [ref=f4e33]:
+          - generic [ref=f4e38]:
+            - generic [ref=f4e39]:
+              - paragraph [ref=f4e40]: LENNY Marketplace Policy Note
+              - generic [ref=f4e41]: JOB POSTING FEES ONLY
+            - paragraph [ref=f4e42]: This console tracks upfront open Job Posting Fees only. Direct 1-on-1 provider invitations require no posting fee, and customer-to-provider service pricing is settled independently upon verified completion outside the platform.
+      - generic "Loading posting fee metrics" [ref=f4e43]:
+        - status "Loading posting fee metrics" [ref=f4e44]
+      - generic [ref=f4e47]:
+        - generic [ref=f4e48]:
+          - generic [ref=f4e50]:
+            - heading "Posting Fee Audit Events" [level=2] [ref=f4e51]
+            - paragraph [ref=f4e52]: Newest-first activity records from /admin/audit-events filtered by event type or actor UUID.
+          - generic [ref=f4e53]:
+            - generic [ref=f4e54]:
+              - generic [ref=f4e55]:
+                - generic [ref=f4e56]: Event Type
+                - textbox "Event Type" [ref=f4e57]:
+                  - /placeholder: e.g. POSTING_FEE_PAID
+              - generic [ref=f4e58]:
+                - generic [ref=f4e59]: Actor Account ID
+                - textbox "Actor Account ID" [ref=f4e60]:
+                  - /placeholder: Actor UUID (optional)
+              - generic [ref=f4e61]:
+                - button "Apply Filters" [ref=f4e62] [cursor=pointer]
+                - button "Reset" [ref=f4e64] [cursor=pointer]
+            - group "Posting fee event presets" [ref=f4e66]:
+              - button "All Recorded Events" [pressed] [ref=f4e67] [cursor=pointer]
+              - button "Posting Fee Paid" [ref=f4e68] [cursor=pointer]
+              - button "Posting Fee Initiated" [ref=f4e69] [cursor=pointer]
+              - button "Posting Fee Failed" [ref=f4e70] [cursor=pointer]
+              - button "Request Published" [ref=f4e71] [cursor=pointer]
+        - complementary "Posting fee event inspector" [ref=f4e76]:
+          - generic [ref=f4e77]:
+            - generic [ref=f4e79]:
+              - heading "Audit Event Record" [level=2] [ref=f4e80]
+              - paragraph [ref=f4e81]: Verified ledger metadata for selected posting fee activity
+            - generic [ref=f4e83]:
+              - heading "Select an event row" [level=3] [ref=f4e84]
+              - paragraph [ref=f4e85]: Choose any record from the ledger table to inspect its subject and actor identifiers.

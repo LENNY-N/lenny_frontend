@@ -1,0 +1,123 @@
+.detectorBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-default);
+  background-color: var(--color-bg-subtle);
+}
+
+.detectorHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.detectorLabel {
+  font-size: var(--text-body-size);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.detectorMeta {
+  font-size: var(--text-label-size);
+  color: var(--color-text-secondary);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 88px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-default);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-body-size);
+  line-height: 1.5;
+  resize: vertical;
+  transition-property: border-color, box-shadow;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 3px var(--color-brand-soft);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.charHint {
+  font-size: var(--text-label-size);
+  color: var(--color-text-muted);
+}
+
+.errorText {
+  font-size: var(--text-caption-size);
+  color: var(--color-danger-ink);
+  font-weight: 500;
+}
+
+.suggestionCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-brand-aqua);
+  background-color: var(--color-bg-surface);
+}
+
+.suggestionTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.suggestionBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.suggestionName {
+  font-size: var(--text-h3-size);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.suggestionBilingual {
+  font-size: var(--text-caption-size);
+  color: var(--color-text-secondary);
+}
+
+.suggestionExplanation {
+  font-size: var(--text-body-size);
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.suggestionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.disclaimer {
+  font-size: var(--text-label-size);
+  color: var(--color-text-muted);
+}

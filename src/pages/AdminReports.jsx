@@ -1,0 +1,83 @@
+import { useCallback, useEffect, useState } from "react";
+import { useT, useLanguage } from "../utils/language.js";
+import { listAdminReports, reviewReport } from "../api/admin.js";
+import { requestError } from "../utils/requestErrors.js";
+import { when } from "../utils/jobText.js";
+const STATUSES = ["OPEN", "IN_REVIEW", "RESOLVED", "DISMISSED"];
+const LABEL = { OPEN: "Open", IN_REVIEW: "In review", RESOLVED: "Resolved", DISMISSED: "Dismissed" };
+export default function AdminReports() {
+  const t = useT();
+  const [lang] = useLanguage();
+  const [status, setStatus] = useState("OPEN");
+  const [rows, setRows] = useState(null);
+  const [note, setNote] = useState({});
+  const [error, setError] = useState("");
+  const load = useCallback(() => {
+    setRows(null);
+    listAdminReports({ status, size: 50 })
+      .then((p) => setRows(p.items))
+      .catch((e) => {
+        setRows([]);
+        setError(requestError(e, t));
+      });
+  }, [status]);
+  useEffect(load, [load]);
+  async function act(r, next) {
+    setError("");
+    try {
+      await reviewReport(r.id, next, note[r.id]);
+      load();
+    } catch (e) {
+      setError(requestError(e, t));
+    }
+  }
+  return (
+    <div className="ad-page">
+      <div className="mj-tabs" role="tablist">
+        {STATUSES.map((s) => (
+          <button
+            key={s}
+            type="button"
+            role="tab"
+            aria-selected={status === s}
+            className={status === s ? "is-on" : ""}
+            onClick={() => setStatus(s)}
+          >
+            {t(LABEL[s])}
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p className="pj-error" role="alert">
+          {error}
+        </p>
+      )}
+      {rows === null && <p>{t("Loading…")}</p>}
+      {rows && rows.length === 0 && <p>{t("Nothing to review here.")}</p>}
+      {(rows || []).map((r) => (
+        <article key={r.id} className="ad-card">
+          <p>
+            <b>{r.category}</b> · {when(r.createdAt, lang, true)} · {r.relatedEntityType || "—"}
+          </p>
+          <p>{r.description}</p>
+          <p>
+            {t("Reported account")}: {r.reportedAccountId}
+          </p>
+          {r.moderationNote && <p>{r.moderationNote}</p>}
+          <input
+            aria-label={t("Moderation note")}
+            maxLength="1000"
+            placeholder={t("Moderation note")}
+            value={note[r.id] || ""}
+            onChange={(e) => setNote((n) => ({ ...n, [r.id]: e.target.value }))}
+          />{" "}
+          {STATUSES.filter((s) => s !== r.status).map((s) => (
+            <button key={s} type="button" className="fjd-btn" onClick={() => act(r, s)}>
+              {t(LABEL[s])}
+            </button>
+          ))}
+        </article>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,137 @@
+.wk {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+.wk-master {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+.wk-master b {
+  display: block;
+  font-size: 16px;
+  color: #121c28;
+}
+.wk-master small {
+  font-size: 13px;
+  color: #3f4948;
+}
+.wk-switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  background: #bfc8c7;
+  flex: none;
+  transition: background 0.15s;
+}
+.wk-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.wk-switch[aria-checked="true"] {
+  background: #004341;
+}
+.wk-switch[aria-checked="true"]::after {
+  transform: translateX(20px);
+}
+.wk-day {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 16px 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+.wk-day--off .wk-day__name {
+  color: #3f4948;
+  font-weight: 500;
+}
+.wk-day__name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  color: #121c28;
+  padding-top: 6px;
+}
+.wk-ranges {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wk-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wk-range select {
+  padding: 9px 10px;
+  border: 1px solid #bfc8c7;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+}
+.wk-del {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fde8e8;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 600;
+}
+.wk-add {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #e6f2f0;
+  color: #004341;
+  font-size: 13px;
+  font-weight: 600;
+}
+.wk-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.wk-none {
+  padding-top: 8px;
+  color: #3f4948;
+  font-size: 14px;
+}
+.wk-err {
+  color: #b42318;
+  font-size: 13px;
+}
+.wk-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 8px;
+}
+.wk-saved {
+  color: #004341;
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .wk-day {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,336 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import ProposalForm from "../components/ProposalForm.jsx";
+import { useT, useLanguage } from "../utils/language.js";
+import { getCategories, categoryOptions } from "../api/profiles.js";
+import {
+  listInvitations,
+  acceptInvitation,
+  declineInvitation,
+  listProviderBookings,
+  startBooking,
+  reportComplete,
+  rateCustomer,
+} from "../api/providerJobs.js";
+import { openProtectedFile } from "../api/client.js";
+import { openConversation } from "../api/social.js";
+import { requestError } from "../utils/requestErrors.js";
+import { INVITE_TEXT, BOOKING_TEXT, budgetText, when, money } from "../utils/jobText.js";
+const URGENCY_TEXT = { FLEXIBLE: "Flexible", NORMAL: "Normal", URGENT: "Urgent" };
+const hm = (v) => (v ? String(v).slice(0, 5) : "");
+const timeText = (a, b, t) => (a && b ? `${hm(a)} – ${hm(b)}` : a ? hm(a) : t("Any time"));
+function Fact({ label, children }) {
+  return (
+    <div className="pjc-fact">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+export default function ProviderJobs() {
+  const t = useT();
+  const nav = useNavigate();
+  const [lang] = useLanguage();
+  const [tab, setTab] = useState("invitations");
+  const [cats, setCats] = useState([]);
+  const [inv, setInv] = useState(null);
+  const [books, setBooks] = useState(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState("");
+  const [rating, setRating] = useState({});
+  const loadInv = useCallback(
+    () =>
+      listInvitations()
+        .then((p) => setInv(p.items))
+        .catch((e) => {
+          setInv([]);
+          setError(requestError(e, t));
+        }),
+    [],
+  );
+  const loadBooks = useCallback(
+    () =>
+      listProviderBookings()
+        .then((p) => setBooks(p.items))
+        .catch((e) => {
+          setBooks([]);
+          setError(requestError(e, t));
+        }),
+    [],
+  );
+  useEffect(() => {
+    if (tab === "bookings") loadBooks();
+    else loadInv();
+  }, [tab, loadBooks, loadInv]);
+  useEffect(() => {
+    getCategories()
+      .then(setCats)
+      .catch(() => {});
+    loadInv();
+    loadBooks();
+  }, [loadInv, loadBooks]);
+  async function run(name, fn, reload, okText) {
+    setBusy(name);
+    setError("");
+    setNotice("");
+    try {
+      await fn();
+      if (okText) setNotice(t(okText));
+      await reload();
+      return true;
+    } catch (e) {
+      setError(requestError(e, t));
+      return false;
+    } finally {
+      setBusy("");
+    }
+  }
+  const label = (id) => (categoryOptions(cats, lang).find((o) => o.id === id) || {}).label || t("Service");
+  const pendingCount = (inv || []).filter((i) => i.invitationStatus === "PENDING").length;
+  const activeCount = (books || []).filter((b) =>
+    ["CONFIRMED", "IN_PROGRESS", "COMPLETION_PENDING"].includes(b.status),
+  ).length;
+  return (
+    <div className="pmj">
+      <nav className="pmj-crumbs">
+        <Link to="/provider">{t("Dashboard")}</Link>
+        <span>›</span>
+        <b>{t("My Jobs")}</b>
+      </nav>
+      <header className="pmj-head">
+        <div>
+          <h1>{t("My Jobs")}</h1>
+          <p>
+            {pendingCount} {t("Invitation Pending")} · {activeCount} {t("Active Bookings")}
+          </p>
+        </div>
+        <Link to="/find-jobs" className="pmj-find">
+          {t("Find Jobs")}
+        </Link>
+      </header>
+      <div className="pmj-bar">
+        <div className="pmj-tabs" role="tablist">
+          {[
+            ["invitations", "Invitations"],
+            ["bookings", "Bookings"],
+          ].map(([id, name]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              className={tab === id ? "is-on" : ""}
+              onClick={() => setTab(id)}
+            >
+              {t(name)}
+            </button>
+          ))}
+        </div>
+      </div>
+      {error && (
+        <p className="pj-error" role="alert">
+          {error}
+        </p>
+      )}
+      {notice && <p role="status">{notice}</p>}
+      {tab === "invitations" && (
+        <div>
+          {inv === null && <p>{t("Loading…")}</p>}
+          {inv && inv.length === 0 && <p>{t("No invitations yet.")}</p>}
+          {(inv || []).map((i) => (
+            <article key={i.invitationId} className="pmj-card pjc">
+              <div className="pjc-top">
+                <span className="fjd-chip">{label(i.categoryId)}</span>
+                <span className={"pjc-status pjc-status--" + String(i.invitationStatus).toLowerCase()}>
+                  {t(INVITE_TEXT[i.invitationStatus] || i.invitationStatus)}
+                </span>
+                {i.createdAt && (
+                  <span className="pjc-received">
+                    {t("Received")} {when(i.createdAt, lang)}
+                  </span>
+                )}
+              </div>
+              <p className="pjc-desc">{i.description}</p>
+              <dl className="pjc-facts">
+                <Fact label={t("Area")}>{i.generalArea || "—"}</Fact>
+                <Fact label={t("Date")}>{when(i.preferredDate, lang) || "—"}</Fact>
+                <Fact label={t("Time")}>{timeText(i.preferredStartTime, i.preferredEndTime, t)}</Fact>
+                <Fact label={t("Budget")}>{budgetText(i)}</Fact>
+                <Fact label={t("Urgency")}>{i.urgency ? t(URGENCY_TEXT[i.urgency] || i.urgency) : "—"}</Fact>
+              </dl>
+              {i.specialInstructions && (
+                <div className="pjc-note">
+                  <b>{t("Special instructions")}</b>
+                  <p>{i.specialInstructions}</p>
+                </div>
+              )}
+              {(i.attachments || []).length > 0 && (
+                <div className="pjc-files">
+                  <b>{t("Attachments")}</b>
+                  {i.attachments.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className="fjd-link"
+                      onClick={() =>
+                        openProtectedFile(f.downloadPath).catch(() => setError(t("Could not open the file.")))
+                      }
+                    >
+                      {f.originalFilename}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {i.invitationStatus === "PENDING" && (
+                <div className="pjc-actions">
+                  <button
+                    type="button"
+                    className="fjd-btn"
+                    disabled={busy === "a" + i.invitationId}
+                    onClick={() =>
+                      run(
+                        "a" + i.invitationId,
+                        () => acceptInvitation(i.invitationId),
+                        loadInv,
+                        "Invitation accepted. You can now send a proposal.",
+                      )
+                    }
+                  >
+                    {t("Accept invitation")}
+                  </button>
+                  <button
+                    type="button"
+                    className="fjd-link"
+                    disabled={busy === "d" + i.invitationId}
+                    onClick={() =>
+                      run(
+                        "d" + i.invitationId,
+                        () => declineInvitation(i.invitationId),
+                        loadInv,
+                        "Invitation declined.",
+                      )
+                    }
+                  >
+                    {t("Decline")}
+                  </button>
+                </div>
+              )}
+              {i.invitationStatus === "ACCEPTED" && <ProposalForm requestId={i.requestId} />}
+            </article>
+          ))}
+        </div>
+      )}
+      {tab === "bookings" && (
+        <div>
+          {books === null && <p>{t("Loading…")}</p>}
+          {books && books.length === 0 && <p>{t("No bookings yet.")}</p>}
+          {(books || []).map((b) => (
+            <article key={b.id} className="pmj-card pjc">
+              <div className="pjc-top">
+                <span className={"pjc-status pjc-status--" + String(b.status).toLowerCase()}>
+                  {t(BOOKING_TEXT[b.status] || b.status)}
+                </span>
+                <span className="pjc-price">{money(b.agreedPrice, b.currency)}</span>
+              </div>
+              <p className="pjc-desc">{b.description}</p>
+              <dl className="pjc-facts">
+                <Fact label={t("Start")}>{when(b.scheduledStart, lang, true) || "—"}</Fact>
+                <Fact label={t("End")}>{when(b.scheduledEnd, lang, true) || "—"}</Fact>
+                <Fact label={t("Service address")}>
+                  {b.exactLocation} ({b.generalArea})
+                </Fact>
+                {b.customerPhone && <Fact label={t("Phone number")}>{b.customerPhone}</Fact>}
+              </dl>
+              <ul className="pjc-history">
+                {(b.statusHistory || []).map((h, k) => (
+                  <li key={k}>
+                    {when(h.occurredAt, lang, true)} · {t(BOOKING_TEXT[h.toStatus] || h.toStatus)}
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                className="fjd-link pjc-msg"
+                onClick={() =>
+                  run("m" + b.id, async () => {
+                    const c = await openConversation({ bookingId: b.id });
+                    nav(`/messages?c=${c.id}`);
+                  })
+                }
+              >
+                {t("Message customer")}
+              </button>
+              {b.status === "CONFIRMED" && (
+                <button
+                  type="button"
+                  className="fjd-btn"
+                  disabled={busy === "s" + b.id}
+                  onClick={() => run("s" + b.id, () => startBooking(b.id), loadBooks, "Job started.")}
+                >
+                  {t("Start job")}
+                </button>
+              )}
+              {b.status === "IN_PROGRESS" && (
+                <button
+                  type="button"
+                  className="fjd-btn"
+                  disabled={busy === "c" + b.id}
+                  onClick={() =>
+                    run("c" + b.id, () => reportComplete(b.id), loadBooks, "Marked as done. The customer will confirm.")
+                  }
+                >
+                  {t("Report job complete")}
+                </button>
+              )}
+              {b.status === "COMPLETION_PENDING" && <p>{t("Waiting for the customer to confirm.")}</p>}
+              {b.status === "COMPLETED" && !(rating[b.id] || {}).done && (
+                <div>
+                  <p className="jd-label">{t("Rate the customer")}</p>
+                  <div role="radiogroup" aria-label={t("Rating")}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        role="radio"
+                        aria-checked={(rating[b.id] || {}).stars === n}
+                        aria-label={`${n}`}
+                        onClick={() => setRating((r) => ({ ...r, [b.id]: { ...r[b.id], stars: n } }))}
+                      >
+                        {((rating[b.id] || {}).stars || 0) >= n ? "★" : "☆"}
+                      </button>
+                    ))}
+                  </div>
+                  <textarea
+                    rows="2"
+                    aria-label={t("Comment")}
+                    maxLength="2000"
+                    value={(rating[b.id] || {}).comment || ""}
+                    onChange={(e) => setRating((r) => ({ ...r, [b.id]: { ...r[b.id], comment: e.target.value } }))}
+                  />
+                  <button
+                    type="button"
+                    className="fjd-btn"
+                    disabled={!(rating[b.id] || {}).stars || busy === "r" + b.id}
+                    onClick={async () => {
+                      const r = rating[b.id];
+                      const ok = await run(
+                        "r" + b.id,
+                        () => rateCustomer(b.id, r.stars, (r.comment || "").trim()),
+                        loadBooks,
+                        "Thank you for your feedback.",
+                      );
+                      if (ok) setRating((x) => ({ ...x, [b.id]: { ...x[b.id], done: true } }));
+                    }}
+                  >
+                    {t("Submit rating")}
+                  </button>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

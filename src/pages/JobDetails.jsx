@@ -1,0 +1,535 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import PostingFee from "../components/PostingFee.jsx";
+import { useT, useLanguage } from "../utils/language.js";
+import { getCategories, categoryOptions } from "../api/profiles.js";
+import {
+  getRequest,
+  cancelRequest,
+  publishRequest,
+  listRequestProposals,
+  rejectProposal,
+  acceptProposal,
+  listBookings,
+  getBooking,
+  cancelBooking,
+  confirmCompletion,
+  rateProvider,
+} from "../api/requests.js";
+import { openConversation } from "../api/social.js";
+import { requestError } from "../utils/requestErrors.js";
+import { requestStatus, BOOKING_TEXT, PROPOSAL_TEXT, when, money, budgetText } from "../utils/jobText.js";
+const toIso = (local) => (local ? new Date(local).toISOString() : "");
+export default function JobDetails() {
+  const { id } = useParams();
+  const t = useT();
+  const nav = useNavigate();
+  const [lang] = useLanguage();
+  const [req, setReq] = useState(null);
+  const [cats, setCats] = useState([]);
+  const [props, setProps] = useState([]);
+  const [booking, setBooking] = useState(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState("");
+  const [fee, setFee] = useState(false);
+  const [accepting, setAccepting] = useState(null);
+  const [slot, setSlot] = useState({ start: "", end: "" });
+  const [slotError, setSlotError] = useState("");
+  const [reason, setReason] = useState("");
+  const [cancelling, setCancelling] = useState(false);
+  const [rating, setRating] = useState({ stars: 0, comment: "", done: false });
+  const load = useCallback(async () => {
+    setError("");
+    try {
+      const r = await getRequest(id);
+      setReq(r);
+      if (r.type === "JOB_POSTING" || r.invitationStatus === "ACCEPTED") {
+        listRequestProposals(id)
+          .then((p) => setProps(Array.isArray(p) ? p : p.items || []))
+          .catch(() => setProps([]));
+      }
+      if (r.status === "PROVIDER_SELECTED") {
+        const list = await listBookings(0, 100);
+        const b = list.items.find((x) => x.requestId === id);
+        setBooking(b ? await getBooking(b.id) : null);
+      } else setBooking(null);
+    } catch (e) {
+      setError(requestError(e, t));
+    }
+  }, [id]);
+  useEffect(() => {
+    getCategories()
+      .then(setCats)
+      .catch(() => {});
+    load();
+  }, [load]);
+  async function run(name, fn, okText) {
+    setBusy(name);
+    setError("");
+    setNotice("");
+    try {
+      await fn();
+      if (okText) setNotice(t(okText));
+      await load();
+      return true;
+    } catch (e) {
+      setError(requestError(e, t));
+      return false;
+    } finally {
+      setBusy("");
+    }
+  }
+  async function accept() {
+    setSlotError("");
+    if (!slot.start || !slot.end || slot.end <= slot.start) {
+      setSlotError(t("Choose a start and an end time. The end must be after the start."));
+      return;
+    }
+    const ok = await run(
+      "accept",
+      () => acceptProposal(accepting.proposal.id, toIso(slot.start), toIso(slot.end)),
+      "Proposal accepted. Your booking is confirmed.",
+    );
+    if (ok) setAccepting(null);
+  }
+  if (!req) {
+    return (
+      <div className="jd">
+        <div className="jd-wrap">
+          {error ? (
+            <p className="jd-missing" role="alert">
+              {error} <Link to="/jobs">{t("Back to My Jobs")}</Link>
+            </p>
+          ) : (
+            <p>{t("Loading…")}</p>
+          )}
+        </div>
+      </div>
+    );
+  }
+  const cat = (categoryOptions(cats, lang).find((o) => o.id === req.categoryId) || {}).label || t("Service");
+  const canCancel = ["DRAFT", "AWAITING_POSTING_FEE", "OPEN"].includes(req.status);
+  const pending = props.filter((p) => (p.proposal || p).status === "PENDING");
+  return (
+    <div className="jd">
+      <div className="jd-wrap">
+        <nav className="jd-crumbs" aria-label={t("Breadcrumb")}>
+          <Link to="/home">{t("Home")}</Link>
+          <span>›</span>
+          <Link to="/jobs">{t("My Jobs")}</Link>
+          <span>›</span>
+          <b>{cat}</b>
+        </nav>
+        <header className="jd-head">
+          <div>
+            <h1>{cat}</h1>
+            <p className="jd-meta">
+              {req.type === "DIRECT_INVITATION" ? t("Direct invitation") : t("Job posting")} · {t("Posted")}{" "}
+              {when(req.createdAt, lang)}
+            </p>
+          </div>
+          <div className="jd-head__right">
+            <span className="jd-status">{requestStatus(req, t)}</span>
+          </div>
+        </header>
+        {error && (
+          <p className="pj-error" role="alert">
+            {error}
+          </p>
+        )}
+        {notice && <p role="status">{notice}</p>}
+        <div className="jd-grid">
+          <div className="jd-col">
+            <section className="jd-card">
+              <p className="jd-label">{t("Description of issue")}</p>
+              <p className="jd-quote">"{req.description}"</p>
+              <div className="jd-two">
+                <div className="jd-box">
+                  <p className="jd-label">{t("Service address")}</p>
+                  <p className="jd-box__strong">{req.exactLocation}</p>
+                  <p className="jd-box__sub">{req.generalArea}</p>
+                </div>
+                <div className="jd-box">
+                  <p className="jd-label">{t("Preferred Date")}</p>
+                  <p className="jd-date">{when(req.preferredDate, lang)}</p>
+                  {req.preferredStartTime && (
+                    <p className="jd-time">
+                      {req.preferredStartTime.slice(0, 5)} – {(req.preferredEndTime || "").slice(0, 5)}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {req.specialInstructions && (
+                <>
+                  <p className="jd-label">{t("Special access instructions")}</p>
+                  <p>{req.specialInstructions}</p>
+                </>
+              )}
+              {(req.attachments || []).length > 0 && (
+                <>
+                  <p className="jd-label">{t("Photos / Attachments")}</p>
+                  <ul>
+                    {req.attachments.map((a) => (
+                      <li key={a.id}>{a.originalFilename}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+            {req.type === "JOB_POSTING" && req.status !== "CANCELLED" && req.status !== "PROVIDER_SELECTED" && (
+              <section className="jd-card">
+                <h2 className="jd-h2s">
+                  {t("Proposals")} ({props.length})
+                </h2>
+                {req.status !== "OPEN" && <p>{t("Proposals arrive after your job is published.")}</p>}
+                {req.status === "OPEN" && props.length === 0 && (
+                  <p>{t("No proposals yet. Approved providers can now see your job.")}</p>
+                )}
+                {props.map((cp) => {
+                  const p = cp.proposal || cp;
+                  const pv = cp.provider;
+                  return (
+                    <article key={p.id} className="jd-prov">
+                      <div className="jd-prov__info">
+                        <p>
+                          <b>{money(p.proposedPrice)}</b> · {p.expectedTimeline} ·{" "}
+                          <span>{t(PROPOSAL_TEXT[p.status] || p.status)}</span>
+                        </p>
+                        <p>"{p.providerMessage}"</p>
+                        {p.conditions && (
+                          <p>
+                            {t("Conditions")}: {p.conditions}
+                          </p>
+                        )}
+                        {pv && (
+                          <p className="jd-prov__meta">
+                            {pv.experienceYears} {t("years")} · {pv.serviceArea}
+                            {pv.skills && pv.skills.length > 0 && " · " + pv.skills.slice(0, 4).join(", ")}
+                          </p>
+                        )}
+                      </div>
+                      <div className="jd-prov__actions">
+                        {pv && (
+                          <Link to={`/providers/${pv.providerId}`} className="jd-btn jd-btn--light">
+                            {t("View profile")}
+                          </Link>
+                        )}
+                        {p.status === "PENDING" && req.status === "OPEN" && (
+                          <>
+                            <button
+                              type="button"
+                              className="jd-btn jd-btn--blue"
+                              onClick={() => {
+                                setAccepting(cp);
+                                setSlot({ start: "", end: "" });
+                                setSlotError("");
+                              }}
+                            >
+                              {t("Accept proposal")}
+                            </button>
+                            <button
+                              type="button"
+                              className="jd-btn jd-btn--light"
+                              disabled={busy === "rej" + p.id}
+                              onClick={() => run("rej" + p.id, () => rejectProposal(p.id), "Proposal rejected.")}
+                            >
+                              {t("Reject")}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </section>
+            )}
+            {req.type === "DIRECT_INVITATION" && req.status !== "PROVIDER_SELECTED" && req.status !== "CANCELLED" && (
+              <section className="jd-card">
+                <h2 className="jd-h2s">{t("Invitation")}</h2>
+                <p>{requestStatus(req, t)}</p>
+                {req.providerId && (
+                  <Link to={`/providers/${req.providerId}`} className="jd-btn jd-btn--light">
+                    {t("View profile")}
+                  </Link>
+                )}
+                {pending.length > 0 && <p>{t("The provider sent a proposal.")}</p>}
+                {props.length > 0 &&
+                  props.map((cp) => {
+                    const p = cp.proposal || cp;
+                    return (
+                      <article key={p.id} className="jd-prov">
+                        <div className="jd-prov__info">
+                          <p>
+                            <b>{money(p.proposedPrice)}</b> · {p.expectedTimeline} ·{" "}
+                            {t(PROPOSAL_TEXT[p.status] || p.status)}
+                          </p>
+                          <p>"{p.providerMessage}"</p>
+                        </div>
+                        {p.status === "PENDING" && (
+                          <div className="jd-prov__actions">
+                            <button
+                              type="button"
+                              className="jd-btn jd-btn--blue"
+                              onClick={() => {
+                                setAccepting(cp);
+                                setSlot({ start: "", end: "" });
+                                setSlotError("");
+                              }}
+                            >
+                              {t("Accept proposal")}
+                            </button>
+                            <button
+                              type="button"
+                              className="jd-btn jd-btn--light"
+                              onClick={() => run("rej" + p.id, () => rejectProposal(p.id), "Proposal rejected.")}
+                            >
+                              {t("Reject")}
+                            </button>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+              </section>
+            )}
+            {booking && (
+              <section className="jd-card">
+                <h2 className="jd-h2s">{t("Booking")}</h2>
+                <p>
+                  <b>{t(BOOKING_TEXT[booking.status] || booking.status)}</b>
+                </p>
+                <p>
+                  {when(booking.scheduledStart, lang, true)} – {when(booking.scheduledEnd, lang, true)}
+                </p>
+                <ul>
+                  {(booking.statusHistory || []).map((h, i) => (
+                    <li key={i}>
+                      {when(h.occurredAt, lang, true)} · {t(BOOKING_TEXT[h.toStatus] || h.toStatus)}
+                      {h.reason ? ` — ${h.reason}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+          <aside className="jd-side">
+            <section className="jd-sum">
+              <p className="jd-label">{booking ? t("Agreed price") : t("Est. Service Budget:")}</p>
+              <div className="jd-price">{booking ? money(booking.agreedPrice, booking.currency) : budgetText(req)}</div>
+              <dl className="jd-rows">
+                <div>
+                  <dt>{t("Urgency Level")}</dt>
+                  <dd>
+                    {req.urgency
+                      ? t(req.urgency === "URGENT" ? "Urgent" : req.urgency === "FLEXIBLE" ? "Flexible" : "Normal")
+                      : "—"}
+                  </dd>
+                </div>
+              </dl>
+              <div className="jd-pay">
+                {req.type === "JOB_POSTING" && req.status === "DRAFT" && (
+                  <button
+                    type="button"
+                    className="jd-pay__btn jd-pay__btn--dark"
+                    disabled={busy === "pub"}
+                    onClick={async () => (await run("pub", () => publishRequest(id))) && setFee(true)}
+                  >
+                    {t("Continue to Posting Fee")}
+                  </button>
+                )}
+                {req.status === "AWAITING_POSTING_FEE" && (
+                  <button type="button" className="jd-pay__btn jd-pay__btn--dark" onClick={() => setFee(true)}>
+                    {t("Pay Posting Fee")}
+                  </button>
+                )}
+                {canCancel && (
+                  <button
+                    type="button"
+                    className="jd-pay__btn"
+                    disabled={busy === "cancel"}
+                    onClick={() =>
+                      window.confirm(t("Cancel this job?")) && run("cancel", () => cancelRequest(id), "Job cancelled.")
+                    }
+                  >
+                    {t("Cancel job")}
+                  </button>
+                )}
+                {booking && (
+                  <button
+                    type="button"
+                    className="jd-pay__btn"
+                    onClick={() =>
+                      run("msg", async () => {
+                        const c = await openConversation({ bookingId: booking.id });
+                        nav(`/messages?c=${c.id}`);
+                      })
+                    }
+                  >
+                    {t("Message provider")}
+                  </button>
+                )}
+                {booking && booking.status === "CONFIRMED" && (
+                  <button type="button" className="jd-pay__btn" onClick={() => setCancelling(true)}>
+                    {t("Cancel booking")}
+                  </button>
+                )}
+                {booking && booking.status === "COMPLETION_PENDING" && (
+                  <button
+                    type="button"
+                    className="jd-pay__btn jd-pay__btn--dark"
+                    disabled={busy === "done"}
+                    onClick={() =>
+                      run("done", () => confirmCompletion(booking.id), "Thank you. The job is marked complete.")
+                    }
+                  >
+                    {t("Confirm the job is done")}
+                  </button>
+                )}
+                {booking && booking.status === "COMPLETED" && !rating.done && (
+                  <div>
+                    <p className="jd-label">{t("Rate the provider")}</p>
+                    <div role="radiogroup" aria-label={t("Rating")}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          role="radio"
+                          aria-checked={rating.stars === n}
+                          aria-label={`${n}`}
+                          className={rating.stars >= n ? "jd-star is-on" : "jd-star"}
+                          onClick={() => setRating((r) => ({ ...r, stars: n }))}
+                        >
+                          {rating.stars >= n ? "★" : "☆"}
+                        </button>
+                      ))}
+                    </div>
+                    <textarea
+                      rows="2"
+                      aria-label={t("Comment")}
+                      maxLength="2000"
+                      value={rating.comment}
+                      onChange={(e) => setRating((r) => ({ ...r, comment: e.target.value }))}
+                    />
+                    <button
+                      type="button"
+                      className="jd-pay__btn jd-pay__btn--dark"
+                      disabled={!rating.stars || busy === "rate"}
+                      onClick={async () => {
+                        const ok = await run(
+                          "rate",
+                          () => rateProvider(booking.id, rating.stars, rating.comment.trim()),
+                          "Thank you for your feedback.",
+                        );
+                        if (ok) setRating((r) => ({ ...r, done: true }));
+                      }}
+                    >
+                      {t("Submit rating")}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+      {fee && (
+        <div className="pj-modal" role="dialog" aria-modal="true">
+          <div className="pj-modal__card">
+            <PostingFee
+              requestId={id}
+              onPublished={() => {
+                setFee(false);
+                load();
+                setNotice(t("Your job is open"));
+              }}
+              onClose={() => {
+                setFee(false);
+                load();
+              }}
+            />
+          </div>
+        </div>
+      )}
+      {accepting && (
+        <div className="pj-modal" role="dialog" aria-modal="true">
+          <div className="pj-modal__card">
+            <h2>{t("Accept proposal")}</h2>
+            <p>
+              {money(accepting.proposal.proposedPrice)} · {accepting.proposal.expectedTimeline}
+            </p>
+            <div className="pj-field">
+              <label htmlFor="acc-start">{t("Start time")}</label>
+              <input
+                id="acc-start"
+                type="datetime-local"
+                value={slot.start}
+                onChange={(e) => setSlot((s) => ({ ...s, start: e.target.value }))}
+              />
+            </div>
+            <div className="pj-field">
+              <label htmlFor="acc-end">{t("End time")}</label>
+              <input
+                id="acc-end"
+                type="datetime-local"
+                value={slot.end}
+                onChange={(e) => setSlot((s) => ({ ...s, end: e.target.value }))}
+              />
+            </div>
+            {slotError && (
+              <p className="pj-error" role="alert">
+                {slotError}
+              </p>
+            )}
+            {error && (
+              <p className="pj-error" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="pj-modal__actions">
+              <button type="button" className="pj-btn pj-btn--dark" onClick={accept} disabled={busy === "accept"}>
+                {busy === "accept" ? t("Please wait…") : t("Confirm booking")}
+              </button>
+              <button type="button" className="pj-btn pj-btn--soft" onClick={() => setAccepting(null)}>
+                {t("Close")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {cancelling && (
+        <div className="pj-modal" role="dialog" aria-modal="true">
+          <div className="pj-modal__card">
+            <h2>{t("Cancel booking")}</h2>
+            <div className="pj-field">
+              <label htmlFor="cb-reason">{t("Reason (optional)")}</label>
+              <textarea
+                id="cb-reason"
+                rows="2"
+                maxLength="500"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </div>
+            <div className="pj-modal__actions">
+              <button
+                type="button"
+                className="pj-btn pj-btn--dark"
+                disabled={busy === "cb"}
+                onClick={async () =>
+                  (await run("cb", () => cancelBooking(booking.id, reason.trim()), "Booking cancelled.")) &&
+                  setCancelling(false)
+                }
+              >
+                {t("Cancel booking")}
+              </button>
+              <button type="button" className="pj-btn pj-btn--soft" onClick={() => setCancelling(false)}>
+                {t("Close")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,292 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Icon from "../components/Icon.jsx";
+import Field from "../components/Field.jsx";
+import { OnbProgress } from "../components/OnboardingLayout.jsx";
+import { SUBCITIES, subCityLabel } from "../data/subcities.js";
+import { useT, useLanguage } from "../utils/language.js";
+import { basisOptions } from "../data/onboardingProvider.js";
+import SkillPicker, { skillSuggestions } from "../components/SkillPicker.jsx";
+import { getCategories, categoryOptions, saveProviderProfile, saveProviderCategories } from "../api/profiles.js";
+const MAX_BIO = 4e3;
+const MIN_BIO = 20;
+export default function ProviderOnboardProfile() {
+  const navigate = useNavigate();
+  const t = useT();
+  const [lang] = useLanguage();
+  const [cats, setCats] = useState(null);
+  const [loadError, setLoadError] = useState("");
+  const [f, setF] = useState({ category: "", years: "", bio: "", portfolio: "" });
+  const [skills, setSkills] = useState([]);
+  const [areas, setAreas] = useState([]);
+  const [services, setServices] = useState([{ id: 1, item: "", rate: "", basis: "Per Job" }]);
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    getCategories()
+      .then((list) => alive && setCats(list))
+      .catch((e) => alive && setLoadError(e.message));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const options = cats ? categoryOptions(cats, lang) : [];
+  const set = (k, v) => setF({ ...f, [k]: v });
+  const addArea = (id) => {
+    if (id && !areas.includes(id)) setAreas([...areas, id]);
+  };
+  const areaName = (id) =>
+    subCityLabel(
+      SUBCITIES.find((x) => x.id === id),
+      lang,
+    );
+  const setRow = (id, k, v) => setServices(services.map((r) => (r.id === id ? { ...r, [k]: v } : r)));
+  const addRow = () => setServices([...services, { id: Date.now(), item: "", rate: "", basis: "Per Job" }]);
+  const serviceArea = areas.map((id) => SUBCITIES.find((x) => x.id === id).en).join(", ");
+  const pricingSummary = services.map((r) => `${r.item.trim()}: ${Number(r.rate)} ETB (${r.basis})`).join("; ");
+  async function next(e) {
+    e.preventDefault();
+    const err = {};
+    const years = Number(f.years);
+    if (!f.category) err.category = "Choose a service category.";
+    if (f.years === "" || !Number.isInteger(years) || years < 0 || years > 80)
+      err.years = "Enter a whole number from 0 to 80.";
+    if (skills.length === 0) err.skills = "Add at least one skill.";
+    if (f.bio.trim().length < MIN_BIO) err.bio = "Write at least 20 characters.";
+    if (areas.length === 0 || serviceArea.length > 160) err.areas = "Pick at least one sub-city.";
+    if (services.length === 0 || services.some((r) => !r.item.trim() || !(Number(r.rate) > 0)))
+      err.services = "Each service needs a name and a rate above 0.";
+    else if (pricingSummary.length > 1e3) err.services = "Too many services. Remove some or shorten the names.";
+    setErrors(err);
+    if (Object.keys(err).length > 0) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setSaving(true);
+    try {
+      await saveProviderProfile({
+        experienceYears: years,
+        portfolioSummary: f.portfolio.trim() || null,
+        pricingSummary,
+        professionalDescription: f.bio.trim(),
+        serviceArea,
+        skills,
+      });
+      await saveProviderCategories([f.category]);
+      navigate("/onboarding/provider/verify");
+    } catch (ex) {
+      setErrors({ form: ex.message });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <form className="op" onSubmit={next} noValidate>
+      <section className="op-top">
+        <div className="op-top__row">
+          <div>
+            <span className="op-pill">{t("ONBOARDING")}</span>
+            <h2>{t("ob.step1")}</h2>
+          </div>
+          <p>
+            <i />
+            {t("Profile Details Active")} <span>/</span> {t("25% Complete")}
+          </p>
+        </div>
+        <OnbProgress current={1} labels={["Profile", "Verification", "Availability", "Complete"]} />
+      </section>
+      <h1 className="op-title">{t("ob.profileTitle")}</h1>
+      <p className="op-sub">{t("ob.profileSub")}</p>
+      {(Object.keys(errors).length > 0 || loadError || (cats && options.length === 0)) && (
+        <p className="op-alert" role="alert">
+          <Icon name="alertTriangle" size={16} />
+          {errors.form
+            ? t(errors.form)
+            : loadError
+              ? `${t("Could not load the service categories.")} ${t(loadError)}`
+              : cats && options.length === 0
+                ? t("No service categories exist yet. An administrator must add them first.")
+                : t("Please fix the highlighted fields below.")}
+        </p>
+      )}
+      <section className="op-card">
+        <h3 className="op-h">
+          <span>
+            <Icon name="tools" size={18} />
+          </span>
+          <div>
+            {t("1. Professional Information")}
+            <small>{t("Define your trade credentials, focal skills, and operating reach.")}</small>
+          </div>
+        </h3>
+        <div className="op-two">
+          <Field label="Primary Service Category" error={errors.category}>
+            <select value={f.category} onChange={(e) => set("category", e.target.value)}>
+              <option value="">{cats ? t("Select a category") : t("Loading…")}</option>
+              {options.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Years of Experience" error={errors.years}>
+            <input
+              type="number"
+              min="0"
+              max="80"
+              step="1"
+              value={f.years}
+              onChange={(e) => set("years", e.target.value)}
+            />
+          </Field>
+        </div>
+        <SkillPicker skills={skills} onChange={setSkills} suggestions={skillSuggestions(cats, f.category)} />
+        {errors.skills && <p className="op-err">{t(errors.skills)}</p>}
+        <Field label="Professional Bio" error={errors.bio}>
+          <textarea rows="4" maxLength={MAX_BIO} value={f.bio} onChange={(e) => set("bio", e.target.value)} />
+        </Field>
+        <p className="op-count">
+          <span>{t("Keep it concise to highlight special equipment and rapid response capabilities.")}</span>
+          <span>
+            {f.bio.length} / {MAX_BIO} chars
+          </span>
+        </p>
+        <p className="op-lab2">{t("ob.coverage")}</p>
+        <div className="op-areas">
+          {areas.map((a) => (
+            <span key={a}>
+              <i />
+              {areaName(a)}
+              <button
+                type="button"
+                aria-label={`Remove ${areaName(a)}`}
+                onClick={() => setAreas(areas.filter((x) => x !== a))}
+              >
+                <Icon name="x" size={11} />
+              </button>
+            </span>
+          ))}
+          <select
+            className="op-addarea"
+            aria-label={t("ob.addSubcity")}
+            value=""
+            onChange={(e) => addArea(e.target.value)}
+          >
+            <option value="">+ {t("ob.addSubcity")}</option>
+            {SUBCITIES.filter((s) => !areas.includes(s.id)).map((s) => (
+              <option key={s.id} value={s.id}>
+                {subCityLabel(s, lang)}
+              </option>
+            ))}
+          </select>
+        </div>
+        {errors.areas && <p className="op-err">{t(errors.areas)}</p>}
+      </section>
+      <section className="op-card">
+        <h3 className="op-h">
+          <span>
+            <Icon name="cash" size={18} />
+          </span>
+          <div>
+            {t("2. Services & Indicative Rates")}
+            <small>{t("Baseline transparent pricing for customers booking in Addis Ababa.")}</small>
+          </div>
+        </h3>
+        <p className="op-note">
+          <Icon name="info" size={15} />
+          <span>
+            <b>{t("Note:")}</b>{" "}
+            {t(
+              "Indicative rates give clients a baseline price. Final pricing is established through binding proposals you submit after diagnosing site requirements.",
+            )}
+          </span>
+        </p>
+        <div className="op-rates">
+          <div className="op-rate op-rate--h">
+            <span>{t("SERVICE ITEM")}</span>
+            <span>{t("INDICATIVE RATE (ETB)")}</span>
+            <span>{t("RATE BASIS")}</span>
+            <span>{t("ACTION")}</span>
+          </div>
+          {services.map((r) => (
+            <div key={r.id} className="op-rate">
+              <input
+                value={r.item}
+                placeholder={t("Service name")}
+                onChange={(e) => setRow(r.id, "item", e.target.value)}
+                aria-label={t("Service item")}
+              />
+              <span className="op-etb">
+                <em>{t("ETB")}</em>
+                <input
+                  type="number"
+                  min="0"
+                  value={r.rate}
+                  onChange={(e) => setRow(r.id, "rate", e.target.value)}
+                  aria-label={t("Rate")}
+                />
+              </span>
+              <select
+                value={r.basis}
+                onChange={(e) => setRow(r.id, "basis", e.target.value)}
+                aria-label={t("Rate basis")}
+              >
+                {basisOptions.map((b) => (
+                  <option key={b}>{b}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="op-remove"
+                onClick={() => setServices(services.filter((x) => x.id !== r.id))}
+              >
+                <Icon name="trash" size={13} />
+                {t("Remove")}
+              </button>
+            </div>
+          ))}
+        </div>
+        {errors.services && <p className="op-err">{t(errors.services)}</p>}
+        <button type="button" className="op-add" onClick={addRow}>
+          {t("+ Add Another Service")}
+        </button>
+      </section>
+      <section className="op-card">
+        <h3 className="op-h">
+          <span>
+            <Icon name="images" size={18} />
+          </span>
+          <div>
+            {t("3. Portfolio")} <em>{t("Optional")}</em>
+            <small>{t("Describe work you have completed in homes or commercial locations.")}</small>
+          </div>
+        </h3>
+        <Field label="Portfolio Summary">
+          <textarea
+            rows="4"
+            maxLength={MAX_BIO}
+            value={f.portfolio}
+            onChange={(e) => set("portfolio", e.target.value)}
+          />
+        </Field>
+      </section>
+      <div className="op-actions">
+        <Link to="/join" className="op-back">
+          <Icon name="arrowLeft" size={14} />
+          {t("common.back")}
+        </Link>
+        <button type="submit" className="op-next" disabled={saving || !cats}>
+          {t("ob.saveContinue")}
+          <Icon name="arrowRight" size={15} />
+        </button>
+        <p>
+          <Link to="/provider">{t("Save & Exit")}</Link>
+          <small>{t("Progress will be safely stored in your account")}</small>
+        </p>
+      </div>
+    </form>
+  );
+}

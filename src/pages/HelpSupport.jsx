@@ -1,0 +1,198 @@
+import { useCallback, useEffect, useState } from "react";
+import { useT, useLanguage } from "../utils/language.js";
+import { listSupportCases, createSupportCase } from "../api/account.js";
+import { listBookings } from "../api/requests.js";
+import { listProviderBookings } from "../api/providerJobs.js";
+import useAuth from "../utils/auth.js";
+import { requestError } from "../utils/requestErrors.js";
+import { faqs } from "../data/help.js";
+import { when } from "../utils/jobText.js";
+const STATUS = { OPEN: "Open", IN_REVIEW: "In review", RESOLVED: "Resolved", CLOSED: "Closed" };
+const TYPE = { SUPPORT: "Support request", BOOKING_DISPUTE: "Booking dispute" };
+export default function HelpSupport() {
+  const t = useT();
+  const [lang] = useLanguage();
+  const [account] = useAuth();
+  const isProvider = account && account.role === "provider";
+  const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState(null);
+  const [cases, setCases] = useState(null);
+  const [bookings, setBookings] = useState([]);
+  const [form, setForm] = useState(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const load = useCallback(
+    () =>
+      listSupportCases()
+        .then((p) => setCases(p.items))
+        .catch((e) => {
+          setCases([]);
+          setError(requestError(e, t));
+        }),
+    [],
+  );
+  useEffect(() => {
+    load();
+    (isProvider ? listProviderBookings() : listBookings()).then((p) => setBookings(p.items)).catch(() => {});
+  }, [load, isProvider]);
+  const q = query.trim().toLowerCase();
+  const list = faqs.filter((f) => !q || `${f.q} ${f.a}`.toLowerCase().includes(q));
+  async function submit(e) {
+    e.preventDefault();
+    if (form.description.trim().length < 10) {
+      setForm((f) => ({ ...f, error: t("Describe the problem in at least 10 characters.") }));
+      return;
+    }
+    if (form.type === "BOOKING_DISPUTE" && !form.bookingId) {
+      setForm((f) => ({ ...f, error: t("Choose the booking this is about.") }));
+      return;
+    }
+    try {
+      const body = { type: form.type, description: form.description.trim() };
+      if (form.bookingId) body.bookingId = form.bookingId;
+      await createSupportCase(body);
+      setForm(null);
+      setNotice(t("Your request was sent to LENNY support."));
+      load();
+    } catch (ex) {
+      setForm((f) => ({ ...f, error: requestError(ex, t) }));
+    }
+  }
+  return (
+    <div className="hs">
+      <div className="hs-wrap">
+        <header className="hs-head">
+          <h1>{t("Help & Support")}</h1>
+          <button
+            type="button"
+            className="hs-contact"
+            onClick={() => setForm({ type: "SUPPORT", description: "", bookingId: "" })}
+          >
+            {t("Contact support")}
+          </button>
+        </header>
+        {notice && (
+          <p className="hs-banner" role="status">
+            {notice}
+          </p>
+        )}
+        <section className="hs-search">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("Search help articles")}
+            aria-label={t("Search help articles")}
+          />
+        </section>
+        <div className="hs-cols">
+          <div className="hs-faqs">
+            {list.length === 0 && (
+              <p className="hs-empty">{t("No articles match your search. Try another word or contact support.")}</p>
+            )}
+            {list.map((f) => {
+              const open = openId === f.id;
+              return (
+                <article key={f.id} className={open ? "hs-faq is-open" : "hs-faq"}>
+                  <button
+                    type="button"
+                    className="hs-faq__q"
+                    onClick={() => setOpenId(open ? null : f.id)}
+                    aria-expanded={open}
+                  >
+                    <b>{t(f.q)}</b>
+                  </button>
+                  {open && (
+                    <div className="hs-faq__a">
+                      <p>{t(f.a)}</p>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+          <div>
+            <h2>{t("Your support requests")}</h2>
+            {error && (
+              <p className="pj-error" role="alert">
+                {error}
+              </p>
+            )}
+            {cases === null && <p>{t("Loading…")}</p>}
+            {cases && cases.length === 0 && <p className="hs-empty">{t("You have no support requests.")}</p>}
+            {(cases || []).map((c) => (
+              <article key={c.id} className="hs-case">
+                <p>
+                  <b>{t(TYPE[c.type] || c.type)}</b> · <span>{t(STATUS[c.status] || c.status)}</span> ·{" "}
+                  {when(c.createdAt, lang)}
+                </p>
+                <p>{c.description}</p>
+                {c.resolutionOutcome && (
+                  <p>
+                    {t("Outcome")}: {c.resolutionOutcome}
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+      {form && (
+        <div className="pj-modal" role="dialog" aria-modal="true">
+          <form className="pj-modal__card" onSubmit={submit}>
+            <h2>{t("Contact support")}</h2>
+            <div className="pj-field">
+              <label htmlFor="sc-type">{t("Type")}</label>
+              <select id="sc-type" value={form.type} onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}>
+                {Object.keys(TYPE).map((k) => (
+                  <option key={k} value={k}>
+                    {t(TYPE[k])}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="pj-field">
+              <label htmlFor="sc-booking">
+                {t("Booking")} {form.type === "SUPPORT" ? `(${t("Optional")})` : ""}
+              </label>
+              <select
+                id="sc-booking"
+                value={form.bookingId}
+                onChange={(e) => setForm((f) => ({ ...f, bookingId: e.target.value }))}
+              >
+                <option value="">{t("None")}</option>
+                {bookings.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {when(b.scheduledStart, lang)} · {b.description.slice(0, 40)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="pj-field">
+              <label htmlFor="sc-desc">{t("What happened?")}</label>
+              <textarea
+                id="sc-desc"
+                rows="4"
+                maxLength="4000"
+                value={form.description}
+                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+              />
+            </div>
+            {form.error && (
+              <p className="pj-error" role="alert">
+                {form.error}
+              </p>
+            )}
+            <div className="pj-modal__actions">
+              <button type="submit" className="pj-btn pj-btn--dark">
+                {t("Send")}
+              </button>
+              <button type="button" className="pj-btn pj-btn--soft" onClick={() => setForm(null)}>
+                {t("Close")}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

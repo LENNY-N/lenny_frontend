@@ -1,0 +1,152 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useT, useLanguage } from "../utils/language.js";
+import useAuth, { logout } from "../utils/auth.js";
+import { getPreferences, savePreferences } from "../api/account.js";
+import { getCustomerVerification, isSubmitted } from "../api/profiles.js";
+import { requestError } from "../utils/requestErrors.js";
+const SWITCHES = [
+  ["marketplaceNotificationsEnabled", "Job and booking updates", "Proposals, invitations and bookings."],
+  ["communicationNotificationsEnabled", "Message updates", "New messages in your conversations."],
+  ["supportNotificationsEnabled", "Support updates", "Replies to your support requests."],
+];
+export default function AccountSettings() {
+  const t = useT();
+  const [, setLang] = useLanguage();
+  const nav = useNavigate();
+  const [account] = useAuth();
+  const isProvider = account && account.role === "provider";
+  const [ver, setVer] = useState("");
+  useEffect(() => {
+    if (isProvider) return;
+    getCustomerVerification()
+      .then((v) => setVer(!v || (v.status === "PENDING" && !isSubmitted(v)) ? "none" : v.status))
+      .catch(() => {});
+  }, [isProvider]);
+  const [prefs, setPrefs] = useState(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    getPreferences()
+      .then(setPrefs)
+      .catch((e) => setError(requestError(e, t)));
+  }, []);
+  async function save(next) {
+    const before = prefs;
+    setPrefs(next);
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const saved = await savePreferences({
+        communicationNotificationsEnabled: next.communicationNotificationsEnabled,
+        marketplaceNotificationsEnabled: next.marketplaceNotificationsEnabled,
+        supportNotificationsEnabled: next.supportNotificationsEnabled,
+        preferredLanguage: next.preferredLanguage,
+      });
+      setPrefs(saved);
+      setLang(saved.preferredLanguage === "AM" ? "am" : "en");
+      setNotice(t("Saved."));
+    } catch (e) {
+      setPrefs(before);
+      setError(requestError(e, t));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="as">
+      <header className="as-head">
+        <div>
+          <h1>{t("Account Settings")}</h1>
+        </div>
+      </header>
+      <section className="as-card acs-card">
+        <h2 className="acs-h">{t("Account")}</h2>
+        <div className="acs-row">
+          <div>
+            <small>{t("Email address")}</small>
+            <b>{account && account.email}</b>
+          </div>
+          <Link to={isProvider ? "/provider/profile" : "/onboarding/customer"} className="acs-btn">
+            {t("Edit my profile")}
+          </Link>
+        </div>
+        {!isProvider && ver && (
+          <div className="acs-row">
+            <div>
+              <small>{t("Verification")}</small>
+              <b>
+                {t(
+                  { none: "Not submitted yet", PENDING: "Under review", APPROVED: "Approved", REJECTED: "Rejected" }[
+                    ver
+                  ] || ver,
+                )}
+              </b>
+            </div>
+            {ver !== "APPROVED" && (
+              <Link to="/verification" className="acs-btn">
+                {t(ver === "PENDING" ? "View status" : "Verify your account")}
+              </Link>
+            )}
+          </div>
+        )}
+      </section>
+      {error && (
+        <p className="pj-error" role="alert">
+          {error}
+        </p>
+      )}
+      {notice && <p role="status">{notice}</p>}
+      {prefs && (
+        <>
+          <section className="as-card acs-card">
+            <h2 className="acs-h">{t("Language")}</h2>
+            <div className="acs-select">
+              <select
+                aria-label={t("Language")}
+                value={prefs.preferredLanguage}
+                disabled={busy}
+                onChange={(e) => save({ ...prefs, preferredLanguage: e.target.value })}
+              >
+                <option value="EN">English</option>
+                <option value="AM">አማርኛ</option>
+              </select>
+            </div>
+          </section>
+          <section className="as-card acs-card">
+            <h2 className="acs-h">{t("Notifications")}</h2>
+            {SWITCHES.map(([key, title, sub]) => (
+              <label key={key} className="acs-row acs-row--click">
+                <div>
+                  <b>{t(title)}</b>
+                  <small>{t(sub)}</small>
+                </div>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  className="acs-toggle"
+                  checked={prefs[key]}
+                  onChange={(e) => save({ ...prefs, [key]: e.target.checked })}
+                />
+              </label>
+            ))}
+          </section>
+        </>
+      )}
+      {!prefs && !error && <p>{t("Loading…")}</p>}
+      <section className="as-logout">
+        <button
+          type="button"
+          onClick={async () => {
+            await logout();
+            nav("/login");
+          }}
+        >
+          {t("Log out")}
+        </button>
+      </section>
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import { publicPhotoSrc } from "../api/photo.js";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
@@ -110,6 +111,7 @@ export default function ProviderProfile() {
       <section className="pp-hero">
         <div className="pp-hero__main">
           <div className="pp-hero__info">
+            {p.profilePhotoUrl && <img className="photo-hero" src={publicPhotoSrc(p.profilePhotoUrl)} alt="" />}
             <div className="pp-hero__name">
               <h1>{heading}</h1>
               {p.verificationApproved && (

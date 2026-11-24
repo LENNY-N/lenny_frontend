@@ -306,7 +306,7 @@ export default function JobDetails() {
                   {(booking.statusHistory || []).map((h, i) => (
                     <li key={i}>
                       {when(h.occurredAt, lang, true)} · {t(BOOKING_TEXT[h.toStatus] || h.toStatus)}
-                      {h.reason ? ` — ${h.reason}` : ""}
+                      {h.reason ? `: ${h.reason}` : ""}
                     </li>
                   ))}
                 </ul>
@@ -323,7 +323,7 @@ export default function JobDetails() {
                   <dd>
                     {req.urgency
                       ? t(req.urgency === "URGENT" ? "Urgent" : req.urgency === "FLEXIBLE" ? "Flexible" : "Normal")
-                      : "—"}
+                      : "-"}
                   </dd>
                 </div>
               </dl>

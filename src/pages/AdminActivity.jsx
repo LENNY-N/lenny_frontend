@@ -44,7 +44,7 @@ export default function AdminActivity() {
               <td>{when(e.occurredAt, lang, true)}</td>
               <td>{e.eventType}</td>
               <td>{e.subjectType}</td>
-              <td>{e.actorAccountId || "—"}</td>
+              <td>{e.actorAccountId || "-"}</td>
             </tr>
           ))}
         </tbody>

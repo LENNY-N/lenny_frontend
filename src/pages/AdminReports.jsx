@@ -57,7 +57,7 @@ export default function AdminReports() {
       {(rows || []).map((r) => (
         <article key={r.id} className="ad-card">
           <p>
-            <b>{r.category}</b> · {when(r.createdAt, lang, true)} · {r.relatedEntityType || "—"}
+            <b>{r.category}</b> · {when(r.createdAt, lang, true)} · {r.relatedEntityType || "-"}
           </p>
           <p>{r.description}</p>
           <p>

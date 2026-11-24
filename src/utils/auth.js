@@ -25,6 +25,10 @@ function verificationOf(account) {
   const status = list[0] && VERIFY_FROM_API[String(list[0].status).toUpperCase()];
   return status || "pending";
 }
+function emailVerifiedOf(account) {
+  const c = account && account.contactVerification;
+  return c ? Boolean(c.emailVerified) : true;
+}
 function startSession(authResponse, remember = true) {
   const account = authResponse.user;
   setTokens(
@@ -35,13 +39,17 @@ function startSession(authResponse, remember = true) {
     remember,
   );
   const previous = getSession();
-  const name = (previous && previous.id === account.id && previous.name) || account.email.split("@")[0];
+  const name =
+    (previous && previous.id === account.id && previous.name) ||
+    (account.email ? account.email.split("@")[0] : account.phone || "");
   setVerification(verificationOf(account));
   const user = {
     id: account.id,
     name,
     role: roleOf(account),
-    email: account.email,
+    email: account.email || "",
+    phone: account.phone || "",
+    emailVerified: emailVerifiedOf(account),
   };
   setSession(user);
   return user;
@@ -51,6 +59,25 @@ function messageFor(err) {
     if (err.code === "identity.invalid_credentials") return "Wrong email or password.";
     if (err.code === "identity.contact_already_registered")
       return "An account with this email or phone already exists. Log in instead.";
+    if (err.code === "identity.email_not_verified")
+      return "Verify your email first. Enter the 6-digit code we sent you.";
+    if (err.code === "identity.email_verification_cooldown")
+      return "Please wait a minute before asking for another code.";
+    if (err.code === "identity.email_verification_rate_limit") return "Too many codes requested. Try again in an hour.";
+    if (err.code === "identity.email_delivery_unavailable")
+      return "We could not send the email right now. Try again later.";
+    if (err.code === "identity.email_verification_expired") return "That code has expired. Ask for a new one.";
+    if (err.code === "identity.email_verification_used") return "That code was already used. Ask for a new one.";
+    if (err.code === "identity.email_verification_invalid") return "That code is not correct.";
+    if (err.code === "identity.phone_otp_cooldown") return "Please wait before asking for another code.";
+    if (err.code === "identity.phone_otp_rate_limit") return "Too many codes requested. Try again later.";
+    if (err.code === "identity.phone_otp_invalid") return "That code is not correct.";
+    if (err.code === "identity.phone_otp_expired") return "That code has expired. Ask for a new one.";
+    if (err.code === "identity.phone_otp_used") return "That code was already used. Ask for a new one.";
+    if (err.code === "identity.phone_otp_attempt_limit") return "Too many wrong codes. Ask for a new one.";
+    if (err.code === "identity.phone_otp_gateway_unavailable")
+      return "We could not send the SMS right now. Try again later.";
+    if (err.code && err.code.startsWith("identity.phone_auth_token")) return "Please request a new code and try again.";
     if (err.code === "identity.account_inactive") return "This account is suspended or deactivated.";
     if (err.code === "request.validation_failed")
       return "Check your details. The email must be valid and the password 12 to 128 characters.";
@@ -93,6 +120,34 @@ function setSession(user) {
   }
   listeners.forEach((fn) => fn(user));
 }
+async function enter(res, role, remember) {
+  const actual = roleOf(res.user);
+  if (actual !== "admin" && role && actual !== role) {
+    setTokens({
+      accessToken: res.accessToken,
+      refreshToken: res.refreshToken,
+    });
+    try {
+      await api("/auth/logout", { method: "POST" });
+    } catch (e) {}
+    setTokens(null);
+    return {
+      ok: false,
+      error: `This is a ${actual === "provider" ? "Service Provider" : "Customer"} account. Choose that role above.`,
+    };
+  }
+  const user = startSession(res, remember);
+  if (user.role === "customer") {
+    try {
+      const profile = await api("/customers/me/profile");
+      if (profile && profile.fullName) {
+        user.name = profile.fullName;
+        setSession({ ...user });
+      }
+    } catch (e) {}
+  }
+  return { ok: true, user };
+}
 export async function login(identifier, password, role, remember = true) {
   const email = String(identifier || "")
     .trim()
@@ -104,34 +159,10 @@ export async function login(identifier, password, role, remember = true) {
       body: { email, password },
       auth: false,
     });
-    const actual = roleOf(res.user);
-    if (actual !== "admin" && role && actual !== role) {
-      setTokens({
-        accessToken: res.accessToken,
-        refreshToken: res.refreshToken,
-      });
-      try {
-        await api("/auth/logout", { method: "POST" });
-      } catch (e) {}
-      setTokens(null);
-      return {
-        ok: false,
-        error: `This is a ${actual === "provider" ? "Service Provider" : "Customer"} account. Choose that role above.`,
-      };
-    }
-    const user = startSession(res, remember);
-    if (user.role === "customer") {
-      try {
-        const profile = await api("/customers/me/profile");
-        if (profile && profile.fullName) {
-          user.name = profile.fullName;
-          setSession({ ...user });
-        }
-      } catch (e) {}
-    }
-    return { ok: true, user };
+    return await enter(res, role, remember);
   } catch (err) {
-    return { ok: false, error: messageFor(err) };
+    const unverified = err instanceof ApiError && err.code === "identity.email_not_verified";
+    return { ok: false, error: messageFor(err), unverified: unverified ? email : "" };
   }
 }
 export async function register({ identifier, password, role, phone }) {
@@ -150,9 +181,72 @@ export async function register({ identifier, password, role, phone }) {
     return { ok: false, error: messageFor(err) };
   }
 }
+export async function phoneRequestCode(phone) {
+  try {
+    const r = await api("/auth/phone/otp", { method: "POST", body: { phone }, auth: false });
+    return { ok: true, challengeId: r.challengeId };
+  } catch (err) {
+    return { ok: false, error: messageFor(err) };
+  }
+}
+export async function phoneContinue({ challengeId, code, mode, role, remember = true }) {
+  try {
+    const v = await api("/auth/phone/otp/verify", { method: "POST", body: { challengeId, code }, auth: false });
+    const path = mode === "login" ? "/auth/login/phone" : "/auth/register/phone/" + ROLE_TO_API[role];
+    const res = await api(path, { method: "POST", body: { verificationToken: v.verificationToken }, auth: false });
+    if (mode === "login") return await enter(res, role, remember);
+    return { ok: true, user: startSession(res) };
+  } catch (err) {
+    if (err instanceof ApiError && err.code === "identity.invalid_credentials")
+      return { ok: false, error: "No account uses this phone number. Sign up first." };
+    return { ok: false, error: messageFor(err) };
+  }
+}
+export async function resendVerification(email) {
+  try {
+    await api("/auth/email/verification/resend", { method: "POST", body: { email }, auth: false });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: messageFor(err) };
+  }
+}
+export async function verifyEmailCode(email, code) {
+  try {
+    await api("/auth/email/verify", { method: "POST", body: { email, code }, auth: false });
+    const s = getSession();
+    if (s && s.email === email && !s.emailVerified) setSession({ ...s, emailVerified: true });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: messageFor(err) };
+  }
+}
+export async function refreshEmailStatus() {
+  const s = getSession();
+  if (!s) return null;
+  try {
+    const me = await api("/me");
+    const verified = emailVerifiedOf(me);
+    if (verified !== s.emailVerified) setSession({ ...s, emailVerified: verified });
+    return verified;
+  } catch (e) {
+    return s.emailVerified;
+  }
+}
 export function updateSessionName(name) {
   const s = getSession();
   if (s && name) setSession({ ...s, name });
+}
+export async function deleteAccount() {
+  try {
+    await api("/me", { method: "DELETE" });
+    setTokens(null);
+    setSession(null);
+    return { ok: true };
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 403)
+      return { ok: false, error: "This account cannot be deleted here." };
+    return { ok: false, error: err instanceof ApiError ? err.message : "Something went wrong. Try again." };
+  }
 }
 export function logout() {
   if (getTokens()) {

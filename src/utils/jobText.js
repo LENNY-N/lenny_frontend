@@ -46,5 +46,5 @@ export const budgetText = (r) => {
   if (lo != null && hi != null) return `ETB ${lo} – ${hi}`;
   if (lo != null) return `ETB ${lo}+`;
   if (hi != null) return `ETB ≤ ${hi}`;
-  return "—";
+  return "-";
 };

@@ -1,3 +1,4 @@
+import EmailBanner from "./EmailBanner.jsx";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import logo from "../assets/logo.png";
 import Icon from "./Icon.jsx";
@@ -37,6 +38,7 @@ export default function OnboardingLayout() {
         </div>
       </header>
       <main className="ob-main">
+        <EmailBanner />
         <Outlet />
       </main>
       <OnbFooter />

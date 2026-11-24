@@ -1,3 +1,4 @@
+import { publicPhotoSrc } from "../api/photo.js";
 import { useEffect, useState } from "react";
 import Modal from "../components/Modal.jsx";
 import { Link, useSearchParams } from "react-router-dom";
@@ -431,6 +432,9 @@ export default function FindProviders() {
                   <div className="fp-card__top">
                     <div className="fp-card__who">
                       <div className="fp-card__who-left">
+                        {p.profilePhotoUrl && (
+                          <img className="photo-card" src={publicPhotoSrc(p.profilePhotoUrl)} alt="" />
+                        )}
                         <div>
                           <h3>{title(p)}</h3>
                           <p className="fp-card__title">{snippet(p.professionalDescription, 70)}</p>

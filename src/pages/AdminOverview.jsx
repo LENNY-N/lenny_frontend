@@ -13,7 +13,7 @@ const Counts = ({ title, data, to }) => (
           {k.replace(/_/g, " ").toLowerCase()}: <b>{v}</b>
         </li>
       ))}
-      {Object.keys(data || {}).length === 0 && <li>—</li>}
+      {Object.keys(data || {}).length === 0 && <li>-</li>}
     </ul>
   </section>
 );

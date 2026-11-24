@@ -103,7 +103,7 @@ export default function ProviderOnboardVerify() {
         <div className="ov-top__row">
           <h2>
             <span>2</span>
-            {t("STEP 2 OF 4 — VERIFICATION")}
+            {t("STEP 2 OF 4: VERIFICATION")}
           </h2>
         </div>
         <OnbProgress current={2} />

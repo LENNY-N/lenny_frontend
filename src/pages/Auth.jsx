@@ -1,3 +1,5 @@
+import EmailCode from "../components/EmailCode.jsx";
+import PhoneAuth from "../components/PhoneAuth.jsx";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
@@ -44,7 +46,9 @@ export default function Auth() {
   const [showPassword, setShowPassword] = useState(false);
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState({});
+  const [unverified, setUnverified] = useState("");
   const [busy, setBusy] = useState(false);
+  const [viaPhone, setViaPhone] = useState(false);
   const [keep, setKeep] = useState(true);
   const askPhone = mode === "signup" && role === "provider";
   const showRoles = mode === "signup";
@@ -68,6 +72,7 @@ export default function Auth() {
       setBusy(true);
       const res2 = await doLogin(identifier, password, showRoles ? role : void 0, keep);
       setBusy(false);
+      setUnverified(res2.unverified || "");
       if (!res2.ok) return setErrors({ form: res2.error });
       return navigate(from || homeFor(res2.user.role), { replace: true });
     }
@@ -190,110 +195,139 @@ export default function Auth() {
                 ))}
               </div>
             )}
-            <form onSubmit={handleSubmit} noValidate className="ax-form">
-              <div className="ax-field">
-                <label htmlFor="ax-id">{t("Email address")}</label>
-                <div className="ax-input">
-                  <Icon name="mailOpen" size={18} />
-                  <input
-                    id="ax-id"
-                    type="text"
-                    placeholder="name@example.com"
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    autoComplete="username"
-                  />
-                </div>
-                {errors.identifier && <p className="ax-err">{errors.identifier}</p>}
-              </div>
-              {askPhone && (
+            {viaPhone ? (
+              <PhoneAuth
+                key={mode + role}
+                mode={mode}
+                role={showRoles ? role : void 0}
+                keep={keep}
+                onDone={(user) =>
+                  navigate(mode === "login" ? from || homeFor(user.role) : LANDING[role].signup, {
+                    replace: mode === "login",
+                  })
+                }
+              />
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="ax-form">
                 <div className="ax-field">
-                  <label htmlFor="ax-phone">{t("Phone number (optional)")}</label>
+                  <label htmlFor="ax-id">{t("Email address")}</label>
                   <div className="ax-input">
-                    <Icon name="phone" size={18} />
+                    <Icon name="mailOpen" size={18} />
                     <input
-                      id="ax-phone"
-                      type="tel"
-                      placeholder="+251 912 345 678"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      autoComplete="tel"
+                      id="ax-id"
+                      type="text"
+                      placeholder="name@example.com"
+                      value={identifier}
+                      onChange={(e) => setIdentifier(e.target.value)}
+                      autoComplete="username"
                     />
                   </div>
-                  {errors.phone && <p className="ax-err">{errors.phone}</p>}
+                  {errors.identifier && <p className="ax-err">{errors.identifier}</p>}
                 </div>
-              )}
-              <div className="ax-field">
-                <div className="ax-field__row">
-                  <label htmlFor="ax-pw">{t("Password")}</label>
-                  {mode === "login" && (
-                    <Link to="/forgot-password" className="ax-link">
-                      {t("Forgot password?")}
-                    </Link>
+                {askPhone && (
+                  <div className="ax-field">
+                    <label htmlFor="ax-phone">{t("Phone number (optional)")}</label>
+                    <div className="ax-input">
+                      <Icon name="phone" size={18} />
+                      <input
+                        id="ax-phone"
+                        type="tel"
+                        placeholder="+251 912 345 678"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        autoComplete="tel"
+                      />
+                    </div>
+                    {errors.phone && <p className="ax-err">{errors.phone}</p>}
+                  </div>
+                )}
+                <div className="ax-field">
+                  <div className="ax-field__row">
+                    <label htmlFor="ax-pw">{t("Password")}</label>
+                    {mode === "login" && (
+                      <Link to="/forgot-password" className="ax-link">
+                        {t("Forgot password?")}
+                      </Link>
+                    )}
+                  </div>
+                  <div className="ax-input">
+                    <Icon name="lock" size={18} />
+                    <input
+                      id="ax-pw"
+                      type={showPassword ? "text" : "password"}
+                      placeholder={mode === "signup" ? t("12 to 128 characters") : t("Enter your password")}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                    />
+                    <button
+                      type="button"
+                      className="ax-eye"
+                      aria-label={showPassword ? t("Hide password") : t("Show password")}
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      <Icon name={showPassword ? "eyeOff" : "eye"} size={18} />
+                    </button>
+                  </div>
+                  {errors.password && <p className="ax-err">{errors.password}</p>}
+                  {mode === "signup" && password && (
+                    <p className="ax-err" style={{ color: "#3f4948" }}>
+                      {passwordRules(password)
+                        .map((r) => (r.ok ? "✓ " : "○ ") + t(r.label))
+                        .join("   ")}
+                    </p>
                   )}
                 </div>
-                <div className="ax-input">
-                  <Icon name="lock" size={18} />
-                  <input
-                    id="ax-pw"
-                    type={showPassword ? "text" : "password"}
-                    placeholder={mode === "signup" ? t("12 to 128 characters") : t("Enter your password")}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                  />
-                  <button
-                    type="button"
-                    className="ax-eye"
-                    aria-label={showPassword ? t("Hide password") : t("Show password")}
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    <Icon name={showPassword ? "eyeOff" : "eye"} size={18} />
-                  </button>
-                </div>
-                {errors.password && <p className="ax-err">{errors.password}</p>}
-                {mode === "signup" && password && (
-                  <p className="ax-err" style={{ color: "#3f4948" }}>
-                    {passwordRules(password)
-                      .map((r) => (r.ok ? "✓ " : "○ ") + t(r.label))
-                      .join("   ")}
+                {mode === "login" ? (
+                  <label className="ax-check">
+                    <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
+                    {t("Keep me signed in on this device")}
+                  </label>
+                ) : (
+                  <div>
+                    <label className="ax-check">
+                      <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+                      <span>
+                        {t("I agree to the")}{" "}
+                        <Link to="/terms" className="ax-link">
+                          {t("Terms of Service")}
+                        </Link>{" "}
+                        {t("and")}{" "}
+                        <Link to="/privacy" className="ax-link">
+                          {t("Privacy Policy")}
+                        </Link>
+                      </span>
+                    </label>
+                    {errors.agree && <p className="ax-err">{errors.agree}</p>}
+                  </div>
+                )}
+                {errors.form && (
+                  <p className="ax-err" role="alert">
+                    {t(errors.form)}
                   </p>
                 )}
-              </div>
-              {mode === "login" ? (
-                <label className="ax-check">
-                  <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
-                  {t("Keep me signed in on this device")}
-                </label>
-              ) : (
-                <div>
-                  <label className="ax-check">
-                    <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-                    <span>
-                      {t("I agree to the")}{" "}
-                      <Link to="/terms" className="ax-link">
-                        {t("Terms of Service")}
-                      </Link>{" "}
-                      {t("and")}{" "}
-                      <Link to="/privacy" className="ax-link">
-                        {t("Privacy Policy")}
-                      </Link>
-                    </span>
-                  </label>
-                  {errors.agree && <p className="ax-err">{errors.agree}</p>}
-                </div>
-              )}
-              {errors.form && (
-                <p className="ax-err" role="alert">
-                  {t(errors.form)}
-                </p>
-              )}
-              <button type="submit" className="ax-submit" disabled={busy}>
-                {t(COPY[mode].button)}
-                {showRoles && role === "provider" ? " " + t("as Provider") : ""}
-                <Icon name="arrowRight" size={16} />
-              </button>
-            </form>
+                {unverified && (
+                  <div className="ax-resend">
+                    <p>
+                      {t("Enter the 6-digit code we emailed to")} {unverified}
+                    </p>
+                    <EmailCode
+                      email={unverified}
+                      onVerified={() => {
+                        setUnverified("");
+                        setErrors({});
+                        handleSubmit({ preventDefault() {} });
+                      }}
+                    />
+                  </div>
+                )}
+                <button type="submit" className="ax-submit" disabled={busy}>
+                  {t(COPY[mode].button)}
+                  {showRoles && role === "provider" ? " " + t("as Provider") : ""}
+                  <Icon name="arrowRight" size={16} />
+                </button>
+              </form>
+            )}
             <div className="ax-or">
               <span>{t("or")}</span>
             </div>
@@ -305,6 +339,18 @@ export default function Auth() {
               <img src={google} alt="" width="20" height="20" />
               {t("Continue with Google")}
             </button>
+            <p className="ax-switch">
+              <button
+                type="button"
+                className="ax-link"
+                onClick={() => {
+                  setViaPhone(!viaPhone);
+                  setErrors({});
+                }}
+              >
+                {viaPhone ? t("Use email instead") : t("Use phone number instead")}
+              </button>
+            </p>
             <p className="ax-switch">
               {mode === "login" ? t("New to LENNY?") : t("Already have an account?")}{" "}
               <button

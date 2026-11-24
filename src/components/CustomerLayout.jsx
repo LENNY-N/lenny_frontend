@@ -1,3 +1,5 @@
+import { useOwnPhoto } from "../api/photo.js";
+import EmailBanner from "./EmailBanner.jsx";
 import Icon from "./Icon.jsx";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import RichFooter from "./RichFooter.jsx";
@@ -36,6 +38,7 @@ export default function CustomerLayout() {
       </a>
       <CustomerHeader />
       <main id="main" className="cust-main">
+        <EmailBanner />
         <Outlet />
       </main>
       {rich ? <RichFooter /> : <CustomerFooter />}
@@ -43,6 +46,7 @@ export default function CustomerLayout() {
   );
 }
 function CustomerHeader() {
+  const photo = useOwnPhoto();
   const navigate = useNavigate();
   const unread = useUnread();
   const t = useT();
@@ -84,7 +88,11 @@ function CustomerHeader() {
           <LanguageSwitch />
           <AccountMenu className="cust-user" items={menu} name={firstName}>
             <span className="cust-user__avatar">
-              <img src={userIcon} alt="" width="12" height="12" />
+              {photo ? (
+                <img className="photo-fill" src={photo} alt="" />
+              ) : (
+                <img src={userIcon} alt="" width="12" height="12" />
+              )}
             </span>
             <span className="cust-user__name">{firstName}</span>
             <img src={chevronDown} alt="" width="9" height="5.55" />

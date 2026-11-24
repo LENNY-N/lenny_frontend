@@ -1,3 +1,5 @@
+import { useOwnPhoto } from "../api/photo.js";
+import EmailBanner from "./EmailBanner.jsx";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import logo from "../assets/logo.png";
 import Icon from "./Icon.jsx";
@@ -34,6 +36,7 @@ export default function ProviderLayout() {
       </a>
       <ProviderHeader />
       <main id="main" className="cust-main">
+        <EmailBanner />
         <Outlet />
       </main>
       {footer}
@@ -41,6 +44,7 @@ export default function ProviderLayout() {
   );
 }
 function ProviderHeader() {
+  const photo = useOwnPhoto();
   const t = useT();
   const [account] = useAuth();
   const unread = useUnread();
@@ -77,7 +81,7 @@ function ProviderHeader() {
           <LanguageSwitch />
           <AccountMenu className="pv-user" items={menu} name={who.name} role={who.role}>
             <span className="pv-user__avatar">
-              <Icon name="user" size={14} />
+              {photo ? <img className="photo-fill" src={photo} alt="" /> : <Icon name="user" size={14} />}
             </span>
             <span className="pv-user__text">
               <b>{who.name}</b>
@@ -100,10 +104,6 @@ function ProviderFooter() {
               <img src={logo} alt="" width="32" height="32" />
               <span>LENNY</span>
             </div>
-            <p className="pv-footer__about">
-              Empowering skilled trades and trusted service professionals across Addis Ababa with verified credentials,
-              fair rates, and reliable job matching.
-            </p>
           </div>
           <FooterCol
             title="Explore"

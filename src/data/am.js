@@ -161,7 +161,6 @@ export const AM = {
   "2 hours ago": "ከ2 ሰዓት በፊት",
   "Yesterday at 4:15 PM": "ትናንት ከሰዓት 4:15",
   "New proposal received for ": "አዲስ ሀሳብ ደርሷል፦ ",
-  " from Dawit Alemu ": " ከ Dawit Alemu ",
   " booking confirmed with Yohannes Girma": " ቦታ ማስያዝ ከ Yohannes Girma ጋር ተረጋግጧል",
   " marked in progress by Ermias Kebede": " በ Ermias Kebede በሂደት ላይ ተብሏል",
   "Bole, Addis Ababa": "ቦሌ፣ አዲስ አበባ",
@@ -1049,7 +1048,6 @@ export const AM = {
   "Explain how you will fix the problem.": "ችግሩን እንዴት እንደሚያስተካክሉ ያብራሩ።",
   "e.g. Replacement materials are not included in this price.": "ለምሳሌ፦ የመተኪያ ዕቃዎች በዚህ ዋጋ ውስጥ አልተካተቱም።",
   "Proposal Pending": "ሀሳብ በመጠባበቅ ላይ",
-  "Proposal Accepted — Booking Pending": "ሀሳብ ተቀባይነት አግኝቷል — ቦታ ማስያዝ በመጠባበቅ ላይ",
   "(Direct Invitation)": "(ቀጥተኛ ግብዣ)",
   "Client Budget": "የደንበኛ በጀት",
   "Your Proposal": "የእርስዎ ሀሳብ",
@@ -1066,8 +1064,6 @@ export const AM = {
   "9:00 AM (Morning Slot)": "3:00 ጠዋት (ጠዋት)",
   "2:00 PM (Afternoon Slot)": "8:00 ከሰዓት (ከሰዓት)",
   "10:00 AM (Morning Slot)": "4:00 ጠዋት (ጠዋት)",
-  "Oct 20, 2026 — 9:00 AM": "ጥቅምት 20፣ 2026 — 3:00 ጠዋት",
-  "Oct 22, 2026 — 10:00 AM": "ጥቅምት 22፣ 2026 — 4:00 ጠዋት",
   "Duration: 2 Hours": "ቆይታ፦ 2 ሰዓት",
   "Expected Duration: 3 Hours": "የሚጠበቅ ቆይታ፦ 3 ሰዓት",
   "Estimated 1.5 hrs": "ግምታዊ 1.5 ሰዓት",
@@ -1155,7 +1151,7 @@ export const AM = {
   "JPG or PNG (max 5MB)": "JPG ወይም PNG (ከፍተኛ 5MB)",
   "Save & Exit": "አስቀምጠው ውጣ",
   "Progress will be safely stored in your account": "እድገትዎ በመለያዎ ውስጥ በደህንነት ይቀመጣል",
-  "STEP 2 OF 4 — VERIFICATION": "ደረጃ 2 ከ 4 — ማረጋገጫ",
+  "STEP 2 OF 4: VERIFICATION": "ደረጃ 2 ከ 4፡ ማረጋገጫ",
   "Addis Ababa Compliance Desk Active": "የአዲስ አበባ የማረጋገጫ ዴስክ ንቁ",
   "TRUST & REGULATORY STANDARDS": "የአመኔታ እና የደንብ ደረጃዎች",
   "Submit your credentials for review by the LENNY administrative vetting desk in Addis Ababa.":
@@ -1286,7 +1282,7 @@ export const AM = {
     "በሥራ ላይ ያሉ ችግሮች ወደ ሌኒ ድጋፍ ይሄዳሉ። ደንበኞች እና አቅራቢዎች ተጠቃሚን ሪፖርት ወይም ማገድ ይችላሉ፤ እያንዳንዱን የድጋፍ ጉዳይ አስተዳዳሪ ይገመግማል።",
   LENNY: "ሌኒ",
   "Back to Home": "ወደ መነሻ ተመለስ",
-  "STEP 1 OF 2 — CUSTOMER ONBOARDING": "ደረጃ 1 ከ 2 — የደንበኛ ምዝገባ",
+  "STEP 1 OF 2: CUSTOMER ONBOARDING": "ደረጃ 1 ከ 2፡ የደንበኛ ምዝገባ",
   "Let's set up your profile so you can start finding trusted service professionals across Addis Ababa.":
     "በአዲስ አበባ የታመኑ አገልግሎት ሰጪዎችን ማግኘት እንዲጀምሩ መገለጫዎን እናዘጋጅ።",
   "Recommended square format (JPG or PNG, minimum 400×400px). Helps technicians identify you upon arrival.":

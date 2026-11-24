@@ -1,3 +1,4 @@
+import EmailBanner from "../components/EmailBanner.jsx";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../assets/logo.png";
@@ -91,8 +92,9 @@ export default function CustomerOnboarding() {
       </header>
       <main className="ob-main">
         <div className="co">
+          <EmailBanner />
           <section className="co-card co-intro">
-            <small>{t("STEP 1 OF 2 — CUSTOMER ONBOARDING")}</small>
+            <small>{t("STEP 1 OF 2: CUSTOMER ONBOARDING")}</small>
             <h1>{t("co.welcome")}</h1>
             <p>
               {t(

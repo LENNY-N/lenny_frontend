@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useT, useLanguage } from "../utils/language.js";
-import useAuth, { logout } from "../utils/auth.js";
+import useAuth, { logout, deleteAccount } from "../utils/auth.js";
 import { getPreferences, savePreferences } from "../api/account.js";
 import { getCustomerVerification, isSubmitted } from "../api/profiles.js";
+import { useOwnPhoto, uploadPhoto, removePhoto, photoError, MAX_PHOTO_BYTES, PHOTO_TYPES } from "../api/photo.js";
 import { requestError } from "../utils/requestErrors.js";
 const SWITCHES = [
   ["marketplaceNotificationsEnabled", "Job and booking updates", "Proposals, invitations and bookings."],
@@ -27,6 +28,40 @@ export default function AccountSettings() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const photo = useOwnPhoto();
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoMsg, setPhotoMsg] = useState("");
+  async function choosePhoto(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!PHOTO_TYPES.includes(file.type)) return setPhotoMsg(t("Use a JPG or PNG photo."));
+    if (file.size > MAX_PHOTO_BYTES) return setPhotoMsg(t("Photo is larger than 10 MB."));
+    setPhotoBusy(true);
+    setPhotoMsg("");
+    try {
+      await uploadPhoto(file);
+      setPhotoMsg(t("Photo saved."));
+    } catch (err) {
+      setPhotoMsg(photoError(err, t));
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+  async function dropPhoto() {
+    setPhotoBusy(true);
+    setPhotoMsg("");
+    try {
+      await removePhoto();
+      setPhotoMsg(t("Photo removed."));
+    } catch (err) {
+      setPhotoMsg(photoError(err, t));
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
   useEffect(() => {
     getPreferences()
       .then(setPrefs)
@@ -64,10 +99,34 @@ export default function AccountSettings() {
       </header>
       <section className="as-card acs-card">
         <h2 className="acs-h">{t("Account")}</h2>
+        <div className="acs-row acs-photo">
+          <span className="acs-photo__pic">
+            {photo ? (
+              <img src={photo} alt="" />
+            ) : (
+              <b>{(account && account.name ? account.name : "?").slice(0, 1).toUpperCase()}</b>
+            )}
+          </span>
+          <div>
+            <small>{t("Profile photo")}</small>
+            <b>{photoMsg || t("JPG or PNG, up to 10 MB")}</b>
+          </div>
+          <span className="acs-photo__btns">
+            <label className={"acs-btn" + (photoBusy ? " is-busy" : "")}>
+              {t(photo ? "Change photo" : "Add photo")}
+              <input type="file" accept="image/jpeg,image/png" hidden disabled={photoBusy} onChange={choosePhoto} />
+            </label>
+            {photo && (
+              <button type="button" className="acs-btn" disabled={photoBusy} onClick={dropPhoto}>
+                {t("Remove")}
+              </button>
+            )}
+          </span>
+        </div>
         <div className="acs-row">
           <div>
             <small>{t("Email address")}</small>
-            <b>{account && account.email}</b>
+            <b>{account && (account.email || account.phone)}</b>
           </div>
           <Link to={isProvider ? "/provider/profile" : "/onboarding/customer"} className="acs-btn">
             {t("Edit my profile")}
@@ -147,6 +206,55 @@ export default function AccountSettings() {
           {t("Log out")}
         </button>
       </section>
+      {account && account.role !== "admin" && (
+        <section className="as-delete acs-delete">
+          <h3>{t("Delete account")}</h3>
+          <p>
+            {t(
+              "This permanently removes your account, profile and sign-in details. Your past bookings and messages stay for the other person without your name. Open requests are cancelled. This cannot be undone.",
+            )}
+          </p>
+          {deleteError && (
+            <p className="pj-error" role="alert">
+              {t(deleteError)}
+            </p>
+          )}
+          {!confirmDelete ? (
+            <button type="button" className="as-del" onClick={() => setConfirmDelete(true)}>
+              {t("Delete my account")}
+            </button>
+          ) : (
+            <div className="acs-delete__row">
+              <button
+                type="button"
+                className="acs-delete__cancel"
+                disabled={busy}
+                onClick={() => setConfirmDelete(false)}
+              >
+                {t("Cancel")}
+              </button>
+              <button
+                type="button"
+                className="as-del"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  setDeleteError("");
+                  const r = await deleteAccount();
+                  setBusy(false);
+                  if (!r.ok) {
+                    setConfirmDelete(false);
+                    return setDeleteError(r.error);
+                  }
+                  nav("/login");
+                }}
+              >
+                {t("Yes, delete it permanently")}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

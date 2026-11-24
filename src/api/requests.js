@@ -24,8 +24,6 @@ export const cancelBooking = (id, reason) =>
 export const confirmCompletion = (id) => api(`/customers/me/bookings/${id}/confirm-completion`, { method: "POST" });
 export const rateProvider = (id, rating, comment) =>
   api(`/customers/me/bookings/${id}/provider-feedback`, { method: "POST", body: { rating, comment: comment || null } });
-export const suggestCategory = (description) =>
-  api("/customers/me/category-suggestions", { method: "POST", body: { description } });
 export const STATUS_TEXT = {
   DRAFT: "Draft",
   AWAITING_POSTING_FEE: "Awaiting posting fee",

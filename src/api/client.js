@@ -1,4 +1,4 @@
-const BASE = String(import.meta.env.VITE_API_URL || "http://localhost:8082").replace(/\/+$/, "");
+export const BASE = String(import.meta.env.VITE_API_URL || "http://localhost:8082").replace(/\/+$/, "");
 const TOKENS_KEY = "lenny-tokens";
 export class ApiError extends Error {
   constructor(status, code, message, requestId) {

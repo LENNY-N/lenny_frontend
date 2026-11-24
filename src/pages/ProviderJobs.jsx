@@ -153,11 +153,11 @@ export default function ProviderJobs() {
               </div>
               <p className="pjc-desc">{i.description}</p>
               <dl className="pjc-facts">
-                <Fact label={t("Area")}>{i.generalArea || "—"}</Fact>
-                <Fact label={t("Date")}>{when(i.preferredDate, lang) || "—"}</Fact>
+                <Fact label={t("Area")}>{i.generalArea || "-"}</Fact>
+                <Fact label={t("Date")}>{when(i.preferredDate, lang) || "-"}</Fact>
                 <Fact label={t("Time")}>{timeText(i.preferredStartTime, i.preferredEndTime, t)}</Fact>
                 <Fact label={t("Budget")}>{budgetText(i)}</Fact>
-                <Fact label={t("Urgency")}>{i.urgency ? t(URGENCY_TEXT[i.urgency] || i.urgency) : "—"}</Fact>
+                <Fact label={t("Urgency")}>{i.urgency ? t(URGENCY_TEXT[i.urgency] || i.urgency) : "-"}</Fact>
               </dl>
               {i.specialInstructions && (
                 <div className="pjc-note">
@@ -235,8 +235,8 @@ export default function ProviderJobs() {
               </div>
               <p className="pjc-desc">{b.description}</p>
               <dl className="pjc-facts">
-                <Fact label={t("Start")}>{when(b.scheduledStart, lang, true) || "—"}</Fact>
-                <Fact label={t("End")}>{when(b.scheduledEnd, lang, true) || "—"}</Fact>
+                <Fact label={t("Start")}>{when(b.scheduledStart, lang, true) || "-"}</Fact>
+                <Fact label={t("End")}>{when(b.scheduledEnd, lang, true) || "-"}</Fact>
                 <Fact label={t("Service address")}>
                   {b.exactLocation} ({b.generalArea})
                 </Fact>

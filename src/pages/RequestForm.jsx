@@ -6,7 +6,7 @@ import useVerification from "../utils/verification.js";
 import { useT, useLanguage } from "../utils/language.js";
 import { SUBCITIES, subCityOption } from "../data/subcities.js";
 import { getCategories, categoryOptions, getPublicProvider } from "../api/profiles.js";
-import { createRequest, publishRequest, uploadAttachment, suggestCategory } from "../api/requests.js";
+import { createRequest, publishRequest, uploadAttachment } from "../api/requests.js";
 import { requestError } from "../utils/requestErrors.js";
 const MAX_BYTES = 10 * 1024 * 1024;
 const TYPES = ["application/pdf", "image/jpeg", "image/png"];
@@ -65,9 +65,6 @@ export default function RequestForm({ providerId }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
   const [feeFor, setFeeFor] = useState(null);
-  const [suggest, setSuggest] = useState(null);
-  const [suggestNote, setSuggestNote] = useState("");
-  const [suggesting, setSuggesting] = useState(false);
   const picker = useRef(null);
   const createdId = useRef(null);
   useEffect(() => {
@@ -99,22 +96,6 @@ export default function RequestForm({ providerId }) {
     }
     setFileError(problem);
     setFiles((all) => [...all, ...ok]);
-  }
-  async function ask() {
-    setSuggestNote("");
-    setSuggest(null);
-    if (form.description.trim().length < 10) {
-      setSuggestNote(t("Describe the work first (at least 10 characters)."));
-      return;
-    }
-    setSuggesting(true);
-    try {
-      setSuggest(await suggestCategory(form.description.trim()));
-    } catch (e) {
-      setSuggestNote(t("No suggestion right now. Please choose the category yourself."));
-    } finally {
-      setSuggesting(false);
-    }
   }
   async function submit(e) {
     e.preventDefault();
@@ -259,36 +240,6 @@ export default function RequestForm({ providerId }) {
                   </select>
                 </div>
                 {err("categoryId")}
-                <p>
-                  <button type="button" className="pj-change" onClick={ask} disabled={suggesting}>
-                    {suggesting ? t("Please wait…") : t("Suggest a category from my description")}
-                  </button>
-                </p>
-                {suggest && options.some((o) => o.id === suggest.suggestedCategoryId) && (
-                  <p className="pj-detector" role="status">
-                    {t("Suggested category")}:{" "}
-                    <b>{lang === "am" ? suggest.name.am || suggest.name.en : suggest.name.en}</b>{" "}
-                    <button
-                      type="button"
-                      className="pj-change"
-                      onClick={() => {
-                        set("categoryId", suggest.suggestedCategoryId);
-                        setSuggest(null);
-                      }}
-                    >
-                      {t("Use this category")}
-                    </button>
-                    <span className="pj-suggest-note">
-                      {" "}
-                      {t("This is only a suggestion. You confirm or change it.")}
-                    </span>
-                  </p>
-                )}
-                {suggestNote && (
-                  <p className="pj-nomatch" role="status">
-                    {suggestNote}
-                  </p>
-                )}
               </div>
               <div className="pj-field">
                 <p className="pj-label">{t("Urgency Level")}</p>
@@ -486,14 +437,14 @@ export default function RequestForm({ providerId }) {
             <dl className="pj-sum__list">
               <div>
                 <dt>{t("Timing:")}</dt>
-                <dd>{form.date || "—"}</dd>
+                <dd>{form.date || "-"}</dd>
               </div>
               <div>
                 <dt>{t("Est. Service Budget:")}</dt>
                 <dd className="pj-sum__budget">
                   {form.budgetMin || form.budgetMax
                     ? `${t("ETB")} ${form.budgetMin || 0} – ${form.budgetMax || "…"}`
-                    : "—"}
+                    : "-"}
                 </dd>
               </div>
             </dl>

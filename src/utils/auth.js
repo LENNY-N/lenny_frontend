@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { setVerification } from "./verification.js";
+import { resetOwnPhoto } from "../api/photo.js";
 import { api, setTokens, getTokens, onSessionExpired, ApiError } from "../api/client.js";
 const SESSION_KEY = "lenny-session";
 const listeners = new Set();
@@ -112,6 +113,8 @@ function getSession() {
   return readJson(SESSION_KEY, null);
 }
 function setSession(user) {
+  const prev = readJson(SESSION_KEY, null);
+  if (!user || !prev || prev.id !== user.id) resetOwnPhoto();
   if (user) writeJson(SESSION_KEY, user);
   else {
     try {

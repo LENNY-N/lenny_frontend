@@ -9,6 +9,10 @@ const publish = (url) => {
   loaded = true;
   listeners.forEach((fn) => fn(url));
 };
+export function resetOwnPhoto() {
+  publish("");
+  loaded = false;
+}
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 export const PHOTO_TYPES = ["image/jpeg", "image/png"];
 export const publicPhotoSrc = (path) => (path ? (path.startsWith("http") ? path : BASE + path) : "");

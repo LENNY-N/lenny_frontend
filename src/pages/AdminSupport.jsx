@@ -55,7 +55,7 @@ export default function AdminSupport() {
         </p>
       )}
       {rows === null && <p>{t("Loading…")}</p>}
-      {rows && rows.length === 0 && <p>{t("Nothing to review here.")}</p>}
+      {rows && rows.length === 0 && <p className="empty">{t("Nothing to review here.")}</p>}
       {(rows || []).map((c) => (
         <article key={c.id} className="ad-card">
           <p>

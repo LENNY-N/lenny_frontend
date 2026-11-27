@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ProposalForm from "../components/ProposalForm.jsx";
+import CustomerCard from "../components/CustomerCard.jsx";
 import { useT, useLanguage } from "../utils/language.js";
 import { getCategories, categoryOptions } from "../api/profiles.js";
 import {
@@ -8,6 +9,7 @@ import {
   acceptInvitation,
   declineInvitation,
   listProviderBookings,
+  listCurrentBookings,
   startBooking,
   reportComplete,
   rateCustomer,
@@ -15,7 +17,8 @@ import {
 import { openProtectedFile } from "../api/client.js";
 import { openConversation } from "../api/social.js";
 import { requestError } from "../utils/requestErrors.js";
-import { INVITE_TEXT, BOOKING_TEXT, budgetText, when, money } from "../utils/jobText.js";
+import { INVITE_TEXT, BOOKING_TEXT, budgetText, when, money, hasAction } from "../utils/jobText.js";
+import { Sessions, MapCard } from "../components/BookingExtras.jsx";
 const URGENCY_TEXT = { FLEXIBLE: "Flexible", NORMAL: "Normal", URGENT: "Urgent" };
 const hm = (v) => (v ? String(v).slice(0, 5) : "");
 const timeText = (a, b, t) => (a && b ? `${hm(a)} – ${hm(b)}` : a ? hm(a) : t("Any time"));
@@ -35,6 +38,7 @@ export default function ProviderJobs() {
   const [cats, setCats] = useState([]);
   const [inv, setInv] = useState(null);
   const [books, setBooks] = useState(null);
+  const [activeTotal, setActiveTotal] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
@@ -51,12 +55,17 @@ export default function ProviderJobs() {
   );
   const loadBooks = useCallback(
     () =>
-      listProviderBookings()
-        .then((p) => setBooks(p.items))
-        .catch((e) => {
-          setBooks([]);
-          setError(requestError(e, t));
-        }),
+      Promise.all([
+        listProviderBookings()
+          .then((p) => setBooks(p.items))
+          .catch((e) => {
+            setBooks([]);
+            setError(requestError(e, t));
+          }),
+        listCurrentBookings()
+          .then((p) => setActiveTotal(p.totalItems))
+          .catch(() => setActiveTotal(null)),
+      ]),
     [],
   );
   useEffect(() => {
@@ -88,9 +97,10 @@ export default function ProviderJobs() {
   }
   const label = (id) => (categoryOptions(cats, lang).find((o) => o.id === id) || {}).label || t("Service");
   const pendingCount = (inv || []).filter((i) => i.invitationStatus === "PENDING").length;
-  const activeCount = (books || []).filter((b) =>
-    ["CONFIRMED", "IN_PROGRESS", "COMPLETION_PENDING"].includes(b.status),
-  ).length;
+  const activeCount =
+    activeTotal !== null
+      ? activeTotal
+      : (books || []).filter((b) => ["CONFIRMED", "IN_PROGRESS", "COMPLETION_PENDING"].includes(b.status)).length;
   return (
     <div className="pmj">
       <nav className="pmj-crumbs">
@@ -151,12 +161,14 @@ export default function ProviderJobs() {
                   </span>
                 )}
               </div>
+              {i.title && <h2 className="pjc-title">{i.title}</h2>}
+              <CustomerCard url={i.customerProfileUrl} fallbackName={i.customerName} />
               <p className="pjc-desc">{i.description}</p>
               <dl className="pjc-facts">
                 <Fact label={t("Area")}>{i.generalArea || "-"}</Fact>
                 <Fact label={t("Date")}>{when(i.preferredDate, lang) || "-"}</Fact>
                 <Fact label={t("Time")}>{timeText(i.preferredStartTime, i.preferredEndTime, t)}</Fact>
-                <Fact label={t("Budget")}>{budgetText(i)}</Fact>
+                <Fact label={t("Budget")}>{budgetText(i) || t("Not specified")}</Fact>
                 <Fact label={t("Urgency")}>{i.urgency ? t(URGENCY_TEXT[i.urgency] || i.urgency) : "-"}</Fact>
               </dl>
               {i.specialInstructions && (
@@ -216,7 +228,9 @@ export default function ProviderJobs() {
                   </button>
                 </div>
               )}
-              {i.invitationStatus === "ACCEPTED" && <ProposalForm requestId={i.requestId} />}
+              {i.invitationStatus === "ACCEPTED" && (
+                <ProposalForm requestId={i.requestId} existing={i.myProposal} categoryId={i.categoryId} />
+              )}
             </article>
           ))}
         </div>
@@ -233,12 +247,22 @@ export default function ProviderJobs() {
                 </span>
                 <span className="pjc-price">{money(b.agreedPrice, b.currency)}</span>
               </div>
+              {b.title && <h2 className="pjc-title">{b.title}</h2>}
               <p className="pjc-desc">{b.description}</p>
               <dl className="pjc-facts">
-                <Fact label={t("Start")}>{when(b.scheduledStart, lang, true) || "-"}</Fact>
-                <Fact label={t("End")}>{when(b.scheduledEnd, lang, true) || "-"}</Fact>
+                {(b.sessions || []).length > 1 ? (
+                  <Fact label={t("Sessions")}>
+                    <Sessions booking={b} />
+                  </Fact>
+                ) : (
+                  <>
+                    <Fact label={t("Start")}>{when(b.scheduledStart, lang, true) || "-"}</Fact>
+                    <Fact label={t("End")}>{when(b.scheduledEnd, lang, true) || "-"}</Fact>
+                  </>
+                )}
                 <Fact label={t("Service address")}>
-                  {b.exactLocation} ({b.generalArea})
+                  {b.exactLocation ? `${b.exactLocation} (${b.generalArea})` : b.generalArea}
+                  <MapCard url={b.locationUrl} address={b.exactLocation} area={b.generalArea} />
                 </Fact>
                 {b.customerPhone && <Fact label={t("Phone number")}>{b.customerPhone}</Fact>}
               </dl>
@@ -261,7 +285,7 @@ export default function ProviderJobs() {
               >
                 {t("Message customer")}
               </button>
-              {b.status === "CONFIRMED" && (
+              {hasAction(b, "START", b.status === "CONFIRMED") && (
                 <button
                   type="button"
                   className="fjd-btn"
@@ -271,7 +295,7 @@ export default function ProviderJobs() {
                   {t("Start job")}
                 </button>
               )}
-              {b.status === "IN_PROGRESS" && (
+              {hasAction(b, "REPORT_COMPLETE", b.status === "IN_PROGRESS") && (
                 <button
                   type="button"
                   className="fjd-btn"

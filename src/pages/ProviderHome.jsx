@@ -4,8 +4,8 @@ import Icon from "../components/Icon.jsx";
 import VerificationBanner from "../components/VerificationBanner.jsx";
 import useAuth from "../utils/auth.js";
 import { useT, useLanguage } from "../utils/language.js";
-import { listInvitations, listProviderBookings, listJobs } from "../api/providerJobs.js";
-import { BOOKING_TEXT, when, money, budgetText } from "../utils/jobText.js";
+import { listInvitations, listCurrentBookings, listJobs } from "../api/providerJobs.js";
+import { BOOKING_TEXT, when, money, budgetText, joinMeta, titleText } from "../utils/jobText.js";
 export default function ProviderHome() {
   const t = useT();
   const [lang] = useLanguage();
@@ -18,7 +18,7 @@ export default function ProviderHome() {
     listInvitations()
       .then((p) => setInv(p.items))
       .catch(() => setInv([]));
-    listProviderBookings()
+    listCurrentBookings()
       .then((p) => setBooks(p.items))
       .catch(() => setBooks([]));
     listJobs(0, 1)
@@ -65,10 +65,8 @@ export default function ProviderHome() {
             .map((i) => (
               <Link key={i.invitationId} to="/provider/jobs" className="phx-row">
                 <span className="phx-row__main">
-                  <b>{i.description.length > 90 ? i.description.slice(0, 90) + "…" : i.description}</b>
-                  <small>
-                    {i.generalArea} · {when(i.preferredDate, lang)} · {budgetText(i)}
-                  </small>
+                  <b>{titleText(i, 90)}</b>
+                  <small>{joinMeta(i.generalArea, when(i.preferredDate, lang), budgetText(i))}</small>
                 </span>
                 <span className="phx-row__tag">{t("New invitation")}</span>
               </Link>
@@ -86,7 +84,7 @@ export default function ProviderHome() {
         {active.slice(0, 3).map((b) => (
           <Link key={b.id} to="/provider/jobs" className="phx-row">
             <span className="phx-row__main">
-              <b>{b.description.length > 90 ? b.description.slice(0, 90) + "…" : b.description}</b>
+              <b>{titleText(b, 90)}</b>
               <small>
                 {when(b.scheduledStart, lang, true)} · {b.generalArea} · {money(b.agreedPrice, b.currency)}
               </small>

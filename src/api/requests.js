@@ -11,12 +11,16 @@ export function uploadAttachment(id, file) {
   return api(`${R}/${id}/attachments`, { method: "POST", body: form });
 }
 export const getPostingFee = (id) => api(`${R}/${id}/posting-fee`);
-export const startPostingFeePayment = (id) => api(`${R}/${id}/posting-fee/payments`, { method: "POST" });
+export const startPostingFeePayment = (id, details) =>
+  api(`${R}/${id}/posting-fee/payments`, { method: "POST", body: details });
 export const listRequestProposals = (id) => api(`${R}/${id}/proposals`);
 
 export const rejectProposal = (id) => api(`/customers/me/proposals/${id}/reject`, { method: "POST" });
-export const acceptProposal = (id, scheduledStart, scheduledEnd) =>
-  api(`/customers/me/proposals/${id}/accept`, { method: "POST", body: { scheduledStart, scheduledEnd } });
+export const acceptProposal = (id, scheduledStart, scheduledEnd, weeklyOccurrences) => {
+  const body = { scheduledStart, scheduledEnd };
+  if (weeklyOccurrences > 1) body.weeklyOccurrences = weeklyOccurrences;
+  return api(`/customers/me/proposals/${id}/accept`, { method: "POST", body });
+};
 export const listBookings = (page = 0, size = 50) => api(`/customers/me/bookings?page=${page}&size=${size}`);
 export const getBooking = (id) => api(`/customers/me/bookings/${id}`);
 export const cancelBooking = (id, reason) =>

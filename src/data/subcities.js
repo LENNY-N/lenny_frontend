@@ -5,10 +5,10 @@ export const SUBCITIES = [
   { id: "bole", en: "Bole", am: "ቦሌ" },
   { id: "gullele", en: "Gullele", am: "ጉለሌ" },
   { id: "kirkos", en: "Kirkos", am: "ቂርቆስ" },
-  { id: "kolfe-keranio", en: "Kolfe Keranio", am: "ኮልፌ ቀራንዮ" },
+  { id: "kolfe-keraniyo", en: "Kolfe Keraniyo", am: "ኮልፌ ቀራኒዮ" },
   { id: "lemi-kura", en: "Lemi Kura", am: "ለሚ ኩራ" },
   { id: "lideta", en: "Lideta", am: "ልደታ" },
-  { id: "nifas-silk-lafto", en: "Nifas Silk-Lafto", am: "ንፋስ ስልክ ላፍቶ" },
+  { id: "nifas-silik-lafto", en: "Nifas Silik Lafto", am: "ንፋስ ስልክ ላፍቶ" },
   { id: "yeka", en: "Yeka", am: "የካ" },
 ];
 export const subCityLabel = (s, lang) => (lang === "am" ? s.am : s.en);

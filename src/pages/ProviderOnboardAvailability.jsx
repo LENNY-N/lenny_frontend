@@ -40,6 +40,15 @@ const WEEKDAYS = {
   THU: true,
   FRI: true,
 };
+const LONG = {
+  MON: "Monday",
+  TUE: "Tuesday",
+  WED: "Wednesday",
+  THU: "Thursday",
+  FRI: "Friday",
+  SAT: "Saturday",
+  SUN: "Sunday",
+};
 const toApiTime = (label) => String(hourOf(label)).padStart(2, "0") + ":00:00";
 const toLabel = (time) => {
   const [h, m] = String(time).split(":").map(Number);
@@ -54,6 +63,8 @@ export default function ProviderOnboardAvailability() {
   const [shift, setShift] = useState("standard");
   const [from, setFrom] = useState("08:00 AM");
   const [to, setTo] = useState("05:00 PM");
+  const [custom, setCustom] = useState(false);
+  const [perDay, setPerDay] = useState({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const stored = useRef(null);
@@ -63,20 +74,38 @@ export default function ProviderOnboardAvailability() {
       .then((a) => {
         stored.current = a;
         if (!alive || !a || !a.available || !a.ranges || a.ranges.length === 0) return;
-        const f = toLabel(a.ranges[0].startTime);
-        const e = toLabel(a.ranges[0].endTime);
-        const same = a.ranges.every((r) => r.startTime === a.ranges[0].startTime && r.endTime === a.ranges[0].endTime);
-        if (!f || !e || !same) return;
-        const on = { ...NONE };
+        const byDay = {};
+        let simple = true;
         a.ranges.forEach((r) => {
           const k = DAYS.find((d) => API_DAY[d] === r.dayOfWeek);
-          if (k) on[k] = true;
+          const f = toLabel(r.startTime);
+          const e = toLabel(r.endTime);
+          if (!k || !f || !e || byDay[k]) simple = false;
+          else byDay[k] = { from: f, to: e };
+        });
+        const keys = Object.keys(byDay);
+        if (!simple || keys.length === 0) return;
+        const first = byDay[keys[0]];
+        const on = { ...NONE };
+        keys.forEach((k) => {
+          on[k] = true;
         });
         setDays(on);
-        setFrom(f);
-        setTo(e);
-        const hit = SHIFTS.find((s) => s.from === f && s.to === e);
-        setShift(hit ? hit.id : "custom");
+        setFrom(first.from);
+        setTo(first.to);
+        const same = keys.every((k) => byDay[k].from === first.from && byDay[k].to === first.to);
+        if (same) {
+          const hit = SHIFTS.find((x) => x.from === first.from && x.to === first.to);
+          setShift(hit ? hit.id : "custom");
+          return;
+        }
+        const full = {};
+        DAYS.forEach((d) => {
+          full[d] = byDay[d] || { from: first.from, to: first.to };
+        });
+        setPerDay(full);
+        setCustom(true);
+        setShift("custom");
       })
       .catch(() => {});
     return () => {
@@ -87,6 +116,25 @@ export default function ProviderOnboardAvailability() {
     setShift(s.id);
     setFrom(s.from);
     setTo(s.to);
+    if (custom) setPerDay(Object.fromEntries(DAYS.map((d) => [d, { from: s.from, to: s.to }])));
+  }
+  function toggleCustom() {
+    if (!custom) {
+      setPerDay(Object.fromEntries(DAYS.map((d) => [d, { from, to }])));
+      setCustom(true);
+      return;
+    }
+    const first = DAYS.find((d) => days[d]);
+    const h = first ? perDay[first] : { from, to };
+    setFrom(h.from);
+    setTo(h.to);
+    const hit = SHIFTS.find((x) => x.from === h.from && x.to === h.to);
+    setShift(hit ? hit.id : "custom");
+    setCustom(false);
+  }
+  function setDayHours(d, k, v) {
+    setShift("custom");
+    setPerDay({ ...perDay, [d]: { ...perDay[d], [k]: v } });
   }
   function changeRange(k, v) {
     const nf = k === "from" ? v : from,
@@ -97,13 +145,18 @@ export default function ProviderOnboardAvailability() {
     setShift(hit ? hit.id : "custom");
   }
   function reset() {
+    setCustom(false);
     setDays(WEEKDAYS);
     chooseShift(SHIFTS[0]);
   }
   const active = DAYS.filter((d) => days[d]);
-  const perDay = Math.max(0, hourOf(to) - hourOf(from));
+  const hoursFor = (d) => (custom && perDay[d]) || { from, to };
+  const lengthOf = (h) => Math.max(0, hourOf(h.to) - hourOf(h.from));
+  const badDays = active.filter((d) => lengthOf(hoursFor(d)) <= 0);
   const preset = SHIFTS.find((s) => s.id === shift);
-  const workHours = preset ? preset.hours : perDay;
+  const totalHours = custom
+    ? active.reduce((sum, d) => sum + lengthOf(hoursFor(d)), 0)
+    : (preset ? preset.hours : lengthOf({ from, to })) * active.length;
   const range =
     active.length === 0
       ? "No days active"
@@ -113,7 +166,7 @@ export default function ProviderOnboardAvailability() {
           ? `${FULL[active[0]]} – ${FULL[active[active.length - 1]]} Active`
           : active.map((d) => FULL[d]).join(", ") + " Active";
   const label = (t2) => t2.replace(/^0/, "");
-  const hoursText = `${label(from)} – ${label(to)}`;
+  const hoursText = custom ? t("Hours vary by day") : `${label(from)} – ${label(to)}`;
   async function save() {
     setError("");
     setSaving(true);
@@ -123,8 +176,8 @@ export default function ProviderOnboardAvailability() {
           available: active.length > 0,
           ranges: active.map((d) => ({
             dayOfWeek: API_DAY[d],
-            startTime: toApiTime(from),
-            endTime: toApiTime(to),
+            startTime: toApiTime(hoursFor(d).from),
+            endTime: toApiTime(hoursFor(d).to),
           })),
         },
         stored.current,
@@ -211,7 +264,7 @@ export default function ProviderOnboardAvailability() {
                   <Icon name="clock" size={17} />
                   {t("Daily Working Hours")}
                 </span>
-                <small>{t("Applies to selected days")}</small>
+                <small>{custom ? t("Presets apply to all days") : t("Applies to selected days")}</small>
               </h3>
               <div className="oa-shifts" role="radiogroup" aria-label={t("Shift")}>
                 {SHIFTS.map((s) => (
@@ -232,24 +285,68 @@ export default function ProviderOnboardAvailability() {
                   </button>
                 ))}
               </div>
-              <div className="oa-custom">
-                <div>
-                  <b>{t("Custom Hours Range")}</b>
-                  <small>{t("Specify exact starting and ending times")}</small>
+              {!custom && (
+                <div className="oa-custom">
+                  <div>
+                    <b>{t("Custom Hours Range")}</b>
+                    <small>{t("Specify exact starting and ending times")}</small>
+                  </div>
+                  <select
+                    value={from}
+                    onChange={(e) => changeRange("from", e.target.value)}
+                    aria-label={t("Start time")}
+                  >
+                    {TIMES.map((t2) => (
+                      <option key={t2}>{t2}</option>
+                    ))}
+                  </select>
+                  <span>to</span>
+                  <select value={to} onChange={(e) => changeRange("to", e.target.value)} aria-label={t("End time")}>
+                    {TIMES.map((t2) => (
+                      <option key={t2}>{t2}</option>
+                    ))}
+                  </select>
                 </div>
-                <select value={from} onChange={(e) => changeRange("from", e.target.value)} aria-label={t("Start time")}>
-                  {TIMES.map((t2) => (
-                    <option key={t2}>{t2}</option>
+              )}
+              <label className="oa-per-toggle">
+                <input type="checkbox" checked={custom} onChange={toggleCustom} />
+                <span>
+                  <b>{t("Use different hours for each day")}</b>
+                  <small>{t("Set start and end times separately for each working day.")}</small>
+                </span>
+              </label>
+              {custom && (
+                <div className="oa-per">
+                  {active.length === 0 && (
+                    <p className="oa-per__none">{t("Turn on at least one day above to set its hours.")}</p>
+                  )}
+                  {active.map((d) => (
+                    <div key={d} className={"oa-per__row" + (badDays.includes(d) ? " is-bad" : "")}>
+                      <b>{t(LONG[d])}</b>
+                      <select
+                        value={hoursFor(d).from}
+                        onChange={(e) => setDayHours(d, "from", e.target.value)}
+                        aria-label={`${t(LONG[d])}: ${t("Start time")}`}
+                      >
+                        {TIMES.map((x) => (
+                          <option key={x}>{x}</option>
+                        ))}
+                      </select>
+                      <span>{t("to")}</span>
+                      <select
+                        value={hoursFor(d).to}
+                        onChange={(e) => setDayHours(d, "to", e.target.value)}
+                        aria-label={`${t(LONG[d])}: ${t("End time")}`}
+                      >
+                        {TIMES.map((x) => (
+                          <option key={x}>{x}</option>
+                        ))}
+                      </select>
+                    </div>
                   ))}
-                </select>
-                <span>to</span>
-                <select value={to} onChange={(e) => changeRange("to", e.target.value)} aria-label={t("End time")}>
-                  {TIMES.map((t2) => (
-                    <option key={t2}>{t2}</option>
-                  ))}
-                </select>
-              </div>
-              {perDay <= 0 && <p className="op-err">{t("End time must be later than start time.")}</p>}
+                </div>
+              )}
+              {badDays.length > 0 && <p className="op-err">{t("End time must be later than start time.")}</p>}
             </section>
           </div>
         </div>
@@ -282,7 +379,7 @@ export default function ProviderOnboardAvailability() {
                     : shift === "custom"
                       ? "Custom"
                       : SHIFTS.find((s) => s.id === shift).name.split(" ")[0]}{" "}
-                  {workHours * active.length} Hrs / Wk
+                  {totalHours} Hrs / Wk
                 </small>
               </p>
             </div>
@@ -299,7 +396,7 @@ export default function ProviderOnboardAvailability() {
           <button
             type="button"
             className="oa-next"
-            disabled={active.length === 0 || perDay <= 0 || saving}
+            disabled={active.length === 0 || badDays.length > 0 || saving}
             onClick={save}
           >
             {t("Save & Continue")}

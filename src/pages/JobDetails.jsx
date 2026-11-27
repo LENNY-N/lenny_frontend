@@ -18,8 +18,14 @@ import {
 } from "../api/requests.js";
 import { openConversation } from "../api/social.js";
 import { requestError } from "../utils/requestErrors.js";
-import { requestStatus, BOOKING_TEXT, PROPOSAL_TEXT, when, money, budgetText } from "../utils/jobText.js";
-const toIso = (local) => (local ? new Date(local).toISOString() : "");
+import { requestStatus, BOOKING_TEXT, PROPOSAL_TEXT, when, money, budgetText, hasAction } from "../utils/jobText.js";
+import { Sessions, MapCard, WeeklyBadge } from "../components/BookingExtras.jsx";
+const toIso = (local) => (local ? `${local.length === 16 ? local + ":00" : local}+03:00` : "");
+const defaultSlot = (r) => {
+  const date = r && r.preferredDate ? String(r.preferredDate).slice(0, 10) : "";
+  const at = (time) => (date && time ? date + "T" + String(time).slice(0, 5) : "");
+  return { start: at(r && r.preferredStartTime), end: at(r && r.preferredEndTime) };
+};
 export default function JobDetails() {
   const { id } = useParams();
   const t = useT();
@@ -80,6 +86,11 @@ export default function JobDetails() {
       setBusy("");
     }
   }
+  const messageProposal = (p) =>
+    run("mp" + p.id, async () => {
+      const c = await openConversation({ proposalId: p.id });
+      nav(`/messages?c=${c.id}`);
+    });
   async function accept() {
     setSlotError("");
     if (!slot.start || !slot.end || slot.end <= slot.start) {
@@ -88,7 +99,8 @@ export default function JobDetails() {
     }
     const ok = await run(
       "accept",
-      () => acceptProposal(accepting.proposal.id, toIso(slot.start), toIso(slot.end)),
+      () =>
+        acceptProposal(accepting.proposal.id, toIso(slot.start), toIso(slot.end), accepting.proposal.weeklyOccurrences),
       "Proposal accepted. Your booking is confirmed.",
     );
     if (ok) setAccepting(null);
@@ -147,8 +159,9 @@ export default function JobDetails() {
               <div className="jd-two">
                 <div className="jd-box">
                   <p className="jd-label">{t("Service address")}</p>
-                  <p className="jd-box__strong">{req.exactLocation}</p>
+                  <p className="jd-box__strong">{req.exactLocation || (req.locationUrl ? t("Map link") : "-")}</p>
                   <p className="jd-box__sub">{req.generalArea}</p>
+                  <MapCard url={req.locationUrl} address={req.exactLocation} area={req.generalArea} />
                 </div>
                 <div className="jd-box">
                   <p className="jd-label">{t("Preferred Date")}</p>
@@ -196,6 +209,7 @@ export default function JobDetails() {
                           <b>{money(p.proposedPrice)}</b> · {p.expectedTimeline} ·{" "}
                           <span>{t(PROPOSAL_TEXT[p.status] || p.status)}</span>
                         </p>
+                        <WeeklyBadge count={p.weeklyOccurrences} />
                         <p>"{p.providerMessage}"</p>
                         {p.conditions && (
                           <p>
@@ -210,6 +224,14 @@ export default function JobDetails() {
                         )}
                       </div>
                       <div className="jd-prov__actions">
+                        <button
+                          type="button"
+                          className="jd-btn jd-btn--light"
+                          disabled={busy === "mp" + p.id}
+                          onClick={() => messageProposal(p)}
+                        >
+                          {t("Message provider")}
+                        </button>
                         {pv && (
                           <Link to={`/providers/${pv.providerId}`} className="jd-btn jd-btn--light">
                             {t("View profile")}
@@ -222,7 +244,7 @@ export default function JobDetails() {
                               className="jd-btn jd-btn--blue"
                               onClick={() => {
                                 setAccepting(cp);
-                                setSlot({ start: "", end: "" });
+                                setSlot(defaultSlot(req));
                                 setSlotError("");
                               }}
                             >
@@ -264,7 +286,16 @@ export default function JobDetails() {
                             <b>{money(p.proposedPrice)}</b> · {p.expectedTimeline} ·{" "}
                             {t(PROPOSAL_TEXT[p.status] || p.status)}
                           </p>
+                          <WeeklyBadge count={p.weeklyOccurrences} />
                           <p>"{p.providerMessage}"</p>
+                          <button
+                            type="button"
+                            className="jd-btn jd-btn--light"
+                            disabled={busy === "mp" + p.id}
+                            onClick={() => messageProposal(p)}
+                          >
+                            {t("Message provider")}
+                          </button>
                         </div>
                         {p.status === "PENDING" && (
                           <div className="jd-prov__actions">
@@ -273,7 +304,7 @@ export default function JobDetails() {
                               className="jd-btn jd-btn--blue"
                               onClick={() => {
                                 setAccepting(cp);
-                                setSlot({ start: "", end: "" });
+                                setSlot(defaultSlot(req));
                                 setSlotError("");
                               }}
                             >
@@ -299,9 +330,13 @@ export default function JobDetails() {
                 <p>
                   <b>{t(BOOKING_TEXT[booking.status] || booking.status)}</b>
                 </p>
-                <p>
-                  {when(booking.scheduledStart, lang, true)} – {when(booking.scheduledEnd, lang, true)}
-                </p>
+                {(booking.sessions || []).length > 1 ? (
+                  <Sessions booking={booking} />
+                ) : (
+                  <p>
+                    {when(booking.scheduledStart, lang, true)} – {when(booking.scheduledEnd, lang, true)}
+                  </p>
+                )}
                 <ul>
                   {(booking.statusHistory || []).map((h, i) => (
                     <li key={i}>
@@ -316,7 +351,9 @@ export default function JobDetails() {
           <aside className="jd-side">
             <section className="jd-sum">
               <p className="jd-label">{booking ? t("Agreed price") : t("Est. Service Budget:")}</p>
-              <div className="jd-price">{booking ? money(booking.agreedPrice, booking.currency) : budgetText(req)}</div>
+              <div className="jd-price">
+                {booking ? money(booking.agreedPrice, booking.currency) : budgetText(req) || t("Not specified")}
+              </div>
               <dl className="jd-rows">
                 <div>
                   <dt>{t("Urgency Level")}</dt>
@@ -369,12 +406,12 @@ export default function JobDetails() {
                     {t("Message provider")}
                   </button>
                 )}
-                {booking && booking.status === "CONFIRMED" && (
+                {booking && hasAction(booking, "CANCEL", booking.status === "CONFIRMED") && (
                   <button type="button" className="jd-pay__btn" onClick={() => setCancelling(true)}>
                     {t("Cancel booking")}
                   </button>
                 )}
-                {booking && booking.status === "COMPLETION_PENDING" && (
+                {booking && hasAction(booking, "CONFIRM_COMPLETION", booking.status === "COMPLETION_PENDING") && (
                   <button
                     type="button"
                     className="jd-pay__btn jd-pay__btn--dark"
@@ -458,6 +495,12 @@ export default function JobDetails() {
             <p>
               {money(accepting.proposal.proposedPrice)} · {accepting.proposal.expectedTimeline}
             </p>
+            {accepting.proposal.weeklyOccurrences > 1 && (
+              <p className="bx-weekly">
+                {accepting.proposal.weeklyOccurrences} {t("weekly sessions")} ·{" "}
+                {t("Choose the first session. The same day and time repeat each week.")}
+              </p>
+            )}
             <div className="pj-field">
               <label htmlFor="acc-start">{t("Start time")}</label>
               <input
@@ -476,6 +519,7 @@ export default function JobDetails() {
                 onChange={(e) => setSlot((s) => ({ ...s, end: e.target.value }))}
               />
             </div>
+            <p className="bx-tz">{t("Times are Ethiopia time (Addis Ababa). The provider must be available then.")}</p>
             {slotError && (
               <p className="pj-error" role="alert">
                 {slotError}

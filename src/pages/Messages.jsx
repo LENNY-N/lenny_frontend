@@ -10,8 +10,11 @@ import {
   createReport,
   blockAccount,
 } from "../api/social.js";
+import { getPublicProvider } from "../api/profiles.js";
+import { listProviderBookings, listInvitations, listJobs } from "../api/providerJobs.js";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+import { clearConversationNotifications } from "../utils/useUnread.js";
 const REPORT_CATEGORIES = [
   ["HARASSMENT", "Harassment"],
   ["SAFETY", "Safety concern"],
@@ -34,6 +37,7 @@ export default function Messages() {
   const [notice, setNotice] = useState("");
   const [sending, setSending] = useState(false);
   const [report, setReport] = useState(null);
+  const [names, setNames] = useState({});
   const bottom = useRef(null);
   const loadList = useCallback(
     () =>
@@ -53,7 +57,9 @@ export default function Messages() {
       listMessages(id)
         .then((p) => {
           setMsgs([...p.items].sort((a, b) => String(a.sentAt).localeCompare(String(b.sentAt))));
-          markConversationRead(id).catch(() => {});
+          markConversationRead(id)
+            .catch(() => {})
+            .then(() => clearConversationNotifications(id));
         })
         .catch((e) => setError(requestError(e, t))),
     [],
@@ -61,6 +67,29 @@ export default function Messages() {
   useEffect(() => {
     loadList();
   }, [loadList]);
+  useEffect(() => {
+    if (!convos || convos.length === 0) return void 0;
+    let live = true;
+    const add = (pairs) => {
+      const found = Object.fromEntries(pairs.filter(([id, n]) => id && n));
+      if (live && Object.keys(found).length) setNames((old) => ({ ...old, ...found }));
+    };
+    if (isProvider) {
+      const pick = (p) => (p && p.items ? p.items.map((x) => [x.customerId, x.customerName]) : []);
+      for (const load of [() => listProviderBookings(0, 100), () => listInvitations(0, 100), () => listJobs(0, 100)])
+        load()
+          .then((p) => add(pick(p)))
+          .catch(() => {});
+    } else {
+      for (const id of new Set(convos.map((c) => c.providerId)))
+        getPublicProvider(id)
+          .then((p) => add([[id, p && (p.fullName || p.professionalTitle)]]))
+          .catch(() => {});
+    }
+    return () => {
+      live = false;
+    };
+  }, [convos, isProvider]);
   useEffect(() => {
     if (!activeId) return void 0;
     setError("");
@@ -73,7 +102,8 @@ export default function Messages() {
   }, [msgs.length]);
   const active = (convos || []).find((c) => c.id === activeId);
   const other = active ? (isProvider ? active.customerId : active.providerId) : "";
-  const roleName = isProvider ? t("Customer") : t("Provider");
+  const nameOf = (c) => names[isProvider ? c.customerId : c.providerId] || (isProvider ? t("Customer") : t("Provider"));
+  const roleName = active ? nameOf(active) : "";
   async function send(e) {
     e.preventDefault();
     const text = draft.trim();
@@ -141,7 +171,7 @@ export default function Messages() {
               <li key={c.id}>
                 <button type="button" className={c.id === activeId ? "is-on" : ""} onClick={() => setActiveId(c.id)}>
                   <span className="ms-list__txt">
-                    <b>{isProvider ? t("Customer") : t("Provider")}</b>
+                    <b>{nameOf(c)}</b>
                     <small>
                       {c.state === "CLOSED" ? t("Closed") + " · " : ""}
                       {when(c.lastActivityAt, lang, true)}
@@ -189,7 +219,10 @@ export default function Messages() {
                     className={"ms-msg ms-msg--" + (m.senderAccountId === (account && account.id) ? "me" : "them")}
                   >
                     <p>{m.body}</p>
-                    <small>{when(m.sentAt, lang, true)}</small>
+                    <small>
+                      {m.senderAccountId === (account && account.id) ? t("You") : roleName} ·{" "}
+                      {when(m.sentAt, lang, true)}
+                    </small>
                   </div>
                 ))}
                 <div ref={bottom} />

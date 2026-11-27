@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useT, useLanguage } from "../utils/language.js";
 import useAuth, { logout, deleteAccount } from "../utils/auth.js";
 import { getPreferences, savePreferences } from "../api/account.js";
-import { getCustomerVerification, isSubmitted } from "../api/profiles.js";
+import { getCustomerVerification, getProviderVerification, isSubmitted } from "../api/profiles.js";
 import { useOwnPhoto, uploadPhoto, removePhoto, photoError, MAX_PHOTO_BYTES, PHOTO_TYPES } from "../api/photo.js";
 import { requestError } from "../utils/requestErrors.js";
 const SWITCHES = [
@@ -19,8 +19,7 @@ export default function AccountSettings() {
   const isProvider = account && account.role === "provider";
   const [ver, setVer] = useState("");
   useEffect(() => {
-    if (isProvider) return;
-    getCustomerVerification()
+    (isProvider ? getProviderVerification : getCustomerVerification)()
       .then((v) => setVer(!v || (v.status === "PENDING" && !isSubmitted(v)) ? "none" : v.status))
       .catch(() => {});
   }, [isProvider]);
@@ -117,7 +116,7 @@ export default function AccountSettings() {
               <input type="file" accept="image/jpeg,image/png" hidden disabled={photoBusy} onChange={choosePhoto} />
             </label>
             {photo && (
-              <button type="button" className="acs-btn" disabled={photoBusy} onClick={dropPhoto}>
+              <button type="button" className="acs-btn acs-btn--red" disabled={photoBusy} onClick={dropPhoto}>
                 {t("Remove")}
               </button>
             )}
@@ -132,7 +131,7 @@ export default function AccountSettings() {
             {t("Edit my profile")}
           </Link>
         </div>
-        {!isProvider && ver && (
+        {ver && (
           <div className="acs-row">
             <div>
               <small>{t("Verification")}</small>
@@ -145,7 +144,7 @@ export default function AccountSettings() {
               </b>
             </div>
             {ver !== "APPROVED" && (
-              <Link to="/verification" className="acs-btn">
+              <Link to={isProvider ? "/onboarding/provider/verify" : "/verification"} className="acs-btn">
                 {t(ver === "PENDING" ? "View status" : "Verify your account")}
               </Link>
             )}
@@ -196,6 +195,7 @@ export default function AccountSettings() {
       )}
       {!prefs && !error && <p>{t("Loading…")}</p>}
       <section className="as-logout">
+        <p>{t("Sign out of LENNY on this device.")}</p>
         <button
           type="button"
           onClick={async () => {

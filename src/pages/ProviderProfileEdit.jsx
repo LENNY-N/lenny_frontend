@@ -6,6 +6,16 @@ import useAuth from "../utils/auth.js";
 import useVerification, { setVerification } from "../utils/verification.js";
 import { SUBCITIES, subCityLabel } from "../data/subcities.js";
 import SkillPicker, { skillSuggestions } from "../components/SkillPicker.jsx";
+import {
+  QualificationsEditor,
+  WorkEditor,
+  toQualEntries,
+  toWorkEntries,
+  qualBody,
+  workBody,
+  checkQualifications,
+  checkWork,
+} from "../components/ProfileLists.jsx";
 import { sections } from "../data/providerProfile.js";
 import { useT, useLanguage } from "../utils/language.js";
 import { api } from "../api/client.js";
@@ -53,6 +63,12 @@ export default function ProviderProfileEdit() {
   const [areas, setAreas] = useState([]);
   const [pricing, setPricing] = useState("");
   const [portfolio, setPortfolio] = useState("");
+  const [name, setName] = useState("");
+  const [title, setTitle] = useState("");
+  const [summary, setSummary] = useState("");
+  const [rate, setRate] = useState("");
+  const [quals, setQuals] = useState([]);
+  const [works, setWorks] = useState([]);
   const [week, setWeek] = useState([]);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -87,6 +103,12 @@ export default function ProviderProfileEdit() {
         );
         setPricing(p.pricingSummary || "");
         setPortfolio(p.portfolioSummary || "");
+        setName(p.fullName || "");
+        setTitle(p.professionalTitle || "");
+        setSummary(p.qualificationSummary || "");
+        setRate(p.startingRateEtb == null ? "" : String(p.startingRateEtb));
+        setQuals(toQualEntries(p.qualifications));
+        setWorks(toWorkEntries(p.previousWork));
         setState("ready");
       } catch (e) {
         if (!alive) return;
@@ -127,14 +149,21 @@ export default function ProviderProfileEdit() {
     if (Object.keys(n).length) return;
     setSaving(true);
     try {
-      await saveProviderProfile({
+      const body = {
+        fullName: name.trim(),
         experienceYears: Number(years),
         portfolioSummary: portfolio.trim() || null,
         pricingSummary: pricing.trim(),
         professionalDescription: bio.trim(),
         serviceArea: areas.join(", "),
         skills,
-      });
+        qualifications: qualBody(quals),
+        previousWork: workBody(works),
+      };
+      if (title.trim()) body.professionalTitle = title.trim();
+      if (summary.trim()) body.qualificationSummary = summary.trim();
+      if (rate !== "") body.startingRateEtb = Number(rate);
+      await saveProviderProfile(body);
       if (withCategory && category) await saveProviderCategories([category]);
       flash();
     } catch (ex) {
@@ -151,6 +180,16 @@ export default function ProviderProfileEdit() {
     if (areas.length === 0 || areas.join(", ").length > 160) n.areas = "Pick at least one sub-city.";
     if (pricing.trim().length < 2) n.pricing = "Describe your services and rates.";
     if (pricing.length > 1e3) n.pricing = "Use 1000 characters or fewer.";
+    if (name.trim().length < 2 || name.trim().length > 160) n.name = "Enter your full name (2 to 160 characters).";
+    if (title.trim() && (title.trim().length < 2 || title.trim().length > 160)) n.title = "Use 2 to 160 characters.";
+    if (summary.trim() && (summary.trim().length < 2 || summary.trim().length > 240))
+      n.summary = "Use 2 to 240 characters.";
+    if (rate !== "" && !(Number(rate) >= 0 && /^\d{1,10}(\.\d{1,2})?$/.test(rate)))
+      n.rate = "Enter an amount of 0 or more with up to 2 decimals.";
+    const qe = checkQualifications(quals);
+    if (qe) n.quals = qe;
+    const we = checkWork(works);
+    if (we) n.works = we;
     return n;
   };
   const vText = verification === "approved" ? "Approved" : verification === "pending" ? "Pending" : "Rejected";
@@ -290,10 +329,33 @@ export default function ProviderProfileEdit() {
                   />
                 </Field>
               </div>
+              <Field label="Full name" error={errors.name}>
+                <input
+                  id="pe-name"
+                  type="text"
+                  maxLength="160"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </Field>
+              <Field label="Professional title" error={errors.title}>
+                <input
+                  type="text"
+                  maxLength="160"
+                  placeholder={t("For example: Licensed plumber")}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </Field>
+              <Field label="Qualification summary" error={errors.summary}>
+                <input type="text" maxLength="240" value={summary} onChange={(e) => setSummary(e.target.value)} />
+              </Field>
               <Field label="About Me" error={errors.bio}>
                 <textarea rows="5" maxLength={4e3} value={bio} onChange={(e) => setBio(e.target.value)} />
               </Field>
               <SkillPicker skills={skills} onChange={setSkills} suggestions={skillSuggestions(cats, category)} />
+              <QualificationsEditor items={quals} onChange={setQuals} />
+              {errors.quals && <p className="rt-err">{t(errors.quals)}</p>}
               <fieldset className="ppe-chips">
                 <legend>{t("ob.coverage")}</legend>
                 {areas.map((a) => (
@@ -330,6 +392,9 @@ export default function ProviderProfileEdit() {
                   "Rates are shown to customers as general pricing information. The final price is agreed in your proposal.",
                 )}
               </p>
+              <Field label="Starting rate (ETB)" error={errors.rate}>
+                <input type="number" min="0" step="0.01" value={rate} onChange={(e) => setRate(e.target.value)} />
+              </Field>
               <Field label="Services and indicative rates" error={errors.pricing}>
                 <textarea rows="6" maxLength={1e3} value={pricing} onChange={(e) => setPricing(e.target.value)} />
               </Field>
@@ -344,6 +409,8 @@ export default function ProviderProfileEdit() {
               <Field label="Portfolio Summary">
                 <textarea rows="6" maxLength={4e3} value={portfolio} onChange={(e) => setPortfolio(e.target.value)} />
               </Field>
+              <WorkEditor items={works} onChange={setWorks} />
+              {errors.works && <p className="rt-err">{t(errors.works)}</p>}
               {errBox}
               {saveBtn}
             </form>

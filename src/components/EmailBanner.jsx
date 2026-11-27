@@ -8,6 +8,14 @@ export default function EmailBanner() {
   const [account] = useAuth();
   useEffect(() => {
     refreshEmailStatus();
+    let last = Date.now();
+    const onFocus = () => {
+      if (Date.now() - last < 15000) return;
+      last = Date.now();
+      refreshEmailStatus();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
   }, []);
   if (!account || account.emailVerified !== false || !account.email) return null;
   return (

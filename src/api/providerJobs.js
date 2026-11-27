@@ -10,6 +10,7 @@ export const submitProposal = (requestId, body) =>
   api(`${P}/requests/${requestId}/proposals`, { method: "POST", body });
 export const withdrawProposal = (id) => api(`${P}/proposals/${id}/withdraw`, { method: "POST" });
 export const listProviderBookings = (page = 0, size = 50) => paged("/bookings", page, size);
+export const listCurrentBookings = (page = 0, size = 50) => api(`${P}/bookings?current=true&page=${page}&size=${size}`);
 
 export const startBooking = (id) => api(`${P}/bookings/${id}/start`, { method: "POST" });
 export const reportComplete = (id) => api(`${P}/bookings/${id}/report-complete`, { method: "POST" });
@@ -26,7 +27,12 @@ export function getMyProposals() {
 export function rememberProposal(requestId, proposal) {
   try {
     const all = getMyProposals();
-    all[requestId] = { id: proposal.id, price: proposal.proposedPrice, timeline: proposal.expectedTimeline };
+    all[requestId] = {
+      id: proposal.id,
+      price: proposal.proposedPrice,
+      timeline: proposal.expectedTimeline,
+      weekly: proposal.weeklyOccurrences || 1,
+    };
     localStorage.setItem(KEY, JSON.stringify(all));
   } catch (e) {}
 }

@@ -113,7 +113,7 @@ export default function ProviderProfile() {
           <div className="pp-hero__info">
             {p.profilePhotoUrl && <img className="photo-hero" src={publicPhotoSrc(p.profilePhotoUrl)} alt="" />}
             <div className="pp-hero__name">
-              <h1>{heading}</h1>
+              <h1>{p.fullName || heading}</h1>
               {p.verificationApproved && (
                 <span className="pp-verified">
                   <Icon name="shield" size={10} />
@@ -121,6 +121,9 @@ export default function ProviderProfile() {
                 </span>
               )}
             </div>
+            {(p.professionalTitle || p.fullName) && (
+              <p className="pp-meta">{[p.professionalTitle, p.fullName ? heading : ""].filter(Boolean).join(" · ")}</p>
+            )}
             <div className="pp-hero__meta">
               <span className="pp-rating-pill">
                 <Icon name="star" size={12} />
@@ -142,6 +145,12 @@ export default function ProviderProfile() {
                 <Icon name="briefcase" size={14} />
                 {p.experienceYears} {t("Years Experience")}
               </span>
+              {p.startingRateEtb != null && (
+                <span className="pp-meta">
+                  <Icon name="cash" size={14} />
+                  {t("From")} ETB {Number(p.startingRateEtb).toLocaleString("en-US")}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -153,8 +162,26 @@ export default function ProviderProfile() {
               <Icon name="idCard" size={20} />
               {t("About Me")}
             </h2>
+            {p.qualificationSummary && <p className="pp-text">{p.qualificationSummary}</p>}
             <p className="pp-text">{p.professionalDescription}</p>
           </section>
+          {(p.qualifications || []).length > 0 && (
+            <section className="pp-card">
+              <h2 className="pp-title">
+                <Icon name="award" size={20} />
+                {t("Qualifications")}
+              </h2>
+              <ul className="pp-text">
+                {p.qualifications.map((q, i) => (
+                  <li key={i}>
+                    <b>{q.title}</b>
+                    {[q.issuer, q.awardedYear].filter(Boolean).length > 0 &&
+                      " · " + [q.issuer, q.awardedYear].filter(Boolean).join(", ")}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {(p.skills || []).length > 0 && (
             <section className="pp-card">
               <div className="pp-card__head">
@@ -184,6 +211,21 @@ export default function ProviderProfile() {
                 {t("Portfolio")}
               </h2>
               <p className="pp-text">{p.portfolioSummary}</p>
+            </section>
+          )}
+          {(p.previousWork || []).length > 0 && (
+            <section className="pp-card">
+              <h2 className="pp-title">
+                <Icon name="images" size={20} />
+                {t("Previous work")}
+              </h2>
+              {p.previousWork.map((w, i) => (
+                <div key={i} className="pp-work">
+                  <b>{w.title}</b>
+                  <p className="pp-text">{w.description}</p>
+                  {w.imageUrl && /^https?:\/\//i.test(w.imageUrl) && <img src={w.imageUrl} alt="" loading="lazy" />}
+                </div>
+              ))}
             </section>
           )}
           <section className="pp-card">

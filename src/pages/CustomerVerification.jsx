@@ -85,7 +85,7 @@ export default function CustomerVerification() {
             <b>{file.name}</b>
             <small>{kb(file.size)}</small>
           </div>
-          <button type="button" className="fjd-link" onClick={() => setFile(null)}>
+          <button type="button" className="fjd-link rm-red" onClick={() => setFile(null)}>
             {t("Remove")}
           </button>
         </div>

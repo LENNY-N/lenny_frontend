@@ -188,7 +188,7 @@ export default function AdminSettings() {
         </button>
       </form>
       {cats === null && <p>{t("Loading…")}</p>}
-      {cats && cats.length === 0 && <p>{t("No categories yet. Add the first one above.")}</p>}
+      {cats && cats.length === 0 && <p className="empty">{t("No categories yet. Add the first one above.")}</p>}
       <ul className="ad-cats">
         {(cats || []).map((c) => (
           <li key={c.id} className="ad-cats__group">

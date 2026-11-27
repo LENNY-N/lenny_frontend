@@ -1,13 +1,14 @@
 import { useOwnPhoto } from "../api/photo.js";
 import EmailBanner from "./EmailBanner.jsx";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import logo from "../assets/logo.png";
 import Icon from "./Icon.jsx";
+import AppFooter from "./AppFooter.jsx";
 import AccountMenu from "./AccountMenu.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
 import { useT } from "../utils/language.js";
 import useAuth from "../utils/auth.js";
-import useUnread from "../utils/useUnread.js";
+import useUnread, { useUnreadMessages } from "../utils/useUnread.js";
 const NAVICON = { "/provider": "home", "/find-jobs": "search", "/provider/jobs": "briefcase", "/messages": "chat" };
 const NAV = [
   { to: "/provider", key: "nav.home", end: true },
@@ -21,14 +22,11 @@ const MENU = [
   { to: "/provider/availability", key: "nav.availability", icon: "calendar" },
   { to: "/messages", key: "nav.messages", icon: "chat" },
   { to: "/notifications", key: "nav.notifications", icon: "bell" },
+  { to: "/reviews", key: "nav.reviews", icon: "star" },
   { to: "/help", key: "nav.help", icon: "helpCircle" },
 ];
 export default function ProviderLayout() {
   const t = useT();
-  const { pathname } = useLocation();
-  let footer = <ProviderFooter />;
-  if (pathname.startsWith("/find-jobs/")) footer = <SlimFooter kind="company" />;
-  if (pathname === "/provider/availability") footer = <SlimFooter kind="links" />;
   return (
     <>
       <a className="skip-link" href="#main">
@@ -39,7 +37,7 @@ export default function ProviderLayout() {
         <EmailBanner />
         <Outlet />
       </main>
-      {footer}
+      <AppFooter role="provider" />
     </>
   );
 }
@@ -48,6 +46,7 @@ function ProviderHeader() {
   const t = useT();
   const [account] = useAuth();
   const unread = useUnread();
+  const unreadMsgs = useUnreadMessages();
   const who = { name: account ? account.name : "", role: "Service Provider" };
   const menu = MENU.map((m) => ({ ...m, label: t(m.key) }));
   return (
@@ -70,6 +69,7 @@ function ProviderHeader() {
             >
               <Icon name={NAVICON[n.to]} size={20} className="nav-ic" />
               <span>{t(n.key)}</span>
+              {n.to === "/messages" && unreadMsgs > 0 && <i className="nav-dot" aria-label={t("New messages")} />}
             </NavLink>
           ))}
         </nav>
@@ -92,80 +92,5 @@ function ProviderHeader() {
         </div>
       </div>
     </header>
-  );
-}
-function ProviderFooter() {
-  return (
-    <footer className="pv-footer">
-      <div className="pv-footer__inner">
-        <div className="pv-footer__cols">
-          <div>
-            <div className="pv-footer__brand">
-              <img src={logo} alt="" width="32" height="32" />
-              <span>LENNY</span>
-            </div>
-          </div>
-          <FooterCol
-            title="Explore"
-            items={[
-              "Browse Active Requests",
-              "Sub-Cities (Bole, Yeka, Kirkos)",
-              "Trade Categories",
-              "Marketplace Standard Rates",
-            ]}
-          />
-          <FooterCol title="For Providers" items={["Assigned Jobs", "Work Shifts & Radii"]} />
-          <FooterCol
-            title="Support"
-            items={["Provider Help Center", "Safety & Equipment Standards", "Support Cases", "Terms & Privacy"]}
-          />
-        </div>
-        <div className="pv-footer__bottom">© 2026 LENNY. All rights reserved. Addis Ababa, Ethiopia.</div>
-      </div>
-    </footer>
-  );
-}
-function FooterCol({ title, items }) {
-  return (
-    <div>
-      <h3>{title}</h3>
-      <ul>
-        {items.map((t) => (
-          <li key={t}>
-            <Link to="/help">{t}</Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-function SlimFooter({ kind }) {
-  if (kind === "company") {
-    return (
-      <footer className="pv-slim">
-        <div className="pv-slim__inner">
-          <span className="pv-slim__co">
-            <img src={logo} alt="" width="24" height="24" />
-            <b>LENNY Technologies PLC</b>
-            <span>• Registered in Addis Ababa, Ethiopia</span>
-          </span>
-          <span>© 2026 LENNY. All rights reserved.</span>
-        </div>
-      </footer>
-    );
-  }
-  return (
-    <footer className="pv-slim">
-      <div className="pv-slim__inner">
-        <span>© 2026 LENNY. All rights reserved. Addis Ababa, Ethiopia.</span>
-        <span className="pv-slim__links">
-          {["Provider Terms", "Privacy Policy", "Service Standards", "Contact Support"].map((t) => (
-            <Link key={t} to="/help">
-              {t}
-            </Link>
-          ))}
-        </span>
-      </div>
-    </footer>
   );
 }

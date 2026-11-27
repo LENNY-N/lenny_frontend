@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Icon from "../components/Icon.jsx";
 import VerificationBanner from "../components/VerificationBanner.jsx";
 import PostingFee from "../components/PostingFee.jsx";
 import useVerification from "../utils/verification.js";
@@ -8,6 +9,7 @@ import { SUBCITIES, subCityOption } from "../data/subcities.js";
 import { getCategories, categoryOptions, getPublicProvider } from "../api/profiles.js";
 import { createRequest, publishRequest, uploadAttachment } from "../api/requests.js";
 import { requestError } from "../utils/requestErrors.js";
+import { isMapUrl } from "../utils/jobText.js";
 const MAX_BYTES = 10 * 1024 * 1024;
 const TYPES = ["application/pdf", "image/jpeg", "image/png"];
 const URGENCY = [
@@ -16,6 +18,7 @@ const URGENCY = [
   { id: "URGENT", title: "Urgent", sub: "As soon as possible" },
 ];
 const EMPTY = {
+  title: "",
   categoryId: "",
   description: "",
   urgency: "NORMAL",
@@ -26,11 +29,14 @@ const EMPTY = {
   budgetMax: "",
   area: "",
   location: "",
+  mapUrl: "",
   notes: "",
 };
 const today = () => new Date().toISOString().slice(0, 10);
 function validate(f, t) {
   const e = {};
+  if (f.title.trim() && (f.title.trim().length < 2 || f.title.trim().length > 160))
+    e.title = t("Use 2 to 160 characters.");
   if (!f.categoryId) e.categoryId = t("Choose a category");
   if (f.description.trim().length < 10) e.description = t("Describe the work in at least 10 characters");
   if (f.description.length > 4e3) e.description = t("Use 4000 characters or fewer.");
@@ -44,7 +50,10 @@ function validate(f, t) {
   else if (lo !== null && hi !== null && hi < lo)
     e.budgetMin = t("The highest budget must be at least the lowest budget.");
   if (!f.area) e.area = t("Choose a sub-city");
-  if (f.location.trim().length < 5) e.location = t("Enter the exact address (at least 5 characters).");
+  if (!f.location.trim() && !f.mapUrl.trim()) e.location = t("Enter the exact address or a Google Maps link.");
+  else if (f.location.trim() && f.location.trim().length < 5)
+    e.location = t("Enter the exact address (at least 5 characters).");
+  if (f.mapUrl.trim() && !isMapUrl(f.mapUrl)) e.mapUrl = t("Enter a valid Google Maps link that starts with https://.");
   if (f.notes.length > 4e3) e.notes = t("Use 4000 characters or fewer.");
   return e;
 }
@@ -113,11 +122,13 @@ export default function RequestForm({ providerId }) {
           type: invite ? "DIRECT_INVITATION" : "JOB_POSTING",
           categoryId: form.categoryId,
           description: form.description.trim(),
-          exactLocation: form.location.trim(),
           generalArea: sub ? sub.en : form.area,
           preferredDate: form.date,
           urgency: form.urgency,
         };
+        if (form.title.trim()) body.title = form.title.trim();
+        if (form.location.trim()) body.exactLocation = form.location.trim();
+        if (form.mapUrl.trim()) body.locationUrl = form.mapUrl.trim();
         if (invite) body.providerId = providerId;
         if (form.start && form.end) {
           body.preferredStartTime = form.start;
@@ -210,6 +221,20 @@ export default function RequestForm({ providerId }) {
             <h2 className="pj-h2">{t("Job Scope & Site Details")}</h2>
             <p className="pj-sub">{t("Clear details help providers send accurate proposals.")}</p>
             <div className="pj-fields">
+              <div className="pj-field">
+                <label htmlFor="pj-title">
+                  {t("Job title")} ({t("Optional")})
+                </label>
+                <input
+                  id="pj-title"
+                  type="text"
+                  maxLength="160"
+                  placeholder={t("For example: Fix a leaking kitchen tap")}
+                  value={form.title}
+                  onChange={(e) => set("title", e.target.value)}
+                />
+                {err("title")}
+              </div>
               <div className="pj-field">
                 <div className="pj-row">
                   <label htmlFor="pj-scope">
@@ -349,9 +374,7 @@ export default function RequestForm({ providerId }) {
                 {err("area")}
               </div>
               <div className="pj-field">
-                <label htmlFor="pj-address">
-                  {t("Exact Street Address / Landmark")} <b>*</b>
-                </label>
+                <label htmlFor="pj-address">{t("Exact Street Address / Landmark")}</label>
                 <input
                   id="pj-address"
                   type="text"
@@ -366,6 +389,34 @@ export default function RequestForm({ providerId }) {
                   )}
                 </p>
                 {err("location")}
+              </div>
+              <div className="pj-field">
+                <div className="pj-row">
+                  <label htmlFor="pj-map">{t("Google Maps link")}</label>
+                  <span className="pj-hint">{t("Optional if you entered an address")}</span>
+                </div>
+                <div className={"pj-mapbox" + (isMapUrl(form.mapUrl) ? " is-ok" : "")}>
+                  <Icon name="pin" size={18} />
+                  <input
+                    id="pj-map"
+                    type="url"
+                    maxLength="2048"
+                    placeholder="https://maps.app.goo.gl/..."
+                    value={form.mapUrl}
+                    onChange={(e) => set("mapUrl", e.target.value)}
+                  />
+                  {form.mapUrl.trim() && (
+                    <button type="button" className="rm-red" onClick={() => set("mapUrl", "")}>
+                      {t("Remove")}
+                    </button>
+                  )}
+                </div>
+                {isMapUrl(form.mapUrl) && (
+                  <a className="pj-mapchip" href={form.mapUrl.trim()} target="_blank" rel="noopener noreferrer">
+                    <Icon name="check" size={14} /> {t("Map link added")} · {t("Open location")}
+                  </a>
+                )}
+                {err("mapUrl")}
               </div>
               <div className="pj-field">
                 <div className="pj-row">
@@ -437,14 +488,14 @@ export default function RequestForm({ providerId }) {
             <dl className="pj-sum__list">
               <div>
                 <dt>{t("Timing:")}</dt>
-                <dd>{form.date || "-"}</dd>
+                <dd>{form.date || t("Not set")}</dd>
               </div>
               <div>
                 <dt>{t("Est. Service Budget:")}</dt>
                 <dd className="pj-sum__budget">
                   {form.budgetMin || form.budgetMax
                     ? `${t("ETB")} ${form.budgetMin || 0} – ${form.budgetMax || "…"}`
-                    : "-"}
+                    : t("Not set")}
                 </dd>
               </div>
             </dl>

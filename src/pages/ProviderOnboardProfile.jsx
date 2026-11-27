@@ -16,7 +16,7 @@ export default function ProviderOnboardProfile() {
   const [lang] = useLanguage();
   const [cats, setCats] = useState(null);
   const [loadError, setLoadError] = useState("");
-  const [f, setF] = useState({ category: "", years: "", bio: "", portfolio: "" });
+  const [f, setF] = useState({ name: "", category: "", years: "", bio: "", portfolio: "", title: "", summary: "" });
   const [skills, setSkills] = useState([]);
   const [areas, setAreas] = useState([]);
   const [services, setServices] = useState([{ id: 1, item: "", rate: "", basis: "Per Job" }]);
@@ -49,10 +49,16 @@ export default function ProviderOnboardProfile() {
     e.preventDefault();
     const err = {};
     const years = Number(f.years);
+    if (f.name.trim().length < 2 || f.name.trim().length > 160)
+      err.name = "Enter your full name (2 to 160 characters).";
     if (!f.category) err.category = "Choose a service category.";
     if (f.years === "" || !Number.isInteger(years) || years < 0 || years > 80)
       err.years = "Enter a whole number from 0 to 80.";
     if (skills.length === 0) err.skills = "Add at least one skill.";
+    if (f.title.trim() && (f.title.trim().length < 2 || f.title.trim().length > 160))
+      err.title = "Use 2 to 160 characters.";
+    if (f.summary.trim() && (f.summary.trim().length < 2 || f.summary.trim().length > 240))
+      err.summary = "Use 2 to 240 characters.";
     if (f.bio.trim().length < MIN_BIO) err.bio = "Write at least 20 characters.";
     if (areas.length === 0 || serviceArea.length > 160) err.areas = "Pick at least one sub-city.";
     if (services.length === 0 || services.some((r) => !r.item.trim() || !(Number(r.rate) > 0)))
@@ -65,14 +71,18 @@ export default function ProviderOnboardProfile() {
     }
     setSaving(true);
     try {
-      await saveProviderProfile({
+      const body = {
+        fullName: f.name.trim(),
         experienceYears: years,
         portfolioSummary: f.portfolio.trim() || null,
         pricingSummary,
         professionalDescription: f.bio.trim(),
         serviceArea,
         skills,
-      });
+      };
+      if (f.title.trim()) body.professionalTitle = f.title.trim();
+      if (f.summary.trim()) body.qualificationSummary = f.summary.trim();
+      await saveProviderProfile(body);
       await saveProviderCategories([f.category]);
       navigate("/onboarding/provider/verify");
     } catch (ex) {
@@ -141,6 +151,23 @@ export default function ProviderOnboardProfile() {
               value={f.years}
               onChange={(e) => set("years", e.target.value)}
             />
+          </Field>
+        </div>
+        <Field label="Full name" error={errors.name}>
+          <input
+            id="op-name"
+            type="text"
+            maxLength="160"
+            value={f.name}
+            onChange={(e) => set("name", e.target.value)}
+          />
+        </Field>
+        <div className="op-two">
+          <Field label="Professional title" error={errors.title}>
+            <input type="text" maxLength="160" value={f.title} onChange={(e) => set("title", e.target.value)} />
+          </Field>
+          <Field label="Qualification summary" error={errors.summary}>
+            <input type="text" maxLength="240" value={f.summary} onChange={(e) => set("summary", e.target.value)} />
           </Field>
         </div>
         <SkillPicker skills={skills} onChange={setSkills} suggestions={skillSuggestions(cats, f.category)} />

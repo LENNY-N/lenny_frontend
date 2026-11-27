@@ -6,7 +6,7 @@ import useAuth from "../utils/auth.js";
 import { useT, useLanguage } from "../utils/language.js";
 import { getCategories } from "../api/profiles.js";
 import { listRequests } from "../api/requests.js";
-import { requestStatus, budgetText, when } from "../utils/jobText.js";
+import { requestStatus, budgetText, joinMeta, titleText, when } from "../utils/jobText.js";
 export default function CustomerHome() {
   const t = useT();
   const [lang] = useLanguage();
@@ -80,10 +80,8 @@ export default function CustomerHome() {
               <div className="cust-job__badges">
                 <span className="cust-chip">{requestStatus(j, t)}</span>
               </div>
-              <p>{j.description.length > 100 ? j.description.slice(0, 100) + "…" : j.description}</p>
-              <p className="cust-job__loc">
-                {j.generalArea} · {when(j.preferredDate, lang)} · {budgetText(j)}
-              </p>
+              <p>{titleText(j, 100)}</p>
+              <p className="cust-job__loc">{joinMeta(j.generalArea, when(j.preferredDate, lang), budgetText(j))}</p>
               <Link to={`/jobs/${j.id}`} className="cust-link">
                 {t("View details")}
               </Link>

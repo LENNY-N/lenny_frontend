@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useT } from "../utils/language.js";
 import { requestError } from "../utils/requestErrors.js";
 import {
@@ -8,13 +9,34 @@ import {
   rememberProposal,
   forgetProposal,
 } from "../api/providerJobs.js";
+import { PROPOSAL_TEXT, supportsWeekly } from "../utils/jobText.js";
+import { getCategories } from "../api/profiles.js";
+import { openConversation } from "../api/social.js";
 import useVerification from "../utils/verification.js";
-export default function ProposalForm({ requestId, onChange }) {
+export default function ProposalForm({ requestId, onChange, existing, categoryId }) {
   const t = useT();
+  const nav = useNavigate();
+  const [weeklyOk, setWeeklyOk] = useState(false);
+  useEffect(() => {
+    if (!categoryId) return;
+    let alive = true;
+    getCategories()
+      .then((c) => alive && setWeeklyOk(supportsWeekly(c, categoryId)))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [categoryId]);
   const [verification] = useVerification();
   const approved = verification === "approved";
-  const [sent, setSent] = useState(() => getMyProposals()[requestId] || null);
-  const [f, setF] = useState({ price: "", timeline: "", message: "", conditions: "" });
+  const [sent, setSent] = useState(() => {
+    const local = getMyProposals()[requestId];
+    if (existing && existing.status === "PENDING")
+      return local && local.id === existing.id ? local : { id: existing.id };
+    if (existing || existing === null) return null;
+    return local || null;
+  });
+  const [f, setF] = useState({ price: "", timeline: "", message: "", conditions: "", weekly: "1" });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
@@ -35,6 +57,7 @@ export default function ProposalForm({ requestId, onChange }) {
         expectedTimeline: f.timeline.trim(),
         providerMessage: f.message.trim(),
         conditions: f.conditions.trim() || null,
+        ...(weeklyOk && Number(f.weekly) > 1 ? { weeklyOccurrences: Number(f.weekly) } : {}),
       });
       rememberProposal(requestId, p);
       setSent(getMyProposals()[requestId]);
@@ -64,6 +87,16 @@ export default function ProposalForm({ requestId, onChange }) {
         {errors[k]}
       </p>
     );
+  if (!sent && existing && PROPOSAL_TEXT[existing.status] && ["ACCEPTED", "REJECTED"].includes(existing.status)) {
+    return (
+      <section className="fjd-card pjp-sent">
+        <h2 className="fjd-h2">{t("Your proposal")}</h2>
+        <p className="pjp-note" role="status">
+          {t(PROPOSAL_TEXT[existing.status])}
+        </p>
+      </section>
+    );
+  }
   if (sent) {
     return (
       <section className="fjd-card pjp-sent">
@@ -71,20 +104,47 @@ export default function ProposalForm({ requestId, onChange }) {
         <p className="pjp-note" role="status">
           {t("Proposal sent")}
         </p>
-        <dl className="pjp-sum">
-          <div>
-            <dt>{t("Your price (ETB)")}</dt>
-            <dd>{sent.price}</dd>
-          </div>
-          <div>
-            <dt>{t("Expected timeline")}</dt>
-            <dd>{sent.timeline}</dd>
-          </div>
-        </dl>
+        {sent.price != null && (
+          <dl className="pjp-sum">
+            <div>
+              <dt>{t("Your price (ETB)")}</dt>
+              <dd>{sent.price}</dd>
+            </div>
+            <div>
+              <dt>{t("Expected timeline")}</dt>
+              <dd>{sent.timeline}</dd>
+            </div>
+            {sent.weekly > 1 && (
+              <div>
+                <dt>{t("Weekly sessions")}</dt>
+                <dd>{sent.weekly}</dd>
+              </div>
+            )}
+          </dl>
+        )}
         {errors.form && (
           <p className="pj-error" role="alert">
             {errors.form}
           </p>
+        )}
+        {sent.id && (
+          <button
+            type="button"
+            className="pjp-msg"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                const c = await openConversation({ proposalId: sent.id });
+                nav(`/messages?c=${c.id}`);
+              } catch (ex) {
+                setErrors({ form: requestError(ex, t) });
+                setBusy(false);
+              }
+            }}
+          >
+            {t("Message customer")}
+          </button>
         )}
         <button type="button" className="pjp-withdraw" onClick={withdraw} disabled={busy}>
           {t("Withdraw proposal")}
@@ -107,6 +167,20 @@ export default function ProposalForm({ requestId, onChange }) {
         />
         {err("price")}
       </div>
+      {weeklyOk && (
+        <div className="pj-field">
+          <label htmlFor="pf-weekly">{t("Weekly sessions")}</label>
+          <select id="pf-weekly" value={f.weekly} onChange={(e) => set("weekly", e.target.value)}>
+            <option value="1">{t("One visit")}</option>
+            {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => (
+              <option key={n} value={n}>
+                {n} {t("weekly sessions")}
+              </option>
+            ))}
+          </select>
+          <p className="pj-hint">{t("The price you enter covers every session.")}</p>
+        </div>
+      )}
       <div className="pj-field">
         <label htmlFor="pf-time">{t("Expected timeline")}</label>
         <input

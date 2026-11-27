@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
+import Icon from "../components/Icon.jsx";
 import { useT, useLanguage } from "../utils/language.js";
 import { listSupportCases, createSupportCase } from "../api/account.js";
 import { listBookings } from "../api/requests.js";
 import { listProviderBookings } from "../api/providerJobs.js";
 import useAuth from "../utils/auth.js";
 import { requestError } from "../utils/requestErrors.js";
-import { faqs } from "../data/help.js";
+import { customerFaqs, providerFaqs } from "../data/help.js";
 import { when } from "../utils/jobText.js";
 const STATUS = { OPEN: "Open", IN_REVIEW: "In review", RESOLVED: "Resolved", CLOSED: "Closed" };
 const TYPE = { SUPPORT: "Support request", BOOKING_DISPUTE: "Booking dispute" };
@@ -36,6 +37,7 @@ export default function HelpSupport() {
     (isProvider ? listProviderBookings() : listBookings()).then((p) => setBookings(p.items)).catch(() => {});
   }, [load, isProvider]);
   const q = query.trim().toLowerCase();
+  const faqs = isProvider ? providerFaqs : customerFaqs;
   const list = faqs.filter((f) => !q || `${f.q} ${f.a}`.toLowerCase().includes(q));
   async function submit(e) {
     e.preventDefault();
@@ -62,7 +64,16 @@ export default function HelpSupport() {
     <div className="hs">
       <div className="hs-wrap">
         <header className="hs-head">
-          <h1>{t("Help & Support")}</h1>
+          <div>
+            <h1>{t("Help & Support")}</h1>
+            <p>
+              {t(
+                isProvider
+                  ? "Answers about invitations, proposals, availability and getting paid."
+                  : "Answers about hiring, proposals, bookings and payments.",
+              )}
+            </p>
+          </div>
           <button
             type="button"
             className="hs-contact"
@@ -77,12 +88,15 @@ export default function HelpSupport() {
           </p>
         )}
         <section className="hs-search">
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("Search help articles")}
-            aria-label={t("Search help articles")}
-          />
+          <label>
+            <Icon name="search" size={18} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("Search help articles")}
+              aria-label={t("Search help articles")}
+            />
+          </label>
         </section>
         <div className="hs-cols">
           <div className="hs-faqs">
@@ -100,6 +114,7 @@ export default function HelpSupport() {
                     aria-expanded={open}
                   >
                     <b>{t(f.q)}</b>
+                    <Icon name={open ? "chevronUp" : "chevronDown"} size={18} />
                   </button>
                   {open && (
                     <div className="hs-faq__a">

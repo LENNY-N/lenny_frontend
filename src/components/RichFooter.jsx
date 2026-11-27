@@ -37,11 +37,7 @@ export default function RichFooter() {
               <img src={logo} alt="" width="32" height="32" />
               <span>LENNY</span>
             </div>
-            <p className="rf-about">
-              {t(
-                "Addis Ababa's premier marketplace for verified trade professionals. Reliable electricians, plumbers, technicians, and specialized home services on-demand with institutional-grade trust.",
-              )}
-            </p>
+            <p className="rf-about">{t("Connecting customers with skilled service providers in Addis Ababa.")}</p>
           </div>
           {COLS.map((c) => (
             <div key={c.title}>

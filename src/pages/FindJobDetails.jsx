@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ProposalForm from "../components/ProposalForm.jsx";
+import CustomerCard from "../components/CustomerCard.jsx";
 import VerificationBanner from "../components/VerificationBanner.jsx";
 import { useT, useLanguage } from "../utils/language.js";
 import { getCategories, categoryOptions } from "../api/profiles.js";
@@ -53,13 +54,14 @@ export default function FindJobDetails() {
         <VerificationBanner who="provider" action="send proposals" />
         <header className="fjd-head">
           <span className="fjd-chip">{cat}</span>
-          <h1 className="fjd-title">{cat}</h1>
+          <h1 className="fjd-title">{job.title || cat}</h1>
           <p className="fjd-meta">
             {t("Posted")} {when(job.publishedAt, lang)}
           </p>
         </header>
         <div className="fjd-grid">
           <section className="fjd-card">
+            <CustomerCard url={job.customerProfileUrl} fallbackName={job.customerName} />
             <h3 className="fjd-label">{t("Job Description")}</h3>
             <p className="fjd-desc">"{job.description}"</p>
             <div className="fjd-boxes">
@@ -79,7 +81,7 @@ export default function FindJobDetails() {
               </div>
               <div className="fjd-box">
                 <h3 className="fjd-label">{t("Est. Service Budget:")}</h3>
-                <b className="fjd-money">{budgetText(job)}</b>
+                <b className="fjd-money">{budgetText(job) || t("Not specified")}</b>
               </div>
             </div>
             {job.specialInstructions && (
@@ -100,7 +102,7 @@ export default function FindJobDetails() {
             )}
           </section>
           <aside>
-            <ProposalForm requestId={job.requestId} />
+            <ProposalForm requestId={job.requestId} existing={job.myProposal} categoryId={job.categoryId} />
           </aside>
         </div>
       </div>

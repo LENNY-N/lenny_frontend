@@ -200,7 +200,7 @@ export default function ManageAvailability() {
                         </option>
                       ))}
                     </select>
-                    <button type="button" className="wk-del" onClick={() => delRange(d, r.id)}>
+                    <button type="button" className="wk-del rm-red" onClick={() => delRange(d, r.id)}>
                       {t("Remove")}
                     </button>
                   </div>

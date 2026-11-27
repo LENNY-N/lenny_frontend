@@ -5,7 +5,7 @@ import { useT, useLanguage } from "../utils/language.js";
 import { getCategories, categoryOptions } from "../api/profiles.js";
 import { listJobs } from "../api/providerJobs.js";
 import { requestError } from "../utils/requestErrors.js";
-import { budgetText, when } from "../utils/jobText.js";
+import { budgetText, titleText, when } from "../utils/jobText.js";
 export default function FindJobs() {
   const t = useT();
   const [lang] = useLanguage();
@@ -58,14 +58,14 @@ export default function FindJobs() {
           <article key={j.requestId} className="fjl-card">
             <div>
               <span className="fjd-chip">{label(j.categoryId)}</span>
-              <h2>{j.description.length > 90 ? j.description.slice(0, 90) + "…" : j.description}</h2>
+              <h2>{titleText(j, 90)}</h2>
               <p>
                 {j.generalArea} · {when(j.preferredDate, lang)}
                 {j.urgency === "URGENT" ? " · " + t("Urgent") : ""}
               </p>
             </div>
             <div className="fjl-right">
-              <b>{budgetText(j)}</b>
+              <b>{budgetText(j) || t("Not specified")}</b>
               <Link to={`/find-jobs/${j.requestId}`} className="fjd-btn">
                 {t("View Job")}
               </Link>

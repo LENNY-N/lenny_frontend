@@ -199,7 +199,7 @@ export default function AdminVerifications() {
       )}
       {notice && <p role="status">{notice}</p>}
       {rows === null && <p>{t("Loading…")}</p>}
-      {rows && rows.length === 0 && <p>{t("Nothing to review here.")}</p>}
+      {rows && rows.length === 0 && <p className="empty">{t("Nothing to review here.")}</p>}
       {rows && rows.length > 0 && (
         <div className="ad-card">
           <div className="ad-scroll">

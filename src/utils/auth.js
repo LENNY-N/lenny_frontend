@@ -230,6 +230,7 @@ export async function refreshEmailStatus() {
     const me = await api("/me");
     const verified = emailVerifiedOf(me);
     if (verified !== s.emailVerified) setSession({ ...s, emailVerified: verified });
+    if (roleOf(me) !== "admin") setVerification(verificationOf(me));
     return verified;
   } catch (e) {
     return s.emailVerified;

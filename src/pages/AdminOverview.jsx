@@ -73,7 +73,7 @@ export default function AdminOverview() {
               {when(e.occurredAt, lang, true)} · {e.eventType} · {e.subjectType}
             </li>
           ))}
-          {(m.recentActivity || []).length === 0 && <li>{t("No activity yet.")}</li>}
+          {(m.recentActivity || []).length === 0 && <li className="empty">{t("No activity yet.")}</li>}
         </ul>
       </section>
     </div>

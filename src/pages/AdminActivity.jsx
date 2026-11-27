@@ -36,7 +36,7 @@ export default function AdminActivity() {
           {error}
         </p>
       )}
-      {data.loaded && data.items.length === 0 && !error && <p>{t("No activity yet.")}</p>}
+      {data.loaded && data.items.length === 0 && !error && <p className="empty">{t("No activity yet.")}</p>}
       <table className="ad-table">
         <tbody>
           {data.items.map((e) => (

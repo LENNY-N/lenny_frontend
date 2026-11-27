@@ -5,7 +5,7 @@ import useAuth from "../utils/auth.js";
 import { listNotifications, markNotificationRead, markAllNotificationsRead } from "../api/social.js";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
-import { NOTIFICATIONS_CHANGED } from "../utils/useUnread.js";
+import { NOTIFICATIONS_CHANGED, markNotificationsSeen } from "../utils/useUnread.js";
 export default function Notifications() {
   const t = useT();
   const [lang] = useLanguage();
@@ -41,6 +41,9 @@ export default function Notifications() {
   useEffect(() => {
     load(true, tab);
   }, [tab]);
+  useEffect(() => {
+    markNotificationsSeen();
+  }, []);
   const latest = useRef({});
   latest.current = { load, tab, page: data.page };
   useEffect(() => {
@@ -52,9 +55,10 @@ export default function Notifications() {
   function target(n) {
     const type = n.relatedEntityType;
     if (type === "CONVERSATION" && n.relatedEntityId) return `/messages?c=${n.relatedEntityId}`;
+    if (type === "VERIFICATION" && !(account && account.role === "admin")) return "/settings";
     if (account && account.role === "admin") return "/admin";
     if (isProvider) return "/provider/jobs";
-    if (type === "REQUEST" && n.relatedEntityId) return `/jobs/${n.relatedEntityId}`;
+    if ((type === "REQUEST" || type === "SERVICE_REQUEST") && n.relatedEntityId) return `/jobs/${n.relatedEntityId}`;
     return "/jobs";
   }
   async function open(n) {
@@ -103,7 +107,7 @@ export default function Notifications() {
           </p>
         )}
         {data.loaded && !error && data.items.length === 0 && (
-          <p className="nt-empty">{t("You have no notifications.")}</p>
+          <p className="empty">{t("You have no notifications.")}</p>
         )}
         <div className="nt-group">
           {data.items.map((n) => (

@@ -53,7 +53,7 @@ export default function AdminReports() {
         </p>
       )}
       {rows === null && <p>{t("Loading…")}</p>}
-      {rows && rows.length === 0 && <p>{t("Nothing to review here.")}</p>}
+      {rows && rows.length === 0 && <p className="empty">{t("Nothing to review here.")}</p>}
       {(rows || []).map((r) => (
         <article key={r.id} className="ad-card">
           <p>

@@ -35,6 +35,7 @@ import AdminSettings from "./pages/AdminSettings.jsx";
 import AdminActivity from "./pages/AdminActivity.jsx";
 import Notifications from "./pages/Notifications.jsx";
 import AccountSettings from "./pages/AccountSettings.jsx";
+import MyReviews from "./pages/MyReviews.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import Messages from "./pages/Messages.jsx";
 import LegalPage from "./pages/LegalPage.jsx";
@@ -60,6 +61,7 @@ export default function App() {
         <Route element={<RoleLayout />}>
           <Route path="/messages" element={<Messages />} />
           <Route path="/help" element={<HelpSupport />} />
+          <Route path="/reviews" element={<MyReviews />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/settings" element={<AccountSettings />} />
         </Route>

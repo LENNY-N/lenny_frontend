@@ -10,6 +10,13 @@ export const DOCUMENTS = [
   { type: "Renewed Driver's License", back: "required" },
 ];
 
+export const PROVIDER_SUPPORT_FIELDS = [
+  { identifier: "cv", type: "CV", label: "CV" },
+  { identifier: "qualification-1", type: "QUALIFICATION", label: "Primary Trade Certificate Upload", required: true },
+  { identifier: "qualification-2", type: "QUALIFICATION", label: "Secondary / Apprenticeship Document" },
+  { identifier: "work-photo-1", type: "WORK_PHOTO", label: "Work photo" },
+];
+
 export function backPolicy(type) {
   return DOCUMENTS.find((document) => document.type === type)?.back;
 }
@@ -34,6 +41,21 @@ export function identityEvidence({ type, front, back, selfie }) {
   if (back && policy !== "single-sided") items.push({ identifier: "identity-back", type, file: back });
   items.push({ identifier: "selfie", type: "SELFIE", file: selfie });
   return items;
+}
+
+export function providerVerificationEvidence(identity, support) {
+  const items = identityEvidence(identity);
+  for (const { identifier, type, required } of PROVIDER_SUPPORT_FIELDS) {
+    const file = support[identifier];
+    if (required && !file) throw new Error("Please upload your primary trade certificate.");
+    if (file) items.push({ identifier, type, file });
+  }
+  return items;
+}
+
+export function verificationAttempts(verification) {
+  const [current, ...previous] = verification?.submissions || [];
+  return { current, previous };
 }
 
 export function verificationFormData(items) {

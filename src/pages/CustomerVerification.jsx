@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import KycIdentityFields from "../components/KycIdentityFields.jsx";
-import { currentRejectionReason, identityEvidence } from "../utils/kyc.js";
+import { currentRejectionReason, identityEvidence, verificationAttempts } from "../utils/kyc.js";
 import { useT, useLanguage } from "../utils/language.js";
 import { getCustomerVerification, submitCustomerVerification, isSubmitted } from "../api/profiles.js";
 import { openProtectedFile } from "../api/client.js";
@@ -11,6 +11,25 @@ import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
 const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
 const EMPTY_IDENTITY = { type: "", front: null, back: null, selfie: null };
+
+function VerificationEvidenceList({ files = [], onFailure }) {
+  const t = useT();
+  if (!files.length) return null;
+  return (
+    <ul className="cv-docs">
+      {files.map((file) => (
+        <li key={file.id}>
+          <Icon name="fileText" size={16} />
+          <span>{file.originalFilename} <small>{kb(file.sizeBytes)}</small></span>
+          <button type="button" className="fjd-link" onClick={() => openProtectedFile(file.downloadPath).catch(onFailure)}>
+            {t("View")}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function CustomerVerification() {
   const t = useT();
   const [lang] = useLanguage();
@@ -56,9 +75,10 @@ export default function CustomerVerification() {
   const v = state.v;
   const status = v ? String(v.status).toUpperCase() : "NONE";
   const reason = currentRejectionReason(v);
-  const files = v?.submissions?.[0]?.evidence || [];
-  const docs = files.length;
+  const { current, previous } = verificationAttempts(v);
+  const files = current?.evidence || [];
   const waiting = status === "PENDING" && isSubmitted(v);
+  const downloadFailed = () => setError(t("Could not open the file."));
   return (
     <div className="cv">
       <nav className="av-crumbs">
@@ -91,29 +111,9 @@ export default function CustomerVerification() {
           <div>
             <b>{t("Your documents are under review.")}</b>
             <p>
-              {t("Submitted")} {when(v.submittedAt, lang, true)} · {docs} {t("Documents")}
+              {t("Submitted")} {when(v.submittedAt, lang, true)} · {files.length} {t("Documents")}
             </p>
-            {files.length > 0 && (
-              <ul className="cv-docs">
-                {files.map((f) => (
-                  <li key={f.id}>
-                    <Icon name="fileText" size={16} />
-                    <span>
-                      {f.originalFilename} <small>{kb(f.sizeBytes)}</small>
-                    </span>
-                    <button
-                      type="button"
-                      className="fjd-link"
-                      onClick={() =>
-                        openProtectedFile(f.downloadPath).catch(() => setError(t("Could not open the file.")))
-                      }
-                    >
-                      {t("View")}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <VerificationEvidenceList files={files} onFailure={downloadFailed} />
           </div>
         </section>
       )}
@@ -135,6 +135,24 @@ export default function CustomerVerification() {
           <button type="button" className="fjd-btn cv-submit" onClick={submit} disabled={busy}>
             {t("Submit for review")}
           </button>
+        </section>
+      )}
+      {!waiting && current && (
+        <section className="cv-card">
+          <h2>{t("Current submission")}</h2>
+          <p>{when(current.submittedAt, lang, true)}</p>
+          <VerificationEvidenceList files={files} onFailure={downloadFailed} />
+        </section>
+      )}
+      {previous.length > 0 && (
+        <section className="cv-card vr-attempts">
+          <h2>{t("Previous submissions")}</h2>
+          {previous.map((attempt) => (
+            <details key={attempt.id}>
+              <summary>{when(attempt.submittedAt, lang, true)}</summary>
+              <VerificationEvidenceList files={attempt.evidence} onFailure={downloadFailed} />
+            </details>
+          ))}
         </section>
       )}
     </div>

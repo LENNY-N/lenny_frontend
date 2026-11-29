@@ -6,6 +6,7 @@ import EvidenceCard from "../components/EvidenceCard.jsx";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
 import { backPolicy, groupEvidence } from "../utils/kyc.js";
+import { createVerificationReviewLoader, decisionForCurrentAttempt, verificationDecisionTarget } from "../utils/verificationReview.js";
 const STATUSES = ["PENDING", "APPROVED", "REJECTED", "ALL"];
 const TYPE_TEXT = { PROVIDER: "Provider", SERVICE_PROVIDER: "Provider", CUSTOMER: "Customer" };
 const TYPES = [
@@ -61,13 +62,15 @@ export default function AdminVerifications() {
   const status = STATUSES.includes(params.get("status")) ? params.get("status") : "PENDING";
   const type = ["PROVIDER", "CUSTOMER"].includes(params.get("type")) ? params.get("type") : "";
   const setFilter = (next) => {
+    closeReview();
     const q = { status, type, ...next };
     setParams(Object.fromEntries(Object.entries(q).filter(([, v]) => v)));
   };
   const [rows, setRows] = useState(null);
   const [open, setOpen] = useState(null);
-  const [reason, setReason] = useState("");
-  const [decision, setDecision] = useState("");
+  const [reviewLoader] = useState(() => createVerificationReviewLoader(getVerification));
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [draft, setDraft] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,31 +84,52 @@ export default function AdminVerifications() {
       });
   }, [status, type]);
   useEffect(load, [load]);
-  async function show(id) {
+  useEffect(() => {
+    closeReview();
+    return () => reviewLoader.cancel();
+  }, [reviewLoader, status, type]);
+  function closeReview() {
+    reviewLoader.cancel();
+    setOpen(null);
+    setDetailLoading(false);
+    setDraft(null);
     setError("");
-    setReason("");
-    setDecision("");
-    try {
-      setOpen(await getVerification(id));
-    } catch (e) {
+  }
+  function show(id) {
+    closeReview();
+    setDetailLoading(true);
+    reviewLoader.show(id, (verification) => {
+      setOpen(verification);
+      setDetailLoading(false);
+    }, (e) => {
       setError(requestError(e, t));
-    }
+      setDetailLoading(false);
+    });
+  }
+  function chooseDecision(decision) {
+    const target = verificationDecisionTarget(open);
+    if (!target || busy) return;
+    setDraft({ ...target, decision, reason: draft?.reason ?? "" });
+    setError("");
   }
   async function decide(event) {
     event.preventDefault();
-    if (busy || !decision || !latest) return;
-    if (reason.trim().length < 3) {
+    const submitted = decisionForCurrentAttempt(open, draft);
+    if (busy || !submitted) return;
+    const reason = submitted.reason.trim();
+    if (reason.length < 3) {
       setError(t("Write a reason of at least 3 characters."));
       return;
     }
     setBusy(true);
     setError("");
     try {
-      await decideVerification(open.id, decision, reason.trim(), latest.id);
-      setNotice(decision === "APPROVED" ? t("Approved.") : t("Rejected."));
-      setOpen(null);
+      await decideVerification(submitted.verificationId, submitted.decision, reason, submitted.submissionId);
+      setNotice(submitted.decision === "APPROVED" ? t("Approved.") : t("Rejected."));
+      closeReview();
       load();
     } catch (e) {
+      if (e.status === 409) closeReview();
       setError(requestError(e, t));
     } finally {
       setBusy(false);
@@ -121,7 +145,7 @@ export default function AdminVerifications() {
   if (open) {
     return (
       <div className="ad-page">
-        <button type="button" className="vr-back" disabled={busy} onClick={() => setOpen(null)}>
+        <button type="button" className="vr-back" disabled={busy} onClick={closeReview}>
           ← {t("Back to list")}
         </button>
         {error && (
@@ -168,23 +192,23 @@ export default function AdminVerifications() {
             {open.status === "PENDING" && latest ? (
               <form onSubmit={decide}>
                 <div className="vr-actions">
-                  <button type="button" className="fjd-btn" disabled={busy} aria-pressed={decision === "APPROVED"}
-                    onClick={() => { setDecision("APPROVED"); setError(""); }}>
+                  <button type="button" className="fjd-btn" disabled={busy} aria-pressed={draft?.decision === "APPROVED"}
+                    onClick={() => chooseDecision("APPROVED")}>
                     {t("Approve")}
                   </button>
                   <button
                     type="button"
                     className="fjd-btn vr-reject"
                     disabled={busy}
-                    aria-pressed={decision === "REJECTED"}
-                    onClick={() => { setDecision("REJECTED"); setError(""); }}
+                    aria-pressed={draft?.decision === "REJECTED"}
+                    onClick={() => chooseDecision("REJECTED")}
                   >
                     {t("Reject")}
                   </button>
                 </div>
-                {decision && (
+                {draft && (
                   <div className="kyc-fields vr-decision">
-                    <label htmlFor="vd-reason">{t(decision === "REJECTED" ? "Rejection reason" : "Reason")}</label>
+                    <label htmlFor="vd-reason">{t(draft.decision === "REJECTED" ? "Rejection reason" : "Reason")}</label>
                     <textarea
                       id="vd-reason"
                       rows="3"
@@ -192,11 +216,11 @@ export default function AdminVerifications() {
                       minLength="3"
                       required
                       disabled={busy}
-                      value={reason}
-                      onChange={(e) => setReason(e.target.value)}
+                      value={draft.reason}
+                      onChange={(e) => setDraft({ ...draft, reason: e.target.value })}
                     />
                     <button type="submit" className="fjd-btn" disabled={busy}>
-                      {t(decision === "REJECTED" ? "Confirm rejection" : "Confirm approval")}
+                      {t(draft.decision === "REJECTED" ? "Confirm rejection" : "Confirm approval")}
                     </button>
                   </div>
                 )}
@@ -258,6 +282,7 @@ export default function AdminVerifications() {
         </p>
       )}
       {notice && <p role="status">{notice}</p>}
+      {detailLoading && <p role="status">{t("Loading…")}</p>}
       {rows === null && <p>{t("Loading…")}</p>}
       {rows && rows.length === 0 && <p className="empty">{t("Nothing to review here.")}</p>}
       {rows && rows.length > 0 && (

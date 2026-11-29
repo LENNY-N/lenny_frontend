@@ -32,14 +32,15 @@ let onExpired = () => {};
 export function onSessionExpired(fn) {
   onExpired = fn;
 }
-async function send(path, { method = "GET", body, token } = {}) {
-  const headers = { Accept: "application/json" };
+async function send(path, { method = "GET", body, token, blob = false } = {}) {
+  const headers = { Accept: blob ? "*/*" : "application/json" };
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   if (body !== void 0 && !isForm) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = "Bearer " + token;
   let res;
   try {
-    res = await fetch(BASE + "/api/v1" + path, {
+    const apiPath = path.startsWith("/api/") ? path : "/api/v1" + path;
+    res = await fetch(BASE + apiPath, {
       method,
       headers,
       body: body === void 0 || isForm ? body : JSON.stringify(body),
@@ -47,6 +48,7 @@ async function send(path, { method = "GET", body, token } = {}) {
   } catch (e) {
     throw new ApiError(0, "network", "Cannot reach the server. Check that the backend is running.");
   }
+  if (blob && res.ok) return res.blob();
   if (res.status === 204) return null;
   let data = null;
   try {
@@ -56,8 +58,8 @@ async function send(path, { method = "GET", body, token } = {}) {
     const detail = data && (data.detail || data.title);
     throw new ApiError(
       res.status,
-      (data && data.code) || "http." + res.status,
-      detail || "Something went wrong (" + res.status + ").",
+      (data && data.code) || (blob && res.status === 401 ? "security.authentication_required" : "http." + res.status),
+      detail || (blob ? "Could not open the file." : "Something went wrong (" + res.status + ")."),
       data && data.requestId,
     );
   }
@@ -87,30 +89,28 @@ function refresh() {
   }
   return refreshing;
 }
-export async function api(path, { method = "GET", body, auth = true } = {}) {
+async function request(path, options, auth) {
   const tokens = auth ? getTokens() : null;
   try {
-    return await send(path, {
-      method,
-      body,
-      token: tokens && tokens.accessToken,
-    });
+    return await send(path, { ...options, token: tokens?.accessToken });
   } catch (err) {
     if (auth && err.status === 401 && err.code === "security.authentication_required" && (await refresh())) {
-      return send(path, { method, body, token: getTokens().accessToken });
+      return send(path, { ...options, token: getTokens()?.accessToken });
     }
     throw err;
   }
 }
-export async function fetchProtectedBlob(path) {
-  const tokens = getTokens();
-  const res = await fetch(BASE + (path.startsWith("/api/") ? path : "/api/v1" + path), {
-    headers: tokens ? { Authorization: "Bearer " + tokens.accessToken } : {},
-  });
-  if (!res.ok) throw new ApiError(res.status, "file", "Could not open the file.");
-  return res.blob();
+export function api(path, { method = "GET", body, auth = true } = {}) {
+  return request(path, { method, body }, auth);
+}
+export function fetchProtectedBlob(path) {
+  return request(path, { blob: true }, true);
 }
 export async function openProtectedFile(path) {
   const url = URL.createObjectURL(await fetchProtectedBlob(path));
-  window.open(url, "_blank", "noopener");
+  try {
+    window.open(url, "_blank", "noopener");
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
 }

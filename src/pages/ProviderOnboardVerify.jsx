@@ -6,16 +6,9 @@ import { useT } from "../utils/language.js";
 import { advantages } from "../data/onboardingProvider.js";
 import KycIdentityFields, { KycFileField } from "../components/KycIdentityFields.jsx";
 import { getProviderVerification, isSubmitted, submitProviderVerification } from "../api/profiles.js";
-import { currentRejectionReason, identityEvidence } from "../utils/kyc.js";
+import { currentRejectionReason, providerVerificationEvidence, PROVIDER_SUPPORT_FIELDS } from "../utils/kyc.js";
 import { requestError } from "../utils/requestErrors.js";
 import { setVerification } from "../utils/verification.js";
-
-const SUPPORT_FIELDS = [
-  { identifier: "cv", type: "CV", label: "CV" },
-  { identifier: "qualification-1", type: "QUALIFICATION", label: "Primary Trade Certificate Upload" },
-  { identifier: "qualification-2", type: "QUALIFICATION", label: "Secondary / Apprenticeship Document" },
-  { identifier: "work-photo-1", type: "WORK_PHOTO", label: "Work photo" },
-];
 
 export default function ProviderOnboardVerify() {
   const navigate = useNavigate();
@@ -42,13 +35,10 @@ export default function ProviderOnboardVerify() {
   async function submit() {
     let items;
     try {
-      items = identityEvidence(identity);
+      items = providerVerificationEvidence(identity, support);
     } catch (ex) {
       fieldError(ex.message);
       return;
-    }
-    for (const { identifier, type } of SUPPORT_FIELDS) {
-      if (support[identifier]) items.push({ file: support[identifier], identifier, type });
     }
     setError("");
     setBusy(true);
@@ -110,7 +100,7 @@ export default function ProviderOnboardVerify() {
               </section>
               <section className="ov-card">
                 <h3 className="ov-h">{t("Supporting documents")}</h3>
-                {SUPPORT_FIELDS.map(({ identifier, label }) => (
+                {PROVIDER_SUPPORT_FIELDS.map(({ identifier, label, required }) => (
                   <KycFileField
                     key={identifier}
                     label={label}
@@ -118,7 +108,7 @@ export default function ProviderOnboardVerify() {
                     onChange={(file) => setSupport((current) => ({ ...current, [identifier]: file }))}
                     onError={fieldError}
                     supportsPdf
-                    optional
+                    optional={!required}
                   />
                 ))}
               </section>

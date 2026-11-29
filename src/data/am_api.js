@@ -28,6 +28,7 @@ export const AM_API = {
   "Evidence unavailable": "ማስረጃው አይገኝም",
   "Supporting or legacy documents": "ደጋፊ ወይም የቀድሞ ሰነዶች",
   "Previous submissions": "ቀደም ሲል የቀረቡ ማመልከቻዎች",
+  "Current submission": "የአሁኑ ማመልከቻ",
   "Rejection reason": "ውድቅ የተደረገበት ምክንያት",
   "Confirm rejection": "ውድቅ ማድረጉን ያረጋግጡ",
   "Confirm approval": "ማጽደቁን ያረጋግጡ",

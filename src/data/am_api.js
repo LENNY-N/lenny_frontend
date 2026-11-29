@@ -316,6 +316,7 @@ export const AM_API = {
   "Account ID": "የመለያ መታወቂያ",
   Documents: "ሰነዶች",
   "No documents were uploaded.": "ምንም ሰነድ አልተሰቀለም።",
+  "No current submission can be identified.": "የአሁኑን ማመልከቻ መለየት አልተቻለም።",
   "This application has already been decided.": "በዚህ ማመልከቻ ላይ ውሳኔ ተሰጥቷል።",
   "Could not load this file.": "ይህን ፋይል መጫን አልተቻለም።",
   "Open full size": "በሙሉ መጠን ክፈት",

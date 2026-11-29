@@ -54,8 +54,13 @@ export function providerVerificationEvidence(identity, support) {
 }
 
 export function verificationAttempts(verification) {
-  const [current, ...previous] = verification?.submissions || [];
-  return { current, previous };
+  const attempts = verification?.submissions || [];
+  if (verification?.currentSubmissionId === undefined) {
+    const [current, ...previous] = attempts;
+    return { current, previous };
+  }
+  const current = attempts.find((attempt) => attempt.id === verification.currentSubmissionId);
+  return { current, previous: attempts.filter((attempt) => attempt !== current) };
 }
 
 export function verificationFormData(items) {

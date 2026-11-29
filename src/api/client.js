@@ -18,7 +18,7 @@ function read(store) {
 export function getTokens() {
   return read(sessionStorage) || read(localStorage);
 }
-export function setTokens(tokens, remember) {
+function writeTokens(tokens, remember) {
   try {
     const wasSession = !!read(sessionStorage);
     localStorage.removeItem(TOKENS_KEY);
@@ -65,37 +65,93 @@ async function send(path, { method = "GET", body, token, blob = false } = {}) {
   }
   return data;
 }
-let refreshing = null;
-function refresh() {
+let generation = 0;
+let observedRefreshToken;
+
+function updateTokens(tokens, remember) {
+  writeTokens(tokens, remember);
+  observedRefreshToken = getTokens()?.refreshToken;
+}
+
+export function setTokens(tokens, remember) {
+  generation++;
+  updateTokens(tokens, remember);
+}
+
+function sessionSnapshot() {
   const tokens = getTokens();
-  if (!tokens || !tokens.refreshToken) return Promise.resolve(false);
-  if (!refreshing) {
-    refreshing = send("/auth/refresh", {
-      method: "POST",
-      body: { refreshToken: tokens.refreshToken },
+  if (tokens?.refreshToken !== observedRefreshToken) {
+    generation++;
+    observedRefreshToken = tokens?.refreshToken;
+  }
+  return { generation, tokens };
+}
+
+let refreshing = null;
+
+function requestFreshTokens(refreshToken) {
+  return send("/auth/refresh", { method: "POST", body: { refreshToken } });
+}
+
+export async function logoutSession() {
+  const session = sessionSnapshot();
+  const { accessToken, refreshToken } = session.tokens || {};
+  const inFlight = refreshing?.generation === session.generation ? refreshing.tokens : null;
+  setTokens(null);
+  const revoke = (token) => send("/auth/logout", { method: "POST", token });
+
+  // Revocation can continue with the logged-out session's credentials, without restoring them.
+  if (inFlight) inFlight.then(({ accessToken: rotated }) => revoke(rotated)).catch(() => {});
+  if (!accessToken) return;
+  try {
+    await revoke(accessToken);
+  } catch (error) {
+    if (!inFlight && refreshToken && error.status === 401 && error.code === "security.authentication_required") {
+      await requestFreshTokens(refreshToken).then(({ accessToken: rotated }) => revoke(rotated)).catch(() => {});
+    }
+  }
+}
+
+function refresh(session) {
+  const current = sessionSnapshot();
+  if (current.generation !== session.generation || !current.tokens?.refreshToken) return Promise.resolve(false);
+  if (current.tokens.accessToken !== session.tokens?.accessToken) return Promise.resolve(true);
+  if (refreshing?.generation === session.generation) return refreshing.result;
+
+  const flight = {
+    generation: session.generation,
+    tokens: requestFreshTokens(current.tokens.refreshToken),
+  };
+  flight.result = flight.tokens
+    .then((r) => {
+      if (sessionSnapshot().generation !== flight.generation) return false;
+      updateTokens({ accessToken: r.accessToken, refreshToken: r.refreshToken });
+      return true;
     })
-      .then((r) => {
-        setTokens({ accessToken: r.accessToken, refreshToken: r.refreshToken });
-        return true;
-      })
-      .catch(() => {
+    .catch(() => {
+      if (sessionSnapshot().generation === flight.generation) {
         setTokens(null);
         onExpired();
-        return false;
-      })
-      .finally(() => {
-        refreshing = null;
-      });
-  }
-  return refreshing;
+      }
+      return false;
+    })
+    .finally(() => {
+      if (refreshing === flight) refreshing = null;
+    });
+  refreshing = flight;
+  return flight.result;
 }
+
 async function request(path, options, auth) {
-  const tokens = auth ? getTokens() : null;
+  const session = auth ? sessionSnapshot() : null;
   try {
-    return await send(path, { ...options, token: tokens?.accessToken });
+    return await send(path, { ...options, token: session?.tokens?.accessToken });
   } catch (err) {
-    if (auth && err.status === 401 && err.code === "security.authentication_required" && (await refresh())) {
-      return send(path, { ...options, token: getTokens()?.accessToken });
+    if (session && err.status === 401 && err.code === "security.authentication_required" && (await refresh(session))) {
+      const current = sessionSnapshot();
+      if (current.generation === session.generation && current.tokens?.accessToken) {
+        return send(path, { ...options, token: current.tokens.accessToken });
+      }
     }
     throw err;
   }

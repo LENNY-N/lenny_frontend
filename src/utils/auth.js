@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { setVerification } from "./verification.js";
 import { resetOwnPhoto } from "../api/photo.js";
-import { api, setTokens, getTokens, onSessionExpired, ApiError } from "../api/client.js";
+import { api, setTokens, getTokens, logoutSession, onSessionExpired, ApiError } from "../api/client.js";
 const SESSION_KEY = "lenny-session";
 const listeners = new Set();
 export const homeFor = (role) => (role === "admin" ? "/admin" : role === "provider" ? "/provider" : "/home");
@@ -130,10 +130,7 @@ async function enter(res, role, remember) {
       accessToken: res.accessToken,
       refreshToken: res.refreshToken,
     });
-    try {
-      await api("/auth/logout", { method: "POST" });
-    } catch (e) {}
-    setTokens(null);
+    await logoutSession();
     return {
       ok: false,
       error: `This is a ${actual === "provider" ? "Service Provider" : "Customer"} account. Choose that role above.`,
@@ -253,12 +250,9 @@ export async function deleteAccount() {
   }
 }
 export function logout() {
-  if (getTokens()) {
-    api("/auth/logout", { method: "POST" })
-      .catch(() => {})
-      .finally(() => setTokens(null));
-  }
+  const result = logoutSession();
   setSession(null);
+  return result;
 }
 export default function useAuth() {
   const [user, setUser] = useState(getSession);

@@ -104,3 +104,75 @@ test("opening a protected download schedules its object URL for release", async 
   pending[0].callback();
   assert.deepEqual(released, ["blob:synthetic"]);
 });
+
+function deferred() {
+  let resolve;
+  const result = new Promise((done) => { resolve = done; });
+  return { result, resolve };
+}
+
+for (const scenario of ["logout", "new login", "failed refresh after login", "same-account login"]) {
+  test(`deferred refresh stays with its originating session during ${scenario}`, async (t) => {
+    const refreshStarted = deferred();
+    const refreshResult = deferred();
+    const account = { accessToken: "replacement-access", refreshToken: "replacement-refresh" };
+    const { requests, expired } = session(t, (path) => {
+      if (path.endsWith("/auth/logout")) return new Response(null, { status: 204 });
+      if (path.endsWith("/auth/refresh")) {
+        refreshStarted.resolve();
+        return refreshResult.result;
+      }
+      return unauthorized();
+    });
+    const request = client.fetchProtectedBlob(evidence);
+    await refreshStarted.result;
+    if (scenario === "logout" || scenario === "same-account login") await client.logoutSession();
+    if (scenario !== "logout") client.setTokens(account, true);
+    refreshResult.resolve(scenario === "failed refresh after login" ? unauthorized() : renewed());
+    await assert.rejects(request, { status: 401 });
+    assert.deepEqual(client.getTokens(), scenario === "logout" ? null : account);
+    assert.equal(expired(), 0);
+    assert.equal(requests.filter((request) => request.path === evidence).length, 1);
+  });
+}
+
+test("a staggered JSON 401 reuses credentials rotated by a Blob request", async (t) => {
+  const late = deferred();
+  const { requests } = session(t, (path, options) => {
+    if (path.endsWith("/auth/refresh")) return renewed();
+    const oldAccess = options.headers.Authorization === "Bearer old-access";
+    if (path === evidence) return oldAccess ? unauthorized() : image();
+    return oldAccess ? late.result : json({ status: "PENDING" });
+  });
+  const request = client.api("/customers/me/verification");
+  await client.fetchProtectedBlob(evidence);
+  late.resolve(unauthorized());
+  assert.deepEqual(await request, { status: "PENDING" });
+  assert.equal(requests.filter(({ path }) => path.endsWith("/auth/refresh")).length, 1);
+});
+
+test("an old JSON request cannot start a refresh using a replacement session", async (t) => {
+  const late = deferred();
+  const { requests } = session(t, () => late.result);
+  const request = client.api("/customers/me/verification");
+  client.setTokens({ accessToken: "replacement-access", refreshToken: "replacement-refresh" });
+  late.resolve(unauthorized());
+  await assert.rejects(request, { status: 401 });
+  assert.equal(requests.length, 1);
+});
+
+test("logout revokes a rotated expired session without storing its replacement tokens", async (t) => {
+  const { requests, expired } = session(t, (path, options) => {
+    if (path.endsWith("/auth/refresh")) return renewed();
+    if (options.headers.Authorization === "Bearer old-access") return unauthorized();
+    return new Response(null, { status: 204 });
+  });
+  await client.logoutSession();
+  assert.equal(client.getTokens(), null);
+  assert.equal(expired(), 0);
+  assert.deepEqual(requests.map(({ path, token }) => [path, token]), [
+    ["/api/v1/auth/logout", "Bearer old-access"],
+    ["/api/v1/auth/refresh", undefined],
+    ["/api/v1/auth/logout", "Bearer new-access"],
+  ]);
+});

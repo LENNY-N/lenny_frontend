@@ -5,7 +5,7 @@ import { listVerifications, getVerification, decideVerification } from "../api/a
 import EvidenceCard from "../components/EvidenceCard.jsx";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
-import { backPolicy, groupEvidence } from "../utils/kyc.js";
+import { backPolicy, groupEvidence, verificationAttempts } from "../utils/kyc.js";
 import { createVerificationReviewLoader, decisionForCurrentAttempt, verificationDecisionTarget } from "../utils/verificationReview.js";
 const STATUSES = ["PENDING", "APPROVED", "REJECTED", "ALL"];
 const TYPE_TEXT = { PROVIDER: "Provider", SERVICE_PROVIDER: "Provider", CUSTOMER: "Customer" };
@@ -63,12 +63,14 @@ export default function AdminVerifications() {
   const type = ["PROVIDER", "CUSTOMER"].includes(params.get("type")) ? params.get("type") : "";
   const setFilter = (next) => {
     closeReview();
+    listLoader.cancel();
     const q = { status, type, ...next };
     setParams(Object.fromEntries(Object.entries(q).filter(([, v]) => v)));
   };
   const [rows, setRows] = useState(null);
   const [open, setOpen] = useState(null);
   const [reviewLoader] = useState(() => createVerificationReviewLoader(getVerification));
+  const [listLoader] = useState(() => createVerificationReviewLoader(listVerifications));
   const [detailLoading, setDetailLoading] = useState(false);
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState("");
@@ -76,14 +78,17 @@ export default function AdminVerifications() {
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => {
     setRows(null);
-    listVerifications({ status: status === "ALL" ? "" : status, subjectType: type, size: 50 })
-      .then((p) => setRows(p.items))
-      .catch((e) => {
+    listLoader.show({ status: status === "ALL" ? "" : status, subjectType: type, size: 50 },
+      (result) => setRows(result.items),
+      (e) => {
         setRows([]);
         setError(requestError(e, t));
       });
-  }, [status, type]);
-  useEffect(load, [load]);
+  }, [listLoader, status, type]);
+  useEffect(() => {
+    load();
+    return () => listLoader.cancel();
+  }, [listLoader, load]);
   useEffect(() => {
     closeReview();
     return () => reviewLoader.cancel();
@@ -91,6 +96,7 @@ export default function AdminVerifications() {
   function closeReview() {
     reviewLoader.cancel();
     setOpen(null);
+    setBusy(false);
     setDetailLoading(false);
     setDraft(null);
     setError("");
@@ -121,19 +127,24 @@ export default function AdminVerifications() {
       setError(t("Write a reason of at least 3 characters."));
       return;
     }
-    setBusy(true);
-    setError("");
-    try {
-      await decideVerification(submitted.verificationId, submitted.decision, reason, submitted.submissionId);
-      setNotice(submitted.decision === "APPROVED" ? t("Approved.") : t("Rejected."));
-      closeReview();
-      load();
-    } catch (e) {
-      if (e.status === 409) closeReview();
-      setError(requestError(e, t));
-    } finally {
-      setBusy(false);
-    }
+    await reviewLoader.submit(open, submitted,
+      (decision) => decideVerification(decision.verificationId, decision.decision, reason, decision.submissionId),
+      {
+        onStart: () => {
+          setBusy(true);
+          setError("");
+        },
+        onSuccess: (decision) => {
+          setNotice(decision.decision === "APPROVED" ? t("Approved.") : t("Rejected."));
+          closeReview();
+          load();
+        },
+        onError: (e) => {
+          if (e.status === 409) closeReview();
+          setError(requestError(e, t));
+        },
+        onFinish: () => setBusy(false),
+      });
   }
   const pill = (st) => (
     <span className={"ad-status ad-status--" + (STATUS_CLASS[st] || "grey")}>
@@ -141,7 +152,7 @@ export default function AdminVerifications() {
       {t(st === "PENDING" ? "Pending" : st === "APPROVED" ? "Approved" : st === "REJECTED" ? "Rejected" : st)}
     </span>
   );
-  const [latest, ...history] = open?.submissions || [];
+  const { current: latest, previous: history } = verificationAttempts(open);
   if (open) {
     return (
       <div className="ad-page">
@@ -226,7 +237,7 @@ export default function AdminVerifications() {
                 )}
               </form>
             ) : (
-              <p>{t(latest ? "This application has already been decided." : "No documents were uploaded.")}</p>
+              <p>{t(latest ? "This application has already been decided." : history.length ? "No current submission can be identified." : "No documents were uploaded.")}</p>
             )}
             {(open.decisions || []).length > 0 && (
               <>

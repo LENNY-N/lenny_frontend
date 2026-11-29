@@ -1,102 +1,68 @@
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import { OnbProgress } from "../components/OnboardingLayout.jsx";
-import { fileInfo } from "../data/onboarding.js";
 import { useT } from "../utils/language.js";
 import { advantages } from "../data/onboardingProvider.js";
-import { submitProviderVerification } from "../api/profiles.js";
-const MAX_MB = 10;
-const TYPES = ["application/pdf", "image/png", "image/jpeg"];
-function problem(file) {
-  if (!TYPES.includes(file.type)) return "Upload a PDF, JPG or PNG file.";
-  if (file.size > MAX_MB * 1048576) return `File is too large. The limit is ${MAX_MB} MB.`;
-  return "";
-}
-function FileRow({ icon, item, actions }) {
-  const t = useT();
-  return (
-    <div className="ov-file">
-      <span className="ov-file__ic">
-        <Icon name={icon} size={22} />
-      </span>
-      <div className="ov-file__body">
-        <b>{item.name}</b>
-        <small>{t(item.meta)}</small>
-      </div>
-      <div className="ov-file__btns">{actions}</div>
-    </div>
-  );
-}
+import KycIdentityFields, { KycFileField } from "../components/KycIdentityFields.jsx";
+import { getProviderVerification, isSubmitted, submitProviderVerification } from "../api/profiles.js";
+import { currentRejectionReason, identityEvidence } from "../utils/kyc.js";
+import { requestError } from "../utils/requestErrors.js";
+import { setVerification } from "../utils/verification.js";
+
+const SUPPORT_FIELDS = [
+  { identifier: "cv", type: "CV", label: "CV" },
+  { identifier: "qualification-1", type: "QUALIFICATION", label: "Primary Trade Certificate Upload" },
+  { identifier: "qualification-2", type: "QUALIFICATION", label: "Secondary / Apprenticeship Document" },
+  { identifier: "work-photo-1", type: "WORK_PHOTO", label: "Work photo" },
+];
+
 export default function ProviderOnboardVerify() {
   const navigate = useNavigate();
   const t = useT();
-  const idRef = useRef(null);
-  const certRef = useRef(null);
-  const extraRef = useRef(null);
-  const [idDoc, setIdDoc] = useState(null);
-  const [cert, setCert] = useState(null);
-  const [extra, setExtra] = useState(null);
+  const [identity, setIdentity] = useState({ type: "", front: null, back: null, selfie: null });
+  const [support, setSupport] = useState({});
+  const [verification, setCurrentVerification] = useState(undefined);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const pick = (setter) => (e) => {
-    const file = e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    const bad = problem(file);
-    if (bad) return setError(bad);
-    setError("");
-    setter({ file, ...fileInfo(file) });
-  };
+  useEffect(() => {
+    let active = true;
+    getProviderVerification().then((value) => {
+      if (active) setCurrentVerification(value);
+    }).catch((ex) => {
+      if (active) setError(requestError(ex, t));
+    });
+    return () => { active = false; };
+  }, []);
+  const waiting = verification?.status === "PENDING" && isSubmitted(verification);
+  const approved = verification?.status === "APPROVED";
+  const canSubmit = verification !== undefined && !waiting && !approved;
+  const reason = currentRejectionReason(verification);
+  const fieldError = (message) => setError(message && t(message));
   async function submit() {
-    if (!idDoc) return setError("Please upload your government ID document.");
-    if (!cert) return setError("Please upload your primary trade certificate.");
+    let items;
+    try {
+      items = identityEvidence(identity);
+    } catch (ex) {
+      fieldError(ex.message);
+      return;
+    }
+    for (const { identifier, type } of SUPPORT_FIELDS) {
+      if (support[identifier]) items.push({ file: support[identifier], identifier, type });
+    }
     setError("");
     setBusy(true);
     try {
-      const items = [
-        { file: idDoc.file, identifier: "identity", type: "Identity evidence" },
-        { file: cert.file, identifier: "qualification", type: "Professional qualification" },
-      ];
-      if (extra) items.push({ file: extra.file, identifier: "additional", type: "Additional document" });
-      await submitProviderVerification(items);
+      const result = await submitProviderVerification(items);
+      setVerification(result.status.toLowerCase());
       navigate("/onboarding/provider/availability");
     } catch (ex) {
       const pending = /already.?pending/i.test(ex.code + " " + ex.message);
-      setError(pending ? "Your documents are already under review." : ex.message);
+      setError(pending ? t("Your documents are already under review.") : requestError(ex, t));
     } finally {
       setBusy(false);
     }
   }
-  const slot = (item, setItem, ref, icon, title, hint, optional) =>
-    item ? (
-      <FileRow
-        icon={icon}
-        item={item}
-        actions={
-          <>
-            {!optional && (
-              <button type="button" className="ov-btn" onClick={() => ref.current.click()}>
-                {t("Replace")}
-              </button>
-            )}
-            <button type="button" className="ov-btn ov-btn--red" onClick={() => setItem(null)}>
-              {t("Remove")}
-            </button>
-          </>
-        }
-      />
-    ) : (
-      <button
-        type="button"
-        className={"ov-drop" + (optional ? " ov-drop--big" : "")}
-        onClick={() => ref.current.click()}
-      >
-        <Icon name="upload" size={22} />
-        <b>{t(title)}</b>
-        <small>{t(hint)}</small>
-      </button>
-    );
   return (
     <div className="ov">
       <section className="ov-top">
@@ -118,46 +84,46 @@ export default function ProviderOnboardVerify() {
       {error && (
         <p className="op-alert" role="alert">
           <Icon name="alertTriangle" size={16} />
-          {t(error)}
+          {error}
         </p>
+      )}
+      {verification === undefined && !error && <p>{t("Loading…")}</p>}
+      {waiting && <p role="status">{t("Your documents are under review.")}</p>}
+      {approved && <p role="status">{t("Your account is approved.")}</p>}
+      {verification?.status === "REJECTED" && (
+        <section className="cv-card cv-card--bad" role="status">
+          <Icon name="alertTriangle" size={22} />
+          <div>
+            <b>{t("Your verification was rejected.")}</b>
+            {reason && <p>{reason}</p>}
+            <p>{t("Please submit your documents again below.")}</p>
+          </div>
+        </section>
       )}
       <div className="ov-grid">
         <div className="ov-left">
-          <section className="ov-card">
-            <h3 className="ov-h">
-              <span>
-                <b>1</b>
-                {t("Identity Document Submission")}
-              </span>
-            </h3>
-            <p className="ov-lab">{t("Uploaded Government Document")}</p>
-            {slot(idDoc, setIdDoc, idRef, "fileText", "Upload your government ID", "PDF, JPG or PNG (max 10 MB)")}
-            <input ref={idRef} type="file" accept=".pdf,image/png,image/jpeg" hidden onChange={pick(setIdDoc)} />
-          </section>
-          <section className="ov-card">
-            <h3 className="ov-h">
-              <span>
-                <b>2</b>
-                {t("Professional Qualifications & Trade Certification")}
-              </span>
-            </h3>
-            <p className="ov-lab">{t("Primary Trade Certificate Upload")}</p>
-            {slot(cert, setCert, certRef, "award", "Upload your trade certificate", "PDF, JPG or PNG (max 10 MB)")}
-            <input ref={certRef} type="file" accept=".pdf,image/png,image/jpeg" hidden onChange={pick(setCert)} />
-            <p className="ov-lab ov-lab--split">
-              {t("Secondary / Apprenticeship Document")} <small>{t("Optional")}</small>
-            </p>
-            {slot(
-              extra,
-              setExtra,
-              extraRef,
-              "fileText",
-              "Upload Additional Training or Trade Guild License",
-              "Add apprenticeship log, OSHA clearance or Guild ID",
-              true,
-            )}
-            <input ref={extraRef} type="file" accept=".pdf,image/png,image/jpeg" hidden onChange={pick(setExtra)} />
-          </section>
+          {canSubmit && (
+            <fieldset className="kyc-fieldset kyc-provider-fields" disabled={busy}>
+              <section className="ov-card">
+                <h3 className="ov-h">{t("Identity Verification")}</h3>
+                <KycIdentityFields value={identity} onChange={setIdentity} onError={fieldError} />
+              </section>
+              <section className="ov-card">
+                <h3 className="ov-h">{t("Supporting documents")}</h3>
+                {SUPPORT_FIELDS.map(({ identifier, label }) => (
+                  <KycFileField
+                    key={identifier}
+                    label={label}
+                    value={support[identifier]}
+                    onChange={(file) => setSupport((current) => ({ ...current, [identifier]: file }))}
+                    onError={fieldError}
+                    supportsPdf
+                    optional
+                  />
+                ))}
+              </section>
+            </fieldset>
+          )}
         </div>
         <aside className="ov-side">
           <section className="ov-card">
@@ -196,7 +162,7 @@ export default function ProviderOnboardVerify() {
             <h4>{t("Privacy First Vault Guarantee")}</h4>
             <p>
               {t(
-                "Your government identification and qualification records are stored in an encrypted compliance vault. They are strictly private and will never be shown to customers or appear on your public profile.",
+                "Your verification documents are available to you and authorized administrators.",
               )}
             </p>
           </div>
@@ -221,10 +187,12 @@ export default function ProviderOnboardVerify() {
             <Icon name="arrowLeft" size={14} />
             {t("common.back")}
           </Link>
-          <button type="button" className="ov-submit" onClick={submit} disabled={busy}>
-            {t("ob.submitReview")}
-            <Icon name="arrowRight" size={15} />
-          </button>
+          {canSubmit && (
+            <button type="button" className="ov-submit" onClick={submit} disabled={busy}>
+              {t("ob.submitReview")}
+              <Icon name="arrowRight" size={15} />
+            </button>
+          )}
         </div>
         <p className="ov-skip">
           <span>

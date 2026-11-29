@@ -1,4 +1,5 @@
 import { api } from "./client.js";
+import { verificationFormData } from "../utils/kyc.js";
 export const getDistricts = () => api("/districts", { auth: false });
 export const getCategories = () => api("/categories", { auth: false });
 export const getCustomerProfile = () => api("/customers/me/profile");
@@ -15,16 +16,7 @@ export function categoryOptions(categories, lang) {
   }
   return out;
 }
-function submitVerification(path, items) {
-  const form = new FormData();
-  const evidence = items.map((it, i) => ({
-    identifier: it.identifier + "-" + (i + 1),
-    type: it.type,
-  }));
-  form.append("metadata", new Blob([JSON.stringify({ evidence })], { type: "application/json" }));
-  items.forEach((it) => form.append("files", it.file, it.file.name));
-  return api(path, { method: "POST", body: form });
-}
+const submitVerification = (path, items) => api(path, { method: "POST", body: verificationFormData(items) });
 export const submitProviderVerification = (items) =>
   submitVerification("/providers/me/verification/submissions", items);
 export const submitCustomerVerification = (items) =>

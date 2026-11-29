@@ -11368,8 +11368,77 @@ a.ad-stat[href]:not([href="#"]):hover {
 }
 .vr-docs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 16px;
+}
+.vr-identity {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+}
+.vr-submission {
+  min-width: 0;
+}
+.vr-submission h2,
+.vr-submission h3 {
+  margin-block: 16px 8px;
+}
+.vr-missing {
+  gap: 8px;
+  justify-content: center;
+  min-height: 120px;
+  padding: 16px;
+}
+.vr-attempts {
+  margin-top: 24px;
+}
+.vr-attempts details {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #dce7e5;
+  border-radius: 10px;
+}
+.vr-attempts summary {
+  cursor: pointer;
+}
+.vr-decision {
+  margin-top: 12px;
+}
+.vr-actions [aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.kyc-fields,
+.kyc-file,
+.kyc-provider-fields {
+  display: grid;
+  gap: 8px;
+}
+.kyc-fields select {
+  width: 100%;
+  padding: 9px;
+  color: inherit;
+  border: 1px solid #b5c9c5;
+  border-radius: 8px;
+  background: #fff;
+}
+.kyc-file {
+  padding-block: 8px;
+}
+.kyc-file input {
+  max-width: 100%;
+}
+.kyc-file-selection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.kyc-fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 .ev {
   margin: 0;

@@ -7,8 +7,8 @@ const q = (o) => {
 export const getDashboard = () => api("/admin/dashboard");
 export const listVerifications = (o = {}) => api("/admin/verifications?" + q(o));
 export const getVerification = (id) => api(`/admin/verifications/${id}`);
-export const decideVerification = (id, decision, reason) =>
-  api(`/admin/verifications/${id}/decision`, { method: "POST", body: { decision, reason } });
+export const decideVerification = (id, decision, reason, submissionId) =>
+  api(`/admin/verifications/${id}/decision`, { method: "POST", body: { decision, reason, submissionId } });
 export const listAdminCategories = () => api("/admin/categories");
 export const createCategory = (body) => api("/admin/categories", { method: "POST", body });
 export const updateCategory = (id, body) => api(`/admin/categories/${id}`, { method: "PATCH", body });

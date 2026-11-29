@@ -14,7 +14,7 @@ export default function VerificationBanner({ who, action }) {
       .then((v) => setNone(!isSubmitted(v) && !(v && v.status === "REJECTED")))
       .catch(() => {});
   }, [who, status]);
-  const fixLink = who === "provider" ? "/provider/profile" : "/verification";
+  const fixLink = who === "provider" ? "/onboarding/provider/verify" : "/verification";
   return (
     <>
       {status !== "approved" && (

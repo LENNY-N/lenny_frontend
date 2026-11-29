@@ -8,12 +8,13 @@ const label = (s) =>
     .replace(/_/g, " ")
     .toLowerCase()
     .replace(/^./, (c) => c.toUpperCase());
-export default function EvidenceCard({ ev, lang }) {
+export default function EvidenceCard({ ev, lang, title }) {
   const t = useT();
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState(false);
   const isImage = /^image\//.test(ev.contentType || "");
   const isPdf = ev.contentType === "application/pdf";
+  const caption = title ? t(title) : label(ev.type);
   useEffect(() => {
     let alive = true;
     let made = "";
@@ -38,10 +39,10 @@ export default function EvidenceCard({ ev, lang }) {
         {!failed && !url && <p className="ev-note">{t("Loading…")}</p>}
         {url && isImage && (
           <a href={url} target="_blank" rel="noopener noreferrer" title={t("Open full size")}>
-            <img src={url} alt={label(ev.type)} />
+            <img src={url} alt={caption} />
           </a>
         )}
-        {url && isPdf && <iframe src={url} title={label(ev.type)} />}
+        {url && isPdf && <iframe src={url} title={caption} />}
         {url && !isImage && !isPdf && (
           <a className="fjd-btn" href={url} download={ev.originalFilename}>
             {t("Download file")}
@@ -49,7 +50,7 @@ export default function EvidenceCard({ ev, lang }) {
         )}
       </div>
       <figcaption>
-        <b>{label(ev.type)}</b>
+        <b>{caption}</b>
         <span>{ev.originalFilename}</span>
         <small>
           {kb(ev.sizeBytes || 0)} · {when(ev.uploadedAt, lang, true)}

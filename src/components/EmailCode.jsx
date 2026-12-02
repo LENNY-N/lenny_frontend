@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useT } from "../utils/language.js";
 import { verifyEmailCode, resendVerification } from "../utils/auth.js";
+// Box where the user types the 6-digit email code, with a Resend button.
 export default function EmailCode({ email, onVerified }) {
   const t = useT();
   const [code, setCode] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  // Checks the code is 6 digits before sending it to the backend.
   async function verify() {
     if (!/^\d{6}$/.test(code)) return setNote(t("Enter the 6-digit code."));
     setBusy(true);
@@ -16,11 +18,12 @@ export default function EmailCode({ email, onVerified }) {
     setCode("");
     onVerified();
   }
+  // Asks the backend for a new code.
   async function resend() {
     setBusy(true);
     const r = await resendVerification(email);
     setBusy(false);
-    setNote(r.ok ? t("If this account needs it, a new code is on its way.") : t(r.error));
+    setNote(r.ok ? t("New code sent.") : t(r.error));
   }
   return (
     <div className="ec">

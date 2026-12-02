@@ -3,12 +3,14 @@ import logo from "../assets/logo.png";
 import LanguageSwitch from "./LanguageSwitch.jsx";
 import { useT } from "../utils/language.js";
 import useAuth, { homeFor } from "../utils/auth.js";
+// Links of the public header.
 const links = [
   { to: "/", key: "nav.home", end: true },
   { to: "/providers", key: "nav.findProviders" },
   { to: "/services", key: "nav.services" },
   { to: "/#how-it-works", key: "nav.how" },
 ];
+// Header of the public pages. Shows Login and Sign up, or the account if the user is logged in.
 export default function Header() {
   const t = useT();
   const [user] = useAuth();

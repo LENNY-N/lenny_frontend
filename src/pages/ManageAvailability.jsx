@@ -4,7 +4,9 @@ import Icon from "../components/Icon.jsx";
 import { useT } from "../utils/language.js";
 import { getAvailability, saveAvailability } from "../api/profiles.js";
 import "./WeeklyAvailability.css";
+// Days in the same format as the backend.
 const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
+// Day names for the screen.
 const NAMES = {
   MONDAY: "Monday",
   TUESDAY: "Tuesday",
@@ -14,16 +16,22 @@ const NAMES = {
   SATURDAY: "Saturday",
   SUNDAY: "Sunday",
 };
+// Times in the dropdown (every 30 minutes).
 const TIMES = [];
 for (let h = 5; h <= 22; h++) for (const m of ["00", "30"]) TIMES.push(`${String(h).padStart(2, "0")}:${m}`);
+// Cuts 08:00:00 to 08:00.
 const hm = (s) => String(s).slice(0, 5);
+// Turns a time into minutes so two times can be compared.
 const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+// Shows a time like 8:00 AM.
 const fmt = (t) => {
   const h = Number(t.slice(0, 2));
   return `${h % 12 || 12}:${t.slice(3, 5)} ${h >= 12 ? "PM" : "AM"}`;
 };
 let nextId = 1;
+// A week with no time ranges.
 const emptyWeek = () => Object.fromEntries(DAYS.map((d) => [d, []]));
+// Each range needs an end after the start, and ranges of one day must not overlap.
 function validate(week) {
   for (const d of DAYS) {
     const rs = [...week[d]].sort((a, b) => mins(a.start) - mins(b.start));
@@ -34,6 +42,7 @@ function validate(week) {
   }
   return "";
 }
+// Weekly availability page. A day can have more than one time range.
 export default function ManageAvailability() {
   const t = useT();
   const [loaded, setLoaded] = useState(false);
@@ -71,11 +80,13 @@ export default function ManageAvailability() {
       alive = false;
     };
   }, []);
+  // Runs a change and hides the old saved message.
   const touch = (fn) => {
     setSaved(false);
     setError("");
     fn();
   };
+  // Turns a day on or off.
   const toggleDay = (d) =>
     touch(() =>
       setWeek({
@@ -83,12 +94,14 @@ export default function ManageAvailability() {
         [d]: week[d].length ? [] : [{ id: nextId++, start: "08:30", end: "17:00" }],
       }),
     );
+  // Adds a time range to a day.
   const addRange = (d) => {
     const last = week[d][week[d].length - 1];
     const start = last ? last.end : "08:30";
     const end = mins(start) + 120 <= 22 * 60 + 30 ? TIMES[TIMES.indexOf(start) + 4] || "22:30" : "22:30";
     touch(() => setWeek({ ...week, [d]: [...week[d], { id: nextId++, start, end }] }));
   };
+  // Changes the start or the end of a range.
   const setRange = (d, id, k, v) =>
     touch(() =>
       setWeek({
@@ -96,7 +109,18 @@ export default function ManageAvailability() {
         [d]: week[d].map((r) => (r.id === id ? { ...r, [k]: v } : r)),
       }),
     );
+  // Copies Monday's hours to every other day that is turned on.
+  const copyMonday = () =>
+    touch(() => {
+      const next = { ...week };
+      DAYS.forEach((d) => {
+        if (d !== "MONDAY" && week[d].length) next[d] = week.MONDAY.map((r) => ({ ...r, id: nextId++ }));
+      });
+      setWeek(next);
+    });
+  // Removes a range.
   const delRange = (d, id) => touch(() => setWeek({ ...week, [d]: week[d].filter((r) => r.id !== id) }));
+  // Validates and saves the week.
   async function save() {
     const bad = validate(week);
     if (bad) return setError(bad);
@@ -208,6 +232,11 @@ export default function ManageAvailability() {
                 {week[d].length > 0 && (
                   <button type="button" className="wk-add" onClick={() => addRange(d)} disabled={week[d].length >= 10}>
                     + {t("Add time range")}
+                  </button>
+                )}
+                {d === "MONDAY" && week.MONDAY.length > 0 && (
+                  <button type="button" className="wk-add wk-copy" onClick={copyMonday}>
+                    {t("Copy to all days")}
                   </button>
                 )}
               </div>

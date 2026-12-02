@@ -5,6 +5,7 @@ import { OnbProgress } from "../components/OnboardingLayout.jsx";
 import { DAYS, TIMES, SHIFTS, hourOf } from "../data/onboardingProvider.js";
 import { useT } from "../utils/language.js";
 import { getAvailability, saveAvailability } from "../api/profiles.js";
+// Day names in full.
 const FULL = {
   MON: "Mon",
   TUE: "Tue",
@@ -14,6 +15,7 @@ const FULL = {
   SAT: "Sat",
   SUN: "Sun",
 };
+// Short day to the backend day.
 const API_DAY = {
   MON: "MONDAY",
   TUE: "TUESDAY",
@@ -23,6 +25,7 @@ const API_DAY = {
   SAT: "SATURDAY",
   SUN: "SUNDAY",
 };
+// Starting state: no day has its own hours.
 const NONE = {
   MON: false,
   TUE: false,
@@ -32,6 +35,7 @@ const NONE = {
   SAT: false,
   SUN: false,
 };
+// The days that are on by default (Monday to Friday).
 const WEEKDAYS = {
   ...NONE,
   MON: true,
@@ -40,6 +44,7 @@ const WEEKDAYS = {
   THU: true,
   FRI: true,
 };
+// Long day names for the screen.
 const LONG = {
   MON: "Monday",
   TUE: "Tuesday",
@@ -49,13 +54,16 @@ const LONG = {
   SAT: "Saturday",
   SUN: "Sunday",
 };
+// Changes 8:00 AM to 08:00:00 for the backend.
 const toApiTime = (label) => String(hourOf(label)).padStart(2, "0") + ":00:00";
+// Changes 08:00:00 back to 8:00 AM.
 const toLabel = (time) => {
   const [h, m] = String(time).split(":").map(Number);
   if (m !== 0) return null;
   const label = `${String(h % 12 === 0 ? 12 : h % 12).padStart(2, "0")}:00 ${h < 12 ? "AM" : "PM"}`;
   return TIMES.includes(label) ? label : null;
 };
+// Availability step of provider onboarding: a shift, the days, and optionally different hours for each day.
 export default function ProviderOnboardAvailability() {
   const t = useT();
   const navigate = useNavigate();
@@ -112,12 +120,14 @@ export default function ProviderOnboardAvailability() {
       alive = false;
     };
   }, []);
+  // Picks Morning, Afternoon or Evening hours.
   function chooseShift(s) {
     setShift(s.id);
     setFrom(s.from);
     setTo(s.to);
     if (custom) setPerDay(Object.fromEntries(DAYS.map((d) => [d, { from: s.from, to: s.to }])));
   }
+  // Turns on different hours for each day, starting from the current hours.
   function toggleCustom() {
     if (!custom) {
       setPerDay(Object.fromEntries(DAYS.map((d) => [d, { from, to }])));
@@ -132,10 +142,12 @@ export default function ProviderOnboardAvailability() {
     setShift(hit ? hit.id : "custom");
     setCustom(false);
   }
+  // Changes the hours of one day.
   function setDayHours(d, k, v) {
     setShift("custom");
     setPerDay({ ...perDay, [d]: { ...perDay[d], [k]: v } });
   }
+  // Changes the hours for all days.
   function changeRange(k, v) {
     const nf = k === "from" ? v : from,
       nt = k === "to" ? v : to;
@@ -144,13 +156,16 @@ export default function ProviderOnboardAvailability() {
     const hit = SHIFTS.find((s) => s.from === nf && s.to === nt);
     setShift(hit ? hit.id : "custom");
   }
+  // Goes back to the default hours.
   function reset() {
     setCustom(false);
     setDays(WEEKDAYS);
     chooseShift(SHIFTS[0]);
   }
   const active = DAYS.filter((d) => days[d]);
+  // Hours of a day: its own hours or the shared ones.
   const hoursFor = (d) => (custom && perDay[d]) || { from, to };
+  // Length of a range in hours.
   const lengthOf = (h) => Math.max(0, hourOf(h.to) - hourOf(h.from));
   const badDays = active.filter((d) => lengthOf(hoursFor(d)) <= 0);
   const preset = SHIFTS.find((s) => s.id === shift);
@@ -167,6 +182,7 @@ export default function ProviderOnboardAvailability() {
           : active.map((d) => FULL[d]).join(", ") + " Active";
   const label = (t2) => t2.replace(/^0/, "");
   const hoursText = custom ? t("Hours vary by day") : `${label(from)} – ${label(to)}`;
+  // Builds the ranges for each active day and saves them. At least one day is needed.
   async function save() {
     setError("");
     setSaving(true);
@@ -208,7 +224,6 @@ export default function ProviderOnboardAvailability() {
               {t("CALENDAR DISPATCH CONFIGURATION")}
             </span>
             <h1>{t("Set Your Initial Availability")}</h1>
-            <p>{t("Configure your standard weekly working days and hours.")}</p>
           </div>
           <button type="button" className="oa-reset" onClick={reset}>
             <Icon name="refresh" size={14} />
@@ -223,7 +238,7 @@ export default function ProviderOnboardAvailability() {
             <b>{t("Weekly Regular Dispatch Hours")}</b>
             <p>
               {t(
-                "Clients and businesses can book your services during these active working hours. You can adjust active days and shifts at any time.",
+                "Customers can book you during these hours. You can change them anytime.",
               )}
             </p>
           </div>
@@ -318,7 +333,7 @@ export default function ProviderOnboardAvailability() {
               {custom && (
                 <div className="oa-per">
                   {active.length === 0 && (
-                    <p className="oa-per__none">{t("Turn on at least one day above to set its hours.")}</p>
+                    <p className="oa-per__none">{t("Turn on a day to set its hours.")}</p>
                   )}
                   {active.map((d) => (
                     <div key={d} className={"oa-per__row" + (badDays.includes(d) ? " is-bad" : "")}>
@@ -384,9 +399,6 @@ export default function ProviderOnboardAvailability() {
               </p>
             </div>
           </div>
-          <p className="oa-sum__txt">
-            {t("Clients in your service area can book direct appointments matching your active weekly slots.")}
-          </p>
         </div>
         <div className="oa-actions">
           <Link to="/onboarding/provider/verify" className="oa-back">
@@ -406,7 +418,7 @@ export default function ProviderOnboardAvailability() {
         <p className="oa-foot">
           <Link to="/onboarding/provider/done">
             <Icon name="helpCircle" size={13} />
-            {t("Set Availability Later (You can configure dates anytime from your availability manager)")}
+            {t("Set availability later")}
           </Link>
           <span>
             <Link to="/provider">{t("Save & Exit")}</Link>

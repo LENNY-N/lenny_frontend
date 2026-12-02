@@ -8,8 +8,11 @@ import useAuth from "../utils/auth.js";
 import { requestError } from "../utils/requestErrors.js";
 import { customerFaqs, providerFaqs } from "../data/help.js";
 import { when } from "../utils/jobText.js";
+// Names of the case statuses.
 const STATUS = { OPEN: "Open", IN_REVIEW: "In review", RESOLVED: "Resolved", CLOSED: "Closed" };
+// Names of the case types.
 const TYPE = { SUPPORT: "Support request", BOOKING_DISPUTE: "Booking dispute" };
+// Help page: questions for the role, search, and a form to open a support case or dispute.
 export default function HelpSupport() {
   const t = useT();
   const [lang] = useLanguage();
@@ -39,6 +42,7 @@ export default function HelpSupport() {
   const q = query.trim().toLowerCase();
   const faqs = isProvider ? providerFaqs : customerFaqs;
   const list = faqs.filter((f) => !q || `${f.q} ${f.a}`.toLowerCase().includes(q));
+  // Checks the form and creates the case. A dispute needs a booking.
   async function submit(e) {
     e.preventDefault();
     if (form.description.trim().length < 10) {
@@ -126,7 +130,7 @@ export default function HelpSupport() {
             })}
           </div>
           <div>
-            <h2>{t("Your support requests")}</h2>
+            <h2 className="hs-side-h">{t("Your support requests")}</h2>
             {error && (
               <p className="pj-error" role="alert">
                 {error}

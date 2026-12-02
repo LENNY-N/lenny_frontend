@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import useRefresh from "../utils/useRefresh.js";
 import PostingFee from "../components/PostingFee.jsx";
 import { useT, useLanguage } from "../utils/language.js";
 import { getCategories, categoryOptions } from "../api/profiles.js";
@@ -15,17 +16,23 @@ import {
   cancelBooking,
   confirmCompletion,
   rateProvider,
+  proposeReschedule,
+  respondReschedule,
 } from "../api/requests.js";
 import { openConversation } from "../api/social.js";
 import { requestError } from "../utils/requestErrors.js";
-import { requestStatus, BOOKING_TEXT, PROPOSAL_TEXT, when, money, budgetText, hasAction } from "../utils/jobText.js";
+import { requestStatus, BOOKING_TEXT, PROPOSAL_TEXT, when, money, budgetText, hasAction, historyReason } from "../utils/jobText.js";
 import { Sessions, MapCard, WeeklyBadge } from "../components/BookingExtras.jsx";
+import Reschedule, { RESCHEDULE_OK } from "../components/Reschedule.jsx";
+// Makes a date-time for the backend with the Ethiopia offset (+03:00), so the time is the same for everyone.
 const toIso = (local) => (local ? `${local.length === 16 ? local + ":00" : local}+03:00` : "");
+// Fills the accept form with the date and time the customer asked for.
 const defaultSlot = (r) => {
   const date = r && r.preferredDate ? String(r.preferredDate).slice(0, 10) : "";
   const at = (time) => (date && time ? date + "T" + String(time).slice(0, 5) : "");
   return { start: at(r && r.preferredStartTime), end: at(r && r.preferredEndTime) };
 };
+// Job page of the customer: details, proposals, booking, cancel, confirm and rating.
 export default function JobDetails() {
   const { id } = useParams();
   const t = useT();
@@ -45,8 +52,8 @@ export default function JobDetails() {
   const [reason, setReason] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [rating, setRating] = useState({ stars: 0, comment: "", done: false });
-  const load = useCallback(async () => {
-    setError("");
+  const load = useCallback(async (quiet) => {
+    if (quiet !== true) setError("");
     try {
       const r = await getRequest(id);
       setReq(r);
@@ -61,7 +68,7 @@ export default function JobDetails() {
         setBooking(b ? await getBooking(b.id) : null);
       } else setBooking(null);
     } catch (e) {
-      setError(requestError(e, t));
+      if (quiet !== true) setError(requestError(e, t));
     }
   }, [id]);
   useEffect(() => {
@@ -70,6 +77,11 @@ export default function JobDetails() {
       .catch(() => {});
     load();
   }, [load]);
+  // Keeps the job up to date, except while the user is busy with a button or a form.
+  useRefresh(() => {
+    if (!busy && !accepting && !cancelling && !fee) load(true);
+  });
+  // Runs an action, shows a message, and reloads the job so the screen matches the backend.
   async function run(name, fn, okText) {
     setBusy(name);
     setError("");
@@ -81,20 +93,23 @@ export default function JobDetails() {
       return true;
     } catch (e) {
       setError(requestError(e, t));
+      if (e.code === "BOOKING_UNAVAILABLE") load();
       return false;
     } finally {
       setBusy("");
     }
   }
+  // Opens a chat with the provider of a proposal.
   const messageProposal = (p) =>
     run("mp" + p.id, async () => {
       const c = await openConversation({ proposalId: p.id });
       nav(`/messages?c=${c.id}`);
     });
+  // Accepts the proposal with the date and time picked. Weekly jobs send how many weeks.
   async function accept() {
     setSlotError("");
     if (!slot.start || !slot.end || slot.end <= slot.start) {
-      setSlotError(t("Choose a start and an end time. The end must be after the start."));
+      setSlotError(t("End time must be after start time."));
       return;
     }
     const ok = await run(
@@ -328,7 +343,9 @@ export default function JobDetails() {
               <section className="jd-card">
                 <h2 className="jd-h2s">{t("Booking")}</h2>
                 <p>
-                  <b>{t(BOOKING_TEXT[booking.status] || booking.status)}</b>
+                  <span className={"jd-bk-status jd-bk-status--" + String(booking.status).toLowerCase()}>
+                    {t(BOOKING_TEXT[booking.status] || booking.status)}
+                  </span>
                 </p>
                 {(booking.sessions || []).length > 1 ? (
                   <Sessions booking={booking} />
@@ -337,11 +354,12 @@ export default function JobDetails() {
                     {when(booking.scheduledStart, lang, true)} – {when(booking.scheduledEnd, lang, true)}
                   </p>
                 )}
-                <ul>
+                <ul className="jd-history">
                   {(booking.statusHistory || []).map((h, i) => (
                     <li key={i}>
-                      {when(h.occurredAt, lang, true)} · {t(BOOKING_TEXT[h.toStatus] || h.toStatus)}
-                      {h.reason ? `: ${h.reason}` : ""}
+                      <span>{when(h.occurredAt, lang, true)}</span>
+                      <b>{t(BOOKING_TEXT[h.toStatus] || h.toStatus)}</b>
+                      {h.reason ? <em>{historyReason(h.reason, t)}</em> : null}
                     </li>
                   ))}
                 </ul>
@@ -411,6 +429,19 @@ export default function JobDetails() {
                     {t("Cancel booking")}
                   </button>
                 )}
+                {booking && (
+                  <Reschedule
+                    booking={booking}
+                    other="The provider"
+                    busy={busy}
+                    onPropose={(start, why) =>
+                      run("rs", () => proposeReschedule(booking.id, start, why), "Time change request sent.")
+                    }
+                    onRespond={(rid, d) =>
+                      run("rs", () => respondReschedule(booking.id, rid, d), RESCHEDULE_OK[d])
+                    }
+                  />
+                )}
                 {booking && hasAction(booking, "CONFIRM_COMPLETION", booking.status === "COMPLETION_PENDING") && (
                   <button
                     type="button"
@@ -424,9 +455,9 @@ export default function JobDetails() {
                   </button>
                 )}
                 {booking && booking.status === "COMPLETED" && !rating.done && (
-                  <div>
+                  <div className="rate-box">
                     <p className="jd-label">{t("Rate the provider")}</p>
-                    <div role="radiogroup" aria-label={t("Rating")}>
+                    <div className="rate-stars" role="radiogroup" aria-label={t("Rating")}>
                       {[1, 2, 3, 4, 5].map((n) => (
                         <button
                           key={n}
@@ -434,7 +465,7 @@ export default function JobDetails() {
                           role="radio"
                           aria-checked={rating.stars === n}
                           aria-label={`${n}`}
-                          className={rating.stars >= n ? "jd-star is-on" : "jd-star"}
+                          className={rating.stars >= n ? "rate-star is-on" : "rate-star"}
                           onClick={() => setRating((r) => ({ ...r, stars: n }))}
                         >
                           {rating.stars >= n ? "★" : "☆"}
@@ -442,7 +473,9 @@ export default function JobDetails() {
                       ))}
                     </div>
                     <textarea
-                      rows="2"
+                      className="rate-text"
+                      rows="3"
+                      placeholder={t("Add a comment (optional)")}
                       aria-label={t("Comment")}
                       maxLength="2000"
                       value={rating.comment}
@@ -498,7 +531,7 @@ export default function JobDetails() {
             {accepting.proposal.weeklyOccurrences > 1 && (
               <p className="bx-weekly">
                 {accepting.proposal.weeklyOccurrences} {t("weekly sessions")} ·{" "}
-                {t("Choose the first session. The same day and time repeat each week.")}
+                {t("The same day and time repeat weekly.")}
               </p>
             )}
             <div className="pj-field">
@@ -519,7 +552,7 @@ export default function JobDetails() {
                 onChange={(e) => setSlot((s) => ({ ...s, end: e.target.value }))}
               />
             </div>
-            <p className="bx-tz">{t("Times are Ethiopia time (Addis Ababa). The provider must be available then.")}</p>
+            <p className="bx-tz">{t("Ethiopia time. The provider must be available.")}</p>
             {slotError && (
               <p className="pj-error" role="alert">
                 {slotError}

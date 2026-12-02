@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import logo from "../assets/logo.png";
 import { useT, useLanguage } from "../utils/language.js";
+// Footer of the public pages.
 export default function Footer() {
   const t = useT();
   const [lang, setLang] = useLanguage();
@@ -56,6 +57,7 @@ export default function Footer() {
     </footer>
   );
 }
+// One column of links in the footer.
 function FooterCol({ title, items }) {
   const t = useT();
   return (

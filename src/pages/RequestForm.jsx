@@ -7,16 +7,20 @@ import useVerification from "../utils/verification.js";
 import { useT, useLanguage } from "../utils/language.js";
 import { SUBCITIES, subCityOption } from "../data/subcities.js";
 import { getCategories, categoryOptions, getPublicProvider } from "../api/profiles.js";
-import { createRequest, publishRequest, uploadAttachment } from "../api/requests.js";
+import { createRequest, publishRequest, uploadAttachment, suggestCategory } from "../api/requests.js";
 import { requestError } from "../utils/requestErrors.js";
 import { isMapUrl } from "../utils/jobText.js";
+// Biggest attachment, 10 MB.
 const MAX_BYTES = 10 * 1024 * 1024;
+// Allowed attachment types.
 const TYPES = ["application/pdf", "image/jpeg", "image/png"];
+// Urgency choices.
 const URGENCY = [
   { id: "FLEXIBLE", title: "Flexible", sub: "Any time that suits the provider" },
   { id: "NORMAL", title: "Normal", sub: "Within the next few days" },
   { id: "URGENT", title: "Urgent", sub: "As soon as possible" },
 ];
+// Empty form.
 const EMPTY = {
   title: "",
   categoryId: "",
@@ -32,7 +36,9 @@ const EMPTY = {
   mapUrl: "",
   notes: "",
 };
+// Today as YYYY-MM-DD. A job cannot be set in the past.
 const today = () => new Date().toISOString().slice(0, 10);
+// Checks the form on the screen and gives an error for each wrong field. Nothing is sent if there are errors.
 function validate(f, t) {
   const e = {};
   if (f.title.trim() && (f.title.trim().length < 2 || f.title.trim().length > 160))
@@ -57,6 +63,7 @@ function validate(f, t) {
   if (f.notes.length > 4e3) e.notes = t("Use 4000 characters or fewer.");
   return e;
 }
+// The job form. With a providerId it is an invitation to that provider, without it a normal job posting.
 export default function RequestForm({ providerId }) {
   const invite = Boolean(providerId);
   const t = useT();
@@ -72,6 +79,8 @@ export default function RequestForm({ providerId }) {
   const [errors, setErrors] = useState({});
   const [fileError, setFileError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sug, setSug] = useState(null);
+  const [sugBusy, setSugBusy] = useState(false);
   const [done, setDone] = useState(null);
   const [feeFor, setFeeFor] = useState(null);
   const picker = useRef(null);
@@ -86,6 +95,7 @@ export default function RequestForm({ providerId }) {
         .catch((e) => setLoadError(requestError(e, t)));
   }, [providerId]);
   const offered = new Set(((invite && provider && provider.categories) || []).map((c) => c.id));
+  // Checks if the invited provider offers the chosen category.
   const providerOffers = (id) => {
     const top = cats.find((c) => c.id === id);
     return offered.has(id) || Boolean(top && (top.subcategories || []).some((s) => offered.has(s.id)));
@@ -94,7 +104,23 @@ export default function RequestForm({ providerId }) {
   useEffect(() => {
     if (invite && options.length === 1 && !form.categoryId) setForm((f) => ({ ...f, categoryId: options[0].id }));
   }, [options.length, provider]);
+  // Changes one field.
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  // Asks for a category from the description. The customer decides whether to use it.
+  async function suggest() {
+    setSugBusy(true);
+    setSug(null);
+    try {
+      const r = await suggestCategory(form.description.trim());
+      const hit = r.status === "suggested" && options.find((o) => o.id === r.suggestedCategoryId);
+      setSug(hit ? { id: hit.id, label: hit.label } : { none: true });
+    } catch (e) {
+      setSug({ error: requestError(e, t) });
+    } finally {
+      setSugBusy(false);
+    }
+  }
+  // Adds the chosen files after checking type and size.
   function addFiles(list) {
     let problem = "";
     const ok = [];
@@ -106,6 +132,7 @@ export default function RequestForm({ providerId }) {
     setFileError(problem);
     setFiles((all) => [...all, ...ok]);
   }
+  // Creates the job, uploads the files, and then publishes it (the posting fee opens). An invitation is not published and has no fee.
   async function submit(e) {
     e.preventDefault();
     if (!approved || busy) return;
@@ -162,6 +189,7 @@ export default function RequestForm({ providerId }) {
       setBusy(false);
     }
   }
+  // Error text of one field.
   const err = (k) =>
     errors[k] && (
       <p className="pj-error" role="alert">
@@ -186,13 +214,7 @@ export default function RequestForm({ providerId }) {
               <b>{invite ? t("Invite Provider") : t("Post a Job")}</b>
             </nav>
             <h1>{invite ? t("Invite Provider") : t("Post a Job")}</h1>
-            <p>
-              {invite
-                ? t(
-                    "Share your job details and invite this Approved provider to respond. A direct invitation is free. There is no Posting Fee.",
-                  )
-                : t("Tell us what you need and receive proposals from verified Addis Ababa tradespeople.")}
-            </p>
+            {invite && <p>{t("Share your job details. A direct invitation is free.")}</p>}
           </div>
         </div>
       </header>
@@ -219,7 +241,6 @@ export default function RequestForm({ providerId }) {
           )}
           <section className="pj-card">
             <h2 className="pj-h2">{t("Job Scope & Site Details")}</h2>
-            <p className="pj-sub">{t("Clear details help providers send accurate proposals.")}</p>
             <div className="pj-fields">
               <div className="pj-field">
                 <label htmlFor="pj-title">
@@ -265,6 +286,35 @@ export default function RequestForm({ providerId }) {
                   </select>
                 </div>
                 {err("categoryId")}
+                {!invite && (
+                  <div className="pj-sug">
+                    <button
+                      type="button"
+                      className="pj-sug__btn"
+                      disabled={sugBusy || form.description.trim().length < 10}
+                      onClick={suggest}
+                    >
+                      {sugBusy ? t("Please wait…") : t("Suggest category")}
+                    </button>
+                    {sug && sug.id && (
+                      <span className="pj-sug__res">
+                        {sug.label}
+                        <button
+                          type="button"
+                          className="pj-sug__use"
+                          onClick={() => {
+                            set("categoryId", sug.id);
+                            setSug(null);
+                          }}
+                        >
+                          {t("Use")}
+                        </button>
+                      </span>
+                    )}
+                    {sug && sug.none && <span className="pj-sug__res">{t("No suggestion. Choose a category.")}</span>}
+                    {sug && sug.error && <span className="pj-sug__res">{sug.error}</span>}
+                  </div>
+                )}
               </div>
               <div className="pj-field">
                 <p className="pj-label">{t("Urgency Level")}</p>
@@ -385,7 +435,7 @@ export default function RequestForm({ providerId }) {
                 <p className="pj-privacy">
                   <b>{t("Privacy Guaranteed:")}</b>{" "}
                   {t(
-                    "Your exact address and phone number are hidden from the job board and from providers until you accept a proposal and the booking is confirmed.",
+                    "Your address and phone stay private until a booking is confirmed.",
                   )}
                 </p>
                 {err("location")}
@@ -504,7 +554,7 @@ export default function RequestForm({ providerId }) {
             <section className="pj-cost">
               <p className="pj-cost__info">
                 {t(
-                  "The Posting Fee is separate from the provider's price. LENNY does not collect or hold the service price. Your job stays a draft until the fee is paid.",
+                  "The Posting Fee is separate from the provider's price. Your job stays a draft until it is paid.",
                 )}
               </p>
             </section>

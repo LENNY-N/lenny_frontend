@@ -15,14 +15,18 @@ import useAuth from "../utils/auth.js";
 import useVerification from "../utils/verification.js";
 import { getCustomerVerification, isSubmitted } from "../api/profiles.js";
 import useUnread, { useUnreadMessages } from "../utils/useUnread.js";
+// Icon of each tab in the phone bottom bar.
 const NAVICON = { "/home": "home", "/providers": "search", "/jobs": "briefcase", "/messages": "chat" };
+// Main tabs of the customer.
 const NAV = [
   { to: "/home", key: "nav.home" },
   { to: "/providers", key: "nav.findProviders" },
   { to: "/jobs", key: "nav.myJobs" },
   { to: "/messages", key: "nav.messages" },
 ];
+// Menu item for verification. It is only shown when the account is not approved.
 const VERIFY_ITEM = { to: "/verification", icon: "shieldCheck" };
+// Items of the account menu.
 const MENU = [
   { to: "/settings", key: "nav.settings", icon: "gear" },
   { to: "/messages", key: "nav.messages", icon: "chat" },
@@ -30,6 +34,7 @@ const MENU = [
   { to: "/reviews", key: "nav.reviews", icon: "star" },
   { to: "/help", key: "nav.help", icon: "helpCircle" },
 ];
+// Layout of the customer pages: header, banners, the page, and the footer.
 export default function CustomerLayout() {
   const t = useT();
   return (
@@ -46,13 +51,17 @@ export default function CustomerLayout() {
     </>
   );
 }
+// Header with navigation, bell, messages dot, language and the account menu.
 function CustomerHeader() {
   const photo = useOwnPhoto();
   const navigate = useNavigate();
+  // Number for the bell dot.
   const unread = useUnread();
+  // Number for the red dot on Messages.
   const unreadMsgs = useUnreadMessages();
   const t = useT();
   const [account] = useAuth();
+  // First name for the greeting.
   const firstName = account ? account.name.split(" ")[0] : "";
   const [status] = useVerification();
   const [none, setNone] = useState(false);
@@ -67,6 +76,7 @@ function CustomerHeader() {
     : status === "rejected"
       ? "Resubmit verification"
       : "Verification status";
+  // Approved users do not need the verify item in the menu.
   const base = status === "approved" ? MENU : [{ ...VERIFY_ITEM, text: verifyText }, ...MENU];
   const menu = base.map((m) => ({ ...m, label: m.key ? t(m.key) : t(m.text) }));
   return (

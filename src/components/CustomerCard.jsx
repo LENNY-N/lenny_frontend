@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, fetchProtectedBlob } from "../api/client.js";
 import { useT, useLanguage } from "../utils/language.js";
 import Icon from "./Icon.jsx";
+// Card with the customer name that the provider sees. The data comes from a link the backend gave.
 export default function CustomerCard({ url, fallbackName }) {
   const t = useT();
   const [lang] = useLanguage();
@@ -32,10 +33,11 @@ export default function CustomerCard({ url, fallbackName }) {
       if (made) URL.revokeObjectURL(made);
     };
   }, [url]);
+  // If the profile cannot be loaded we show the name we already had.
   const name = (c && c.fullName) || fallbackName;
   if (!name) return null;
   const district = c && c.district ? (lang === "am" && c.district.nameAm ? c.district.nameAm : c.district.name) : "";
-  const area = [c && c.generalArea, district].filter(Boolean).join(" · ");
+  const area = [c && c.generalArea, district].filter((v, i, a) => v && a.indexOf(v) === i).join(" · ");
   const rated = c && c.averageRating !== null && c.averageRating !== void 0;
   return (
     <div className="cc">

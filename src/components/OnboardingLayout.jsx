@@ -3,7 +3,9 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import logo from "../assets/logo.png";
 import Icon from "./Icon.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
+// Names of the steps in the progress bar.
 const STEPS = ["Profile", "Credentials", "Location", "Rates", "Verify"];
+// Frame for the provider onboarding steps.
 export default function OnboardingLayout() {
   const { pathname } = useLocation();
   const active = pathname.endsWith("/verify") ? "Verify" : "Profile";
@@ -45,6 +47,7 @@ export default function OnboardingLayout() {
     </div>
   );
 }
+// Bottom area of the onboarding pages.
 export function OnbFooter() {
   return (
     <footer className="ob-footer">
@@ -54,6 +57,7 @@ export function OnbFooter() {
     </footer>
   );
 }
+// Progress bar that shows which step the provider is on.
 export function OnbProgress({
   current,
   labels = ["Profile", "Verification", "Availability", "Complete"],

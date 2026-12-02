@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import Field from "../components/Field.jsx";
-import useAuth from "../utils/auth.js";
+import useAuth, { updateSessionName } from "../utils/auth.js";
 import useVerification, { setVerification } from "../utils/verification.js";
 import { SUBCITIES, subCityLabel } from "../data/subcities.js";
 import SkillPicker, { skillSuggestions } from "../components/SkillPicker.jsx";
@@ -19,14 +19,18 @@ import {
 import { sections } from "../data/providerProfile.js";
 import { useT, useLanguage } from "../utils/language.js";
 import { api } from "../api/client.js";
+import { useOwnPhoto } from "../api/photo.js";
 import {
   getCategories,
   categoryOptions,
   getAvailability,
   saveProviderProfile,
+  uploadWorkPhoto,
   saveProviderCategories,
 } from "../api/profiles.js";
+// Days in the order of the week.
 const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
+// Short day names.
 const SHORT = {
   MONDAY: "Mon",
   TUESDAY: "Tue",
@@ -36,15 +40,19 @@ const SHORT = {
   SATURDAY: "Sat",
   SUNDAY: "Sun",
 };
+// Verification status from the backend to our names.
 const STATUS = { APPROVED: "approved", REJECTED: "rejected", PENDING: "pending" };
+// Shows a time like 8:00 AM.
 const fmt = (t) => {
   const h = Number(String(t).slice(0, 2));
   return `${h % 12 || 12}:${String(t).slice(3, 5)} ${h >= 12 ? "PM" : "AM"}`;
 };
+// English name of a sub-city from its id.
 const areaEn = (id) => SUBCITIES.find((s) => s.id === id).en;
 const SECTIONS = sections
   .filter((s) => s.id !== "personal")
   .concat({ id: "personal", label: "Account", icon: "userCircle" });
+// Provider own profile page with tabs. Each tab saves its own part.
 export default function ProviderProfileEdit() {
   const t = useT();
   const navigate = useNavigate();
@@ -64,6 +72,7 @@ export default function ProviderProfileEdit() {
   const [pricing, setPricing] = useState("");
   const [portfolio, setPortfolio] = useState("");
   const [name, setName] = useState("");
+  const photo = useOwnPhoto();
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [rate, setRate] = useState("");
@@ -104,6 +113,7 @@ export default function ProviderProfileEdit() {
         setPricing(p.pricingSummary || "");
         setPortfolio(p.portfolioSummary || "");
         setName(p.fullName || "");
+        if (p.fullName) updateSessionName(p.fullName);
         setTitle(p.professionalTitle || "");
         setSummary(p.qualificationSummary || "");
         setRate(p.startingRateEtb == null ? "" : String(p.startingRateEtb));
@@ -130,18 +140,22 @@ export default function ProviderProfileEdit() {
     };
   }, []);
   const options = categoryOptions(cats, lang);
+  // Adds a service area.
   const addArea = (id) => {
     const en = id && areaEn(id);
     if (en && !areas.includes(en)) setAreas([...areas, en]);
   };
+  // Area name in the chosen language.
   const areaLabel = (en) => {
     const s = SUBCITIES.find((x) => x.en === en);
     return s ? subCityLabel(s, lang) : en;
   };
+  // Shows the saved message for a short time.
   function flash() {
     setToast("Changes saved");
     setTimeout(() => setToast(""), 2500);
   }
+  // Runs the check for the tab, then saves the profile. The category is only sent from the tab that changes it.
   async function save(e, check, withCategory) {
     e.preventDefault();
     const n = check();
@@ -149,6 +163,17 @@ export default function ProviderProfileEdit() {
     if (Object.keys(n).length) return;
     setSaving(true);
     try {
+      // New project photos are uploaded first. The backend answers with the link of each saved photo, and that link goes into the profile.
+      let rows = works;
+      if (rows.some((w) => w.file)) {
+        rows = [...rows];
+        for (let i = 0; i < rows.length; i++) {
+          if (!rows[i].file) continue;
+          const saved = await uploadWorkPhoto(rows[i].title.trim(), rows[i].description.trim(), rows[i].file);
+          rows[i] = { ...rows[i], imageUrl: saved.imageUrl, file: null };
+        }
+        setWorks(rows);
+      }
       const body = {
         fullName: name.trim(),
         experienceYears: Number(years),
@@ -158,12 +183,13 @@ export default function ProviderProfileEdit() {
         serviceArea: areas.join(", "),
         skills,
         qualifications: qualBody(quals),
-        previousWork: workBody(works),
+        previousWork: workBody(rows),
       };
       if (title.trim()) body.professionalTitle = title.trim();
       if (summary.trim()) body.qualificationSummary = summary.trim();
       if (rate !== "") body.startingRateEtb = Number(rate);
       await saveProviderProfile(body);
+      updateSessionName(name.trim());
       if (withCategory && category) await saveProviderCategories([category]);
       flash();
     } catch (ex) {
@@ -172,6 +198,7 @@ export default function ProviderProfileEdit() {
       setSaving(false);
     }
   }
+  // Checks every part of the profile before saving.
   const checkAll = () => {
     const n = {};
     const y = Number(years);
@@ -210,11 +237,6 @@ export default function ProviderProfileEdit() {
       <header className="ppe-head">
         <div>
           <h1>{t("My Professional Profile")}</h1>
-          <p>
-            {t(
-              "Keep your professional credentials, trade rates, and project gallery up to date for Addis Ababa homeowners.",
-            )}
-          </p>
         </div>
         {accountId && (
           <Link to={`/providers/${accountId}`} className="ppe-public">
@@ -224,11 +246,9 @@ export default function ProviderProfileEdit() {
       </header>
       <section className="ppe-hero">
         <div className="ppe-hero__who">
-          <span className="ppe-avatar">
-            <Icon name="user" size={30} />
-          </span>
+          <span className="ppe-avatar">{photo ? <img src={photo} alt="" /> : <Icon name="user" size={30} />}</span>
           <div>
-            <h2>{account ? account.email : ""}</h2>
+            <h2>{name.trim() || (account ? account.email : "")}</h2>
             {state === "ready" && (
               <p>
                 <Icon name="award" size={12} />
@@ -297,7 +317,7 @@ export default function ProviderProfileEdit() {
           {state === "missing" && section !== "verification" && section !== "personal" && (
             <div>
               <h2>{t("Finish your profile")}</h2>
-              <p className="ppe-sub">{t("You have not saved your professional profile yet.")}</p>
+              <p className="ppe-sub">{t("Your profile isn't set up yet.")}</p>
               <Link to="/onboarding/provider/profile" className="ppe-save ppe-link">
                 {t("Set up my profile")}
               </Link>
@@ -306,7 +326,6 @@ export default function ProviderProfileEdit() {
           {state === "ready" && section === "professional" && (
             <form onSubmit={(e) => save(e, checkAll, true)} noValidate>
               <h2>{t("Professional Details")}</h2>
-              <p className="ppe-sub">{t("Tell customers about your trade, experience and where you work.")}</p>
               <div className="ppe-grid">
                 <Field label="Primary Service Category">
                   <select value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -405,7 +424,6 @@ export default function ProviderProfileEdit() {
           {state === "ready" && section === "portfolio" && (
             <form onSubmit={(e) => save(e, checkAll, false)} noValidate>
               <h2>{t("Portfolio")}</h2>
-              <p className="ppe-sub">{t("Describe work you have completed in homes or commercial locations.")}</p>
               <Field label="Portfolio Summary">
                 <textarea rows="6" maxLength={4e3} value={portfolio} onChange={(e) => setPortfolio(e.target.value)} />
               </Field>
@@ -420,7 +438,7 @@ export default function ProviderProfileEdit() {
               <h2>{t("Verification")}</h2>
               <p className="ppe-sub">
                 {t(
-                  "An administrator reviews your documents. Verification is an internal LENNY check. It is not a criminal-background or government-record check, and it does not guarantee competence or safety.",
+                  "Verified by a LENNY administrator. Not a background check.",
                 )}
               </p>
               <div className={"ppe-vstatus ppe-vstatus--" + verification}>
@@ -459,7 +477,7 @@ export default function ProviderProfileEdit() {
           {section === "personal" && state !== "loading" && (
             <div>
               <h2>{t("Account")}</h2>
-              <p className="ppe-sub">{t("The email address you sign in with. It cannot be changed here.")}</p>
+              <p className="ppe-sub">{t("Email can't be changed here.")}</p>
               <div className="ppe-grid">
                 <Field label="Email Address">
                   <input type="email" value={account ? account.email : ""} readOnly />

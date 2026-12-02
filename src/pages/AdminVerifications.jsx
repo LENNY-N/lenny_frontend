@@ -5,20 +5,25 @@ import { listVerifications, getVerification, decideVerification } from "../api/a
 import EvidenceCard from "../components/EvidenceCard.jsx";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+// Status filters.
 const STATUSES = ["PENDING", "APPROVED", "REJECTED", "ALL"];
+// Provider or customer.
 const TYPE_TEXT = { PROVIDER: "Provider", SERVICE_PROVIDER: "Provider", CUSTOMER: "Customer" };
 const TYPES = [
   ["", "All"],
   ["PROVIDER", "Providers"],
   ["CUSTOMER", "Customers"],
 ];
+// Colour class of the status pill.
 const STATUS_CLASS = { PENDING: "peach", APPROVED: "mint", REJECTED: "red" };
+// Admin page to review verification requests. The documents open inside the page.
 export default function AdminVerifications() {
   const t = useT();
   const [lang] = useLanguage();
   const [params, setParams] = useSearchParams();
   const status = STATUSES.includes(params.get("status")) ? params.get("status") : "PENDING";
   const type = ["PROVIDER", "CUSTOMER"].includes(params.get("type")) ? params.get("type") : "";
+  // Changes the filter and goes back to the list.
   const setFilter = (next) => {
     const q = { status, type, ...next };
     setParams(Object.fromEntries(Object.entries(q).filter(([, v]) => v)));
@@ -39,6 +44,7 @@ export default function AdminVerifications() {
       });
   }, [status, type]);
   useEffect(load, [load]);
+  // Opens one request with its documents.
   async function show(id) {
     setError("");
     setReason("");
@@ -48,34 +54,45 @@ export default function AdminVerifications() {
       setError(requestError(e, t));
     }
   }
+  // Approves or rejects. A reason is needed to reject.
   async function decide(decision) {
     if (reason.trim().length < 3) {
-      setError(t("Write a reason of at least 3 characters."));
+      setError(t("Reason must be at least 3 characters."));
       return;
     }
     setBusy(true);
     setError("");
     try {
-      await decideVerification(open.id, decision, reason.trim());
+      await decideVerification(open.id, decision, reason.trim(), open.currentSubmissionId);
       setNotice(decision === "APPROVED" ? t("Approved.") : t("Rejected."));
       setOpen(null);
       load();
     } catch (e) {
-      setError(requestError(e, t));
+      // 409 means the user sent new documents or someone else already decided. Reload what is current.
+      if (e.status === 409) {
+        setError(t("This application was updated. Review it again."));
+        try {
+          setOpen(await getVerification(open.id));
+        } catch (ex) {}
+      } else setError(requestError(e, t));
     } finally {
       setBusy(false);
     }
   }
+  // Small coloured label with the status.
   const pill = (st) => (
     <span className={"ad-status ad-status--" + (STATUS_CLASS[st] || "grey")}>
       <i />
       {t(st === "PENDING" ? "Pending" : st === "APPROVED" ? "Approved" : st === "REJECTED" ? "Rejected" : st)}
     </span>
   );
-  const evidence = open ? (open.submissions || []).flatMap((s) => s.evidence || []) : [];
+  // The reviewer decides on the current attempt only, so only its documents are shown.
+  const currentAttempt = open
+    ? (open.submissions || []).find((s) => s.id === open.currentSubmissionId) || null
+    : null;
+  const evidence = currentAttempt ? currentAttempt.evidence || [] : [];
   if (open) {
-    const subs = open.submissions || [];
-    const latest = subs[subs.length - 1];
+    const latest = currentAttempt;
     return (
       <div className="ad-page">
         <button type="button" className="vr-back" onClick={() => setOpen(null)}>
@@ -117,7 +134,9 @@ export default function AdminVerifications() {
           </div>
           <aside className="ad-card vr-side">
             <h2>{t("Decision")}</h2>
-            {open.status === "PENDING" ? (
+            {open.status === "PENDING" && !open.currentSubmissionId ? (
+              <p>{t("Nothing to review yet.")}</p>
+            ) : open.status === "PENDING" ? (
               <>
                 <label htmlFor="vd-reason">{t("Reason")}</label>
                 <textarea

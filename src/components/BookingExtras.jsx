@@ -1,6 +1,7 @@
 import { useT, useLanguage } from "../utils/language.js";
 import { when } from "../utils/jobText.js";
 import Icon from "./Icon.jsx";
+// List of the dates of a weekly booking. Not shown for a single session.
 export function Sessions({ booking }) {
   const t = useT();
   const [lang] = useLanguage();
@@ -21,6 +22,7 @@ export function Sessions({ booking }) {
     </div>
   );
 }
+// Shows the job location: a map preview and an Open location link.
 export function MapCard({ url, address, area }) {
   const t = useT();
   const ok = !!url && /^https:\/\//i.test(url);
@@ -55,6 +57,7 @@ export function MapCard({ url, address, area }) {
     </div>
   );
 }
+// Small label "Weekly x4" for weekly jobs.
 export function WeeklyBadge({ count }) {
   const t = useT();
   if (!(count > 1)) return null;

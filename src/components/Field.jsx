@@ -1,4 +1,5 @@
 import { useT } from "../utils/language.js";
+// A label, an input and the error text under it.
 export default function Field({ label, error, children }) {
   const t = useT();
   return (

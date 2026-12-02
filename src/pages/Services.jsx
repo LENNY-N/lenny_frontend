@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import { useT, useLanguage } from "../utils/language.js";
 import { getCategories } from "../api/profiles.js";
+// Popular services on the page.
 const POPULAR = [
   "Pipe Leak Repair",
   "Circuit Breakers",
@@ -11,6 +12,7 @@ const POPULAR = [
   "Refrigerator Repair",
   "Door & Lock Repair",
 ];
+// Public services page with the categories from the backend.
 export default function Services() {
   const t = useT();
   const [lang] = useLanguage();
@@ -43,19 +45,11 @@ export default function Services() {
       (!term ||
         `${c.name} ${c.am} ${c.subs.join(" ")} ${c.subs.map((x) => t(x)).join(" ")}`.toLowerCase().includes(term)),
   );
-  const total = cats.reduce((n, c) => n + c.subs.length, 0);
   return (
     <div className="sv">
       <section className="sv-hero">
         <p className="sv-eyebrow">{t("SERVICES IN ADDIS ABABA")}</p>
         <h1>{t("Find the right professional for any home job")}</h1>
-        <p>
-          {t(
-            "{n} types of work across {c} trades. Providers are verified by LENNY before they can send proposals. You agree the price with your provider and pay them directly.",
-          )
-            .replace("{n}", total)
-            .replace("{c}", cats.length)}
-        </p>
         <label className="sv-search">
           <Icon name="search" size={19} />
           <input

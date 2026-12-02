@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import useAuth, { homeFor } from "../utils/auth.js";
+// Guard for a group of pages. Not logged in: go to login. Wrong role: go to the home of that role. Otherwise show the page.
 export default function RequireAuth({ roles }) {
   const [user] = useAuth();
   const location = useLocation();

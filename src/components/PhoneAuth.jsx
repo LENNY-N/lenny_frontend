@@ -3,6 +3,7 @@ import Icon from "./Icon.jsx";
 import { useT } from "../utils/language.js";
 import { toE164 } from "../utils/phone.js";
 import { phoneRequestCode, phoneContinue } from "../utils/auth.js";
+// Login or sign-up with a phone number. First the number, then the code from the SMS.
 export default function PhoneAuth({ mode, role, keep, onDone }) {
   const t = useT();
   const [phone, setPhone] = useState("");
@@ -10,6 +11,7 @@ export default function PhoneAuth({ mode, role, keep, onDone }) {
   const [challengeId, setChallengeId] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Checks the number format and asks for the SMS code.
   async function send(e) {
     if (e) e.preventDefault();
     const e164 = toE164(phone);
@@ -22,6 +24,7 @@ export default function PhoneAuth({ mode, role, keep, onDone }) {
     setChallengeId(r.challengeId);
     setCode("");
   }
+  // Sends the code and continues with login or sign-up.
   async function verify(e) {
     e.preventDefault();
     if (!/^\d{6}$/.test(code)) return setError(t("Enter the 6-digit code."));

@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useT, useLanguage } from "../utils/language.js";
 import { getCategories, categoryOptions } from "../api/profiles.js";
+import useRefresh from "../utils/useRefresh.js";
 import { listRequests, listBookings } from "../api/requests.js";
 import { requestError } from "../utils/requestErrors.js";
 import { requestStatus, BOOKING_TEXT, when, money, budgetText, joinMeta, titleText } from "../utils/jobText.js";
+// Tabs of the page.
 const FILTERS = ["ALL", "DRAFT", "AWAITING_POSTING_FEE", "OPEN", "PROVIDER_SELECTED", "CANCELLED"];
+// Names of the tabs.
 const FILTER_TEXT = {
   ALL: "All",
   DRAFT: "Draft",
@@ -14,6 +17,7 @@ const FILTER_TEXT = {
   PROVIDER_SELECTED: "Provider selected",
   CANCELLED: "Cancelled",
 };
+// Customer list of jobs and bookings with filters.
 export default function MyJobs() {
   const t = useT();
   const [lang] = useLanguage();
@@ -24,10 +28,14 @@ export default function MyJobs() {
   const [books, setBooks] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Category name for a job.
   const label = (id) => (categoryOptions(cats, lang).find((o) => o.id === id) || {}).label || t("Service");
-  function more(reset) {
-    setBusy(true);
-    setError("");
+  // Loads the next page.
+  function more(reset, quiet) {
+    if (!quiet) {
+      setBusy(true);
+      setError("");
+    }
     const next = reset ? 0 : jobs.page + 1;
     listRequests(next)
       .then((p) =>
@@ -38,8 +46,22 @@ export default function MyJobs() {
           loaded: true,
         })),
       )
-      .catch((e) => setError(requestError(e, t)))
-      .finally(() => setBusy(false));
+      .catch((e) => {
+        if (!quiet) setError(requestError(e, t));
+      })
+      .finally(() => {
+        if (!quiet) setBusy(false);
+      });
+  }
+  // Loads the bookings again. Quiet loads keep what is on screen if the backend does not answer.
+  function loadBooks(quiet) {
+    listBookings()
+      .then((p) => setBooks(p.items))
+      .catch((e) => {
+        if (quiet) return;
+        setBooks([]);
+        setError(requestError(e, t));
+      });
   }
   useEffect(() => {
     getCategories()
@@ -48,15 +70,14 @@ export default function MyJobs() {
     more(true);
   }, []);
   useEffect(() => {
-    if (tab === "bookings" && books === null) {
-      listBookings()
-        .then((p) => setBooks(p.items))
-        .catch((e) => {
-          setBooks([]);
-          setError(requestError(e, t));
-        });
-    }
+    if (tab === "bookings") loadBooks();
   }, [tab]);
+  // Keeps the list up to date. The jobs list is reloaded only while the user has not opened more pages.
+  useRefresh(() => {
+    if (busy) return;
+    if (jobs.page <= 0) more(true, true);
+    if (tab === "bookings") loadBooks(true);
+  });
   const shown = jobs.items.filter((j) => filter === "ALL" || j.status === filter);
   return (
     <div className="mj">
@@ -68,7 +89,6 @@ export default function MyJobs() {
       <div className="mj-head">
         <div>
           <h1>{t("My Jobs")}</h1>
-          <p>{t("Track your job posts, invitations, proposals and bookings.")}</p>
         </div>
         <Link to="/post-job" className="mj-post">
           {t("Post a Job")}

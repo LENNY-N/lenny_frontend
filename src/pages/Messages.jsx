@@ -15,6 +15,7 @@ import { listProviderBookings, listInvitations, listJobs } from "../api/provider
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
 import { clearConversationNotifications } from "../utils/useUnread.js";
+// Reasons a user can pick when reporting.
 const REPORT_CATEGORIES = [
   ["HARASSMENT", "Harassment"],
   ["SAFETY", "Safety concern"],
@@ -23,6 +24,7 @@ const REPORT_CATEGORIES = [
   ["INAPPROPRIATE_CONTENT", "Inappropriate content"],
   ["OTHER", "Other"],
 ];
+// Chat page: list of conversations on the left, messages on the right.
 export default function Messages() {
   const t = useT();
   const [lang] = useLanguage();
@@ -102,8 +104,10 @@ export default function Messages() {
   }, [msgs.length]);
   const active = (convos || []).find((c) => c.id === activeId);
   const other = active ? (isProvider ? active.customerId : active.providerId) : "";
+  // The name of the other person. If we do not know it yet, it shows Customer or Provider.
   const nameOf = (c) => names[isProvider ? c.customerId : c.providerId] || (isProvider ? t("Customer") : t("Provider"));
   const roleName = active ? nameOf(active) : "";
+  // Sends the message and adds it to the screen.
   async function send(e) {
     e.preventDefault();
     const text = draft.trim();
@@ -120,6 +124,7 @@ export default function Messages() {
       setSending(false);
     }
   }
+  // Sends a report and can block the person at the same time.
   async function submitReport(e) {
     e.preventDefault();
     if (report.description.trim().length < 5) {
@@ -153,7 +158,7 @@ export default function Messages() {
         <h1>{t("Messages")}</h1>
         <p>
           {t(
-            "Chat with your providers about your jobs. Your phone number and exact address are shared only after a booking is confirmed.",
+            "Phone and address are shared only after a booking is confirmed.",
           )}
         </p>
       </header>

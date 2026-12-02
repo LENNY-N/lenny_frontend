@@ -6,6 +6,7 @@ import useAuth from "../utils/auth.js";
 import { useT, useLanguage } from "../utils/language.js";
 import { listInvitations, listCurrentBookings, listJobs } from "../api/providerJobs.js";
 import { BOOKING_TEXT, when, money, budgetText, joinMeta, titleText } from "../utils/jobText.js";
+// Provider home with real numbers: pending invitations and active bookings.
 export default function ProviderHome() {
   const t = useT();
   const [lang] = useLanguage();
@@ -25,8 +26,11 @@ export default function ProviderHome() {
       .then((p) => setJobs(p.totalItems))
       .catch(() => setJobs(null));
   }, []);
+  // Invitations that still wait for an answer.
   const pending = (inv || []).filter((i) => i.invitationStatus === "PENDING").length;
+  // Bookings that are still going on.
   const active = (books || []).filter((b) => ["CONFIRMED", "IN_PROGRESS", "COMPLETION_PENDING"].includes(b.status));
+  // Shows ... while a number is loading.
   const val = (v) => (v === null ? "…" : v);
   return (
     <div className="ph">

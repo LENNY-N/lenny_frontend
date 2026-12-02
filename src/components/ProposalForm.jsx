@@ -13,6 +13,7 @@ import { PROPOSAL_TEXT, supportsWeekly } from "../utils/jobText.js";
 import { getCategories } from "../api/profiles.js";
 import { openConversation } from "../api/social.js";
 import useVerification from "../utils/verification.js";
+// Form where the provider sends a price and a timeline for a job. If a proposal was already sent it can be withdrawn.
 export default function ProposalForm({ requestId, onChange, existing, categoryId }) {
   const t = useT();
   const nav = useNavigate();
@@ -39,7 +40,9 @@ export default function ProposalForm({ requestId, onChange, existing, categoryId
   const [f, setF] = useState({ price: "", timeline: "", message: "", conditions: "", weekly: "1" });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
+  // Changes one field of the form.
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  // Checks the fields, sends the proposal, and remembers it in the browser.
   async function submit(e) {
     e.preventDefault();
     if (!approved || busy) return;
@@ -68,6 +71,7 @@ export default function ProposalForm({ requestId, onChange, existing, categoryId
       setBusy(false);
     }
   }
+  // Withdraws the proposal and forgets the saved copy.
   async function withdraw() {
     setBusy(true);
     try {
@@ -81,6 +85,7 @@ export default function ProposalForm({ requestId, onChange, existing, categoryId
       setBusy(false);
     }
   }
+  // Shows the error text of one field.
   const err = (k) =>
     errors[k] && (
       <p className="pj-error" role="alert">

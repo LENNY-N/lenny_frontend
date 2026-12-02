@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Icon from "./Icon.jsx";
 import { useT } from "../utils/language.js";
-import { logout } from "../utils/auth.js";
+import useAuth, { logout, switchMode, homeFor } from "../utils/auth.js";
+// The dropdown with the name and avatar. It closes when you click outside or change the page.
 export default function AccountMenu({ className, children, items, name, role }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const { pathname } = useLocation();
+  const nav = useNavigate();
+  const [user] = useAuth();
+  const [switching, setSwitching] = useState(false);
+  const [switchError, setSwitchError] = useState("");
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
@@ -26,6 +31,17 @@ export default function AccountMenu({ className, children, items, name, role }) 
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+  // Switches between provider and customer, then opens the home page of the new role.
+  async function swap() {
+    const next = user.role === "provider" ? "CUSTOMER" : "SERVICE_PROVIDER";
+    setSwitching(true);
+    setSwitchError("");
+    const res = await switchMode(next);
+    setSwitching(false);
+    if (!res.ok) return setSwitchError(res.error);
+    setOpen(false);
+    nav(homeFor(res.user.role), { replace: true });
+  }
   return (
     <div className="am" ref={ref}>
       <button
@@ -52,6 +68,19 @@ export default function AccountMenu({ className, children, items, name, role }) 
               {it.label}
             </Link>
           ))}
+          {user && user.canSwitch && (
+            <>
+              <button type="button" role="menuitem" className="am__item" disabled={switching} onClick={swap}>
+                <Icon name="refresh" size={16} />
+                {user.role === "provider" ? t("Switch to customer") : t("Switch to provider")}
+              </button>
+              {switchError && (
+                <p className="am__err" role="alert">
+                  {t(switchError)}
+                </p>
+              )}
+            </>
+          )}
           <Link
             to="/login"
             role="menuitem"

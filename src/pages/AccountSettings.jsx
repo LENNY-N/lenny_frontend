@@ -6,11 +6,14 @@ import { getPreferences, savePreferences } from "../api/account.js";
 import { getCustomerVerification, getProviderVerification, isSubmitted } from "../api/profiles.js";
 import { useOwnPhoto, uploadPhoto, removePhoto, photoError, MAX_PHOTO_BYTES, PHOTO_TYPES } from "../api/photo.js";
 import { requestError } from "../utils/requestErrors.js";
+import ChangePassword from "../components/ChangePassword.jsx";
+// Notification switches shown in settings.
 const SWITCHES = [
   ["marketplaceNotificationsEnabled", "Job and booking updates", "Proposals, invitations and bookings."],
   ["communicationNotificationsEnabled", "Message updates", "New messages in your conversations."],
   ["supportNotificationsEnabled", "Support updates", "Replies to your support requests."],
 ];
+// Settings page: profile photo, account email or phone, verification status, language, notifications and delete account.
 export default function AccountSettings() {
   const t = useT();
   const [, setLang] = useLanguage();
@@ -32,6 +35,7 @@ export default function AccountSettings() {
   const photo = useOwnPhoto();
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoMsg, setPhotoMsg] = useState("");
+  // Checks the type and size in the browser first, then uploads the photo.
   async function choosePhoto(e) {
     const file = e.target.files && e.target.files[0];
     e.target.value = "";
@@ -49,6 +53,7 @@ export default function AccountSettings() {
       setPhotoBusy(false);
     }
   }
+  // Removes the photo.
   async function dropPhoto() {
     setPhotoBusy(true);
     setPhotoMsg("");
@@ -66,6 +71,7 @@ export default function AccountSettings() {
       .then(setPrefs)
       .catch((e) => setError(requestError(e, t)));
   }, []);
+  // Saves the preferences to the backend. The switch goes back if saving fails.
   async function save(next) {
     const before = prefs;
     setPrefs(next);
@@ -194,6 +200,7 @@ export default function AccountSettings() {
         </>
       )}
       {!prefs && !error && <p>{t("Loading…")}</p>}
+      <ChangePassword />
       <section className="as-logout">
         <p>{t("Sign out of LENNY on this device.")}</p>
         <button
@@ -211,7 +218,7 @@ export default function AccountSettings() {
           <h3>{t("Delete account")}</h3>
           <p>
             {t(
-              "This permanently removes your account, profile and sign-in details. Your past bookings and messages stay for the other person without your name. Open requests are cancelled. This cannot be undone.",
+              "This permanently deletes your account. Past bookings and messages stay for the other person without your name. This cannot be undone.",
             )}
           </p>
           {deleteError && (

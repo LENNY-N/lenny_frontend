@@ -3,8 +3,11 @@ import { useT, useLanguage } from "../utils/language.js";
 import { listAdminCases, reviewCase } from "../api/admin.js";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+// The tabs of the page.
 const STATUSES = ["OPEN", "IN_REVIEW", "RESOLVED", "CLOSED"];
+// Names of the statuses.
 const LABEL = { OPEN: "Open", IN_REVIEW: "In review", RESOLVED: "Resolved", CLOSED: "Closed" };
+// Admin page for support cases and booking disputes.
 export default function AdminSupport() {
   const t = useT();
   const [lang] = useLanguage();
@@ -22,6 +25,7 @@ export default function AdminSupport() {
       });
   }, [status]);
   useEffect(load, [load]);
+  // Sends the new status and the admin answer for a case.
   async function act(c, next) {
     setError("");
     const f = form[c.id] || {};
@@ -32,6 +36,7 @@ export default function AdminSupport() {
       setError(requestError(e, t));
     }
   }
+  // Keeps what the admin typed for each case separate.
   const set = (id, k, v) => setForm((x) => ({ ...x, [id]: { ...x[id], [k]: v } }));
   return (
     <div className="ad-page">

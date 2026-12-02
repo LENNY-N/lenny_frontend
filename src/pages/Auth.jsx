@@ -1,5 +1,6 @@
 import EmailCode from "../components/EmailCode.jsx";
 import PhoneAuth from "../components/PhoneAuth.jsx";
+import GoogleButton from "../components/GoogleButton.jsx";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
@@ -7,20 +8,22 @@ import logo from "../assets/logo.png";
 import google from "../assets/google.svg";
 import LanguageSwitch from "../components/LanguageSwitch.jsx";
 import { useT } from "../utils/language.js";
-import { login as doLogin, register, homeFor, passwordRules, isValidId } from "../utils/auth.js";
+import { login as doLogin, register, googleSignIn, homeFor, passwordProblem, isValidId } from "../utils/auth.js";
 import { toE164 } from "../utils/phone.js";
+// Google client ID from .env.local. Without it the Google button says it is not available.
+const GOOGLE_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
+// Texts for login and for sign-up.
 const COPY = {
   login: {
     title: "auth.welcome",
-    sub: "auth.welcomeSub",
     button: "auth.login",
   },
   signup: {
     title: "auth.create",
-    sub: "auth.createSub",
     button: "auth.createBtn",
   },
 };
+// The two roles you can choose when signing up.
 const ROLES = [
   { id: "customer", icon: "home", title: "Customer", sub: "I need a service" },
   {
@@ -30,10 +33,12 @@ const ROLES = [
     sub: "I offer services",
   },
 ];
+// Where each role goes after login or sign-up.
 const LANDING = {
   customer: { login: "/home", signup: "/onboarding/customer" },
   provider: { login: "/provider", signup: "/onboarding/provider/profile" },
 };
+// Login and sign-up page. It is the same component and the address decides which form is shown.
 export default function Auth() {
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
@@ -53,10 +58,12 @@ export default function Auth() {
   const askPhone = mode === "signup" && role === "provider";
   const showRoles = mode === "signup";
   const t = useT();
+  // Moves between login and sign-up and clears the old error.
   function switchMode(next) {
     setMode(next);
     setErrors({});
   }
+  // Checks the email and the password rule, then logs in or registers. After that it goes to onboarding (sign-up) or the home page (login).
   async function handleSubmit(e) {
     e.preventDefault();
     const next = {};
@@ -64,8 +71,8 @@ export default function Auth() {
     else if (mode === "signup" && !isValidId(identifier)) next.identifier = t("Enter a valid email address");
     if (askPhone && toE164(phone) === null) next.phone = t("Enter a phone number like +251 912 345 678");
     if (mode === "login" && !password) next.password = t("Enter your password");
-    if (mode === "signup" && passwordRules(password).some((r) => !r.ok)) next.password = t("Use 12 to 128 characters");
-    if (mode === "signup" && !agree) next.agree = t("Please accept the Terms and Privacy Policy");
+    if (mode === "signup" && passwordProblem(password)) next.password = t(passwordProblem(password));
+    if (mode === "signup" && !agree) next.agree = t("Accept the Terms and Privacy Policy");
     setErrors(next);
     if (Object.keys(next).length > 0) return;
     if (mode === "login") {
@@ -81,6 +88,26 @@ export default function Auth() {
     setBusy(false);
     if (!res.ok) return setErrors({ form: res.error });
     return navigate(LANDING[role].signup);
+  }
+  // Sends the Google token to the backend, then goes to onboarding (new account) or the home page.
+  async function handleGoogle(idToken) {
+    const next = {};
+    if (mode === "signup" && !agree) next.agree = t("Accept the Terms and Privacy Policy");
+    if (askPhone && phone.trim() && toE164(phone) === null) next.phone = t("Enter a phone number like +251 912 345 678");
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
+    setBusy(true);
+    const res = await googleSignIn({
+      idToken,
+      mode,
+      role,
+      phone: askPhone && phone.trim() ? toE164(phone) : "",
+      remember: keep,
+    });
+    setBusy(false);
+    if (!res.ok) return setErrors({ form: res.error });
+    if (mode === "signup" && res.isNew) return navigate(LANDING[role].signup);
+    return navigate(from || homeFor(res.user.role), { replace: true });
   }
   return (
     <div className="ax">
@@ -169,7 +196,6 @@ export default function Auth() {
               </button>
             </div>
             <h1>{t(COPY[mode].title)}</h1>
-            <p className="ax-sub">{t(COPY[mode].sub)}</p>
             {showRoles && (
               <div className="ax-roles" role="radiogroup" aria-label={t("I am a")}>
                 {ROLES.map((r) => (
@@ -255,7 +281,7 @@ export default function Auth() {
                     <input
                       id="ax-pw"
                       type={showPassword ? "text" : "password"}
-                      placeholder={mode === "signup" ? t("12 to 128 characters") : t("Enter your password")}
+                      placeholder={mode === "signup" ? t("At least 8 characters") : t("Enter your password")}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       autoComplete={mode === "signup" ? "new-password" : "current-password"}
@@ -270,13 +296,6 @@ export default function Auth() {
                     </button>
                   </div>
                   {errors.password && <p className="ax-err">{errors.password}</p>}
-                  {mode === "signup" && password && (
-                    <p className="ax-err" style={{ color: "#3f4948" }}>
-                      {passwordRules(password)
-                        .map((r) => (r.ok ? "✓ " : "○ ") + t(r.label))
-                        .join("   ")}
-                    </p>
-                  )}
                 </div>
                 {mode === "login" ? (
                   <label className="ax-check">
@@ -331,14 +350,23 @@ export default function Auth() {
             <div className="ax-or">
               <span>{t("or")}</span>
             </div>
-            <button
-              type="button"
-              className="ax-google"
-              onClick={() => setErrors({ form: t("Google sign-in is not available yet.") })}
-            >
-              <img src={google} alt="" width="20" height="20" />
-              {t("Continue with Google")}
-            </button>
+            {GOOGLE_ID ? (
+              <GoogleButton
+                clientId={GOOGLE_ID}
+                signup={mode === "signup"}
+                onToken={handleGoogle}
+                onError={(m) => setErrors({ form: m })}
+              />
+            ) : (
+              <button
+                type="button"
+                className="ax-google"
+                onClick={() => setErrors({ form: t("Google sign-in is not available yet.") })}
+              >
+                <img src={google} alt="" width="20" height="20" />
+                {t("Continue with Google")}
+              </button>
+            )}
             <p className="ax-switch">
               <button
                 type="button"

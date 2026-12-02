@@ -6,6 +6,7 @@ import { useT } from "../utils/language.js";
 import { api } from "../api/client.js";
 import { getProviderVerification, isSubmitted } from "../api/profiles.js";
 
+// Last onboarding page. It says the account is waiting for review.
 export default function ProviderOnboardDone() {
   const t = useT();
   const [state, setState] = useState({ loaded: false, status: "NONE", providerId: null });
@@ -65,7 +66,7 @@ export default function ProviderOnboardDone() {
               <h4>{t("Platform Access Note")}</h4>
               <p>
                 {t(
-                  "You can finish verification later. Until you are Approved you can browse jobs and edit your profile, but you cannot send proposals or receive invitations.",
+                  "You can verify later. Until you're Approved, you can't send proposals or receive invitations.",
                 )}
               </p>
             </div>

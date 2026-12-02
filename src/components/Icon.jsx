@@ -1,3 +1,4 @@
+// All icons of the app as SVG shapes. Using one file means no icon library is needed.
 const PATHS = {
   home: (
     <>
@@ -469,6 +470,7 @@ const PATHS = {
   filterX: <path d="M4 5h16l-6 8v5l-4 2v-7zM17 15l4 4M21 15l-4 4" />,
   flag: <path d="M5 21V4M5 4h12l-2 4 2 4H5" />,
 };
+// Draws an icon by its name. Size and line width can be changed.
 export default function Icon({ name, size = 16, strokeWidth = 2, className = "" }) {
   return (
     <svg

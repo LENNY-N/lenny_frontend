@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import { useT } from "../utils/language.js";
+// Why join as a provider.
 const BENEFITS = [
   {
     icon: "briefcase",
@@ -20,8 +21,9 @@ const BENEFITS = [
   },
   { icon: "award", t: "Build your reputation", d: "Ratings and reviews from real customers help you win more work." },
 ];
+// Steps to get started.
 const STEPS = [
-  ["Create your account", "Sign up with your phone number or email. It takes about a minute."],
+  ["Create your account", "Sign up with your phone number or email."],
   ["Build your profile", "Add your trade, experience, work photos and the areas of Addis Ababa you cover."],
   [
     "Get verified",
@@ -32,6 +34,7 @@ const STEPS = [
     "Once Approved, browse open jobs or answer direct invitations with your price, timeline, and conditions.",
   ],
 ];
+// What a provider needs to join.
 const NEEDS = [
   "An accepted ID: National ID (Fayda), Kebele ID, passport, or driver's license",
   "A skill certificate (TVET, college) or proof of experience",
@@ -39,6 +42,7 @@ const NEEDS = [
   "Basic tools for your trade",
   "A clear photo of your face for your profile",
 ];
+// Questions and answers.
 const FAQ = [
   [
     "Does it cost anything to join?",
@@ -65,12 +69,14 @@ const FAQ = [
     "Yes. You choose the areas of Addis Ababa you cover and can change them any time. LENNY currently serves Addis Ababa only.",
   ],
 ];
+// Public page for people who want to become a provider.
 export default function Join() {
   const t = useT();
   const [jobs, setJobs] = useState(8);
   const [price, setPrice] = useState(1200);
   const [openFaq, setOpenFaq] = useState(0);
   const total = jobs * price;
+  // Shows an amount in ETB.
   const fmt = (n) => t("ETB") + " " + n.toLocaleString("en-US");
   return (
     <div className="jn">
@@ -143,7 +149,7 @@ export default function Join() {
         <div className="jn-earn__in">
           <div className="jn-earn__txt">
             <h2>{t("What could you earn?")}</h2>
-            <p>{t("Move the sliders to match your work. This is only an estimate, not a promise.")}</p>
+            <p>{t("Move the sliders. This is an estimate only.")}</p>
           </div>
           <div className="jn-calc">
             <label>
@@ -201,7 +207,6 @@ export default function Join() {
       <section className="jn-sec jn-need">
         <div>
           <h2>{t("What you need")}</h2>
-          <p>{t("Have these ready and verification will be quick.")}</p>
         </div>
         <ul>
           {NEEDS.map((n) => (

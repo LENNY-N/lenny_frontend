@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useT } from "../utils/language.js";
 import { listAdminCategories, createCategory, updateCategory } from "../api/admin.js";
 import { requestError } from "../utils/requestErrors.js";
+// Empty form for a new category.
 const EMPTY = { nameEn: "", nameAm: "", parentId: "", description: "" };
+// Admin page to manage the service categories and subcategories.
 export default function AdminSettings() {
   const t = useT();
   const [cats, setCats] = useState(null);
@@ -24,10 +26,11 @@ export default function AdminSettings() {
   useEffect(() => {
     load();
   }, [load]);
+  // Creates a category (or a subcategory when a parent is chosen). English and Amharic names are needed.
   async function add(e) {
     e.preventDefault();
     if (f.nameEn.trim().length < 2 || f.nameAm.trim().length < 2) {
-      setError(t("Enter the category name in English and Amharic (at least 2 characters each)."));
+      setError(t("Enter the name in English and Amharic."));
       return;
     }
     setBusy(true);
@@ -49,6 +52,7 @@ export default function AdminSettings() {
       setBusy(false);
     }
   }
+  // Turns a category on or off.
   async function toggle(c) {
     setError("");
     try {
@@ -58,10 +62,11 @@ export default function AdminSettings() {
       setError(requestError(ex, t));
     }
   }
+  // Saves the new names and description.
   async function saveEdit(e) {
     e.preventDefault();
     if (edit.nameEn.trim().length < 2 || edit.nameAm.trim().length < 2) {
-      setError(t("Enter the category name in English and Amharic (at least 2 characters each)."));
+      setError(t("Enter the name in English and Amharic."));
       return;
     }
     setBusy(true);
@@ -81,6 +86,7 @@ export default function AdminSettings() {
       setBusy(false);
     }
   }
+  // One category row. Subcategories are drawn inside it with more indent.
   const row = (c, depth) =>
     edit && edit.id === c.id ? (
       <li key={c.id} style={{ marginLeft: depth * 20 }} className="ad-cats__edit">

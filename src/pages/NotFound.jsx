@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import { useT } from "../utils/language.js";
+// Page for addresses that do not exist.
 export default function NotFound() {
   const navigate = useNavigate();
   const t = useT();
@@ -8,7 +9,7 @@ export default function NotFound() {
     <div className="nf">
       <p className="nf-code">404</p>
       <h1>{t("We could not find that page")}</h1>
-      <p>{t("The link may be old or the address was typed wrong. Try one of these instead.")}</p>
+      <p>{t("The link may be old or incorrect.")}</p>
       <div className="nf-btns">
         <Link to="/" className="nf-btn nf-btn--dark">
           <Icon name="home" size={16} />

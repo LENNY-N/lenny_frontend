@@ -6,6 +6,7 @@ import { getCategories, categoryOptions } from "../api/profiles.js";
 import { listJobs } from "../api/providerJobs.js";
 import { requestError } from "../utils/requestErrors.js";
 import { budgetText, titleText, when } from "../utils/jobText.js";
+// Job feed for providers: open jobs in their categories.
 export default function FindJobs() {
   const t = useT();
   const [lang] = useLanguage();
@@ -13,6 +14,7 @@ export default function FindJobs() {
   const [data, setData] = useState({ items: [], page: -1, hasNext: false, loaded: false });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Loads the next page of jobs.
   function more(reset) {
     setBusy(true);
     setError("");
@@ -37,14 +39,12 @@ export default function FindJobs() {
       .catch(() => {});
     more(true);
   }, []);
+  // Category name for a job.
   const label = (id) => (categoryOptions(cats, lang).find((o) => o.id === id) || {}).label || t("Service");
   return (
     <div className="fjl">
       <VerificationBanner who="provider" action="send proposals" />
       <h1>{t("Find Jobs")}</h1>
-      <p className="fjl-sub">
-        {t("Open jobs from customers across Addis Ababa. Only Approved providers can send proposals.")}
-      </p>
       {error && (
         <p className="pj-error" role="alert">
           {error}

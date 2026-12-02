@@ -2,9 +2,12 @@ import { publicPhotoSrc } from "../api/photo.js";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
+import ReviewerPhoto from "../components/ReviewerPhoto.jsx";
 import { useT, useLanguage } from "../utils/language.js";
 import { getPublicProvider, getProviderReviews } from "../api/profiles.js";
+// Days in the order of the week.
 const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
+// Day names for the screen.
 const DAY_NAME = {
   MONDAY: "Monday",
   TUESDAY: "Tuesday",
@@ -14,11 +17,14 @@ const DAY_NAME = {
   SATURDAY: "Saturday",
   SUNDAY: "Sunday",
 };
+// Shows a time like 8:00 AM.
 const fmt = (t) => {
   const h = Number(String(t).slice(0, 2));
   return `${h % 12 || 12}:${String(t).slice(3, 5)} ${h >= 12 ? "PM" : "AM"}`;
 };
+// Category name in the chosen language.
 const nameOf = (c, lang) => (lang === "am" ? c.name.am || c.name.en : c.name.en || c.name.am);
+// Stars for a rating. Part of a star is filled if the rating has decimals.
 function Stars({ value, size = 14 }) {
   const row = (extra) => (
     <span className={`pp-stars__row ${extra}`}>
@@ -36,6 +42,7 @@ function Stars({ value, size = 14 }) {
     </span>
   );
 }
+// Public page of a provider, seen by customers: bio, price, hours, reviews and the invite button.
 export default function ProviderProfile() {
   const t = useT();
   const [lang] = useLanguage();
@@ -66,6 +73,7 @@ export default function ProviderProfile() {
       alive = false;
     };
   }, [id]);
+  // Loads the next 5 reviews.
   async function moreReviews() {
     setRLoading(true);
     try {
@@ -223,7 +231,7 @@ export default function ProviderProfile() {
                 <div key={i} className="pp-work">
                   <b>{w.title}</b>
                   <p className="pp-text">{w.description}</p>
-                  {w.imageUrl && /^https?:\/\//i.test(w.imageUrl) && <img src={w.imageUrl} alt="" loading="lazy" />}
+                  {w.imageUrl && <img src={publicPhotoSrc(w.imageUrl)} alt="" loading="lazy" />}
                 </div>
               ))}
             </section>
@@ -251,8 +259,15 @@ export default function ProviderProfile() {
                 <article key={r.id} className="pp-review">
                   <div className="pp-review__top">
                     <div className="pp-review__who">
+                      {(r.reviewerName || (r.reviewer && r.reviewer.displayName)) && (
+                        <ReviewerPhoto
+                          url={r.profilePhotoUrl || (r.reviewer && r.reviewer.profilePhotoUrl)}
+                          name={r.reviewerName || r.reviewer.displayName}
+                        />
+                      )}
                       <div>
-                        <h3>{r.reviewerLabel}</h3>
+                        {/* Signed in customers get the real name. Everyone else sees the anonymous label. */}
+                        <h3>{r.reviewerName || (r.reviewer && r.reviewer.displayName) || r.reviewerLabel}</h3>
                         <p>{new Date(r.createdAt).toLocaleDateString(lang === "am" ? "am-ET" : "en-US")}</p>
                       </div>
                     </div>
@@ -271,7 +286,7 @@ export default function ProviderProfile() {
               )}
               <p className="pp-verified-note">
                 <Icon name="checkCircle" size={14} />
-                {t("Reviews can only be submitted by verified customers following completed jobs.")}
+                {t("Only customers with a completed job can leave a review.")}
               </p>
             </div>
           </section>
@@ -333,15 +348,15 @@ export default function ProviderProfile() {
             <ul>
               <li>
                 <Icon name="checkCircle" size={14} />
-                {t("Direct invitations require provider proposals before booking confirmation.")}
+                {t("A booking is confirmed after you accept the provider's proposal.")}
               </li>
               <li>
                 <Icon name="eyeOff" size={14} />
-                {t("Exact customer residential address remains concealed until quote acceptance.")}
+                {t("Your exact address stays private until booking.")}
               </li>
               <li>
                 <Icon name="idCard" size={14} />
-                {t("Reviewed by LENNY administrators before listing. Not a background check.")}
+                {t("Reviewed by LENNY. Not a background check.")}
               </li>
             </ul>
           </section>

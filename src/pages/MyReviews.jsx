@@ -1,30 +1,10 @@
 import { useEffect, useState } from "react";
 import { useT, useLanguage } from "../utils/language.js";
 import { listMyReviews } from "../api/reviews.js";
-import { fetchProtectedBlob } from "../api/client.js";
+import ReviewerPhoto from "../components/ReviewerPhoto.jsx";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
-function Photo({ url, name }) {
-  const [src, setSrc] = useState("");
-  useEffect(() => {
-    if (!url) return;
-    let alive = true;
-    let made = "";
-    fetchProtectedBlob(url)
-      .then((b) => {
-        made = URL.createObjectURL(b);
-        if (alive) setSrc(made);
-        else URL.revokeObjectURL(made);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-      if (made) URL.revokeObjectURL(made);
-    };
-  }, [url]);
-  if (src) return <img className="ps-row__photo" src={src} alt="" />;
-  return <span className="ps-row__photo">{(name || "?").slice(0, 1).toUpperCase()}</span>;
-}
+// Reviews the user got. Reviewers without a name show as Anonymous.
 export default function MyReviews() {
   const t = useT();
   const [lang] = useLanguage();
@@ -44,6 +24,7 @@ export default function MyReviews() {
         setError(requestError(e, t));
       });
   }, []);
+  // Loads more reviews.
   async function next() {
     setBusy(true);
     try {
@@ -63,7 +44,6 @@ export default function MyReviews() {
         <header className="hs-head">
           <div>
             <h1>{t("My Reviews")}</h1>
-            <p>{t("Reviews people have left about working with you.")}</p>
           </div>
         </header>
         {error && (
@@ -77,7 +57,7 @@ export default function MyReviews() {
           const who = r.reviewer && r.reviewer.displayName ? r.reviewer.displayName : t("Anonymous");
           return (
             <article key={r.id} className="ps-row">
-              <Photo url={r.reviewer && r.reviewer.profilePhotoUrl} name={who} />
+              <ReviewerPhoto url={r.reviewer && r.reviewer.profilePhotoUrl} name={who} />
               <div>
                 <b>{who}</b>
                 {r.reviewer && r.reviewer.role && (

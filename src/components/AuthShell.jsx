@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import logo from "../assets/logo.png";
 import Icon from "./Icon.jsx";
 import { useT } from "../utils/language.js";
+// Frame of the login and sign-up cards: title, subtitle, the form and the line at the bottom.
 export default function AuthShell({ title, subtitle, children, foot }) {
   const t = useT();
   return (

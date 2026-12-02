@@ -11,17 +11,25 @@ import {
   listProviderBookings,
   listCurrentBookings,
   startBooking,
+  proposeProviderReschedule,
+  respondProviderReschedule,
   reportComplete,
   rateCustomer,
 } from "../api/providerJobs.js";
-import { openProtectedFile } from "../api/client.js";
+import useFileViewer from "../components/FileViewer.jsx";
 import { openConversation } from "../api/social.js";
 import { requestError } from "../utils/requestErrors.js";
+import useRefresh from "../utils/useRefresh.js";
+import Reschedule, { RESCHEDULE_OK } from "../components/Reschedule.jsx";
 import { INVITE_TEXT, BOOKING_TEXT, budgetText, when, money, hasAction } from "../utils/jobText.js";
 import { Sessions, MapCard } from "../components/BookingExtras.jsx";
+// Names of the urgency values.
 const URGENCY_TEXT = { FLEXIBLE: "Flexible", NORMAL: "Normal", URGENT: "Urgent" };
+// Cuts a time to hours and minutes.
 const hm = (v) => (v ? String(v).slice(0, 5) : "");
+// Time range as text, or "Any time".
 const timeText = (a, b, t) => (a && b ? `${hm(a)} – ${hm(b)}` : a ? hm(a) : t("Any time"));
+// A label and a value in the job details.
 function Fact({ label, children }) {
   return (
     <div className="pjc-fact">
@@ -30,8 +38,10 @@ function Fact({ label, children }) {
     </div>
   );
 }
+// My Jobs page of the provider: invitations, proposals and bookings, with start, complete and rating.
 export default function ProviderJobs() {
   const t = useT();
+  const [viewer, openFile] = useFileViewer();
   const nav = useNavigate();
   const [lang] = useLanguage();
   const [tab, setTab] = useState("invitations");
@@ -44,21 +54,23 @@ export default function ProviderJobs() {
   const [busy, setBusy] = useState("");
   const [rating, setRating] = useState({});
   const loadInv = useCallback(
-    () =>
+    (quiet) =>
       listInvitations()
         .then((p) => setInv(p.items))
         .catch((e) => {
+          if (quiet === true) return;
           setInv([]);
           setError(requestError(e, t));
         }),
     [],
   );
   const loadBooks = useCallback(
-    () =>
+    (quiet) =>
       Promise.all([
         listProviderBookings()
           .then((p) => setBooks(p.items))
           .catch((e) => {
+            if (quiet === true) return;
             setBooks([]);
             setError(requestError(e, t));
           }),
@@ -79,6 +91,13 @@ export default function ProviderJobs() {
     loadInv();
     loadBooks();
   }, [loadInv, loadBooks]);
+  // Keeps the open tab up to date, except while a button is working.
+  useRefresh(() => {
+    if (busy) return;
+    if (tab === "bookings") loadBooks(true);
+    else loadInv(true);
+  });
+  // Runs an action, shows a message and reloads the lists.
   async function run(name, fn, reload, okText) {
     setBusy(name);
     setError("");
@@ -90,12 +109,15 @@ export default function ProviderJobs() {
       return true;
     } catch (e) {
       setError(requestError(e, t));
+      if (e.code === "BOOKING_UNAVAILABLE") reload();
       return false;
     } finally {
       setBusy("");
     }
   }
+  // Category name for a job.
   const label = (id) => (categoryOptions(cats, lang).find((o) => o.id === id) || {}).label || t("Service");
+  // Number for the Invitations tab.
   const pendingCount = (inv || []).filter((i) => i.invitationStatus === "PENDING").length;
   const activeCount =
     activeTotal !== null
@@ -138,6 +160,7 @@ export default function ProviderJobs() {
           ))}
         </div>
       </div>
+      {viewer}
       {error && (
         <p className="pj-error" role="alert">
           {error}
@@ -186,7 +209,7 @@ export default function ProviderJobs() {
                       type="button"
                       className="fjd-link"
                       onClick={() =>
-                        openProtectedFile(f.downloadPath).catch(() => setError(t("Could not open the file.")))
+                        openFile(f.downloadPath, f.originalFilename).catch(() => setError(t("Could not open the file.")))
                       }
                     >
                       {f.originalFilename}
@@ -285,6 +308,17 @@ export default function ProviderJobs() {
               >
                 {t("Message customer")}
               </button>
+              <Reschedule
+                booking={b}
+                other="The customer"
+                busy={busy}
+                onPropose={(start, why) =>
+                  run("r" + b.id, () => proposeProviderReschedule(b.id, start, why), loadBooks, "Time change request sent.")
+                }
+                onRespond={(rid, d) =>
+                  run("r" + b.id, () => respondProviderReschedule(b.id, rid, d), loadBooks, RESCHEDULE_OK[d])
+                }
+              />
               {hasAction(b, "START", b.status === "CONFIRMED") && (
                 <button
                   type="button"
@@ -309,9 +343,9 @@ export default function ProviderJobs() {
               )}
               {b.status === "COMPLETION_PENDING" && <p>{t("Waiting for the customer to confirm.")}</p>}
               {b.status === "COMPLETED" && !(rating[b.id] || {}).done && (
-                <div>
+                <div className="rate-box">
                   <p className="jd-label">{t("Rate the customer")}</p>
-                  <div role="radiogroup" aria-label={t("Rating")}>
+                  <div className="rate-stars" role="radiogroup" aria-label={t("Rating")}>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <button
                         key={n}
@@ -319,6 +353,7 @@ export default function ProviderJobs() {
                         role="radio"
                         aria-checked={(rating[b.id] || {}).stars === n}
                         aria-label={`${n}`}
+                        className={((rating[b.id] || {}).stars || 0) >= n ? "rate-star is-on" : "rate-star"}
                         onClick={() => setRating((r) => ({ ...r, [b.id]: { ...r[b.id], stars: n } }))}
                       >
                         {((rating[b.id] || {}).stars || 0) >= n ? "★" : "☆"}
@@ -326,7 +361,9 @@ export default function ProviderJobs() {
                     ))}
                   </div>
                   <textarea
-                    rows="2"
+                    className="rate-text"
+                    rows="3"
+                    placeholder={t("Add a comment (optional)")}
                     aria-label={t("Comment")}
                     maxLength="2000"
                     value={(rating[b.id] || {}).comment || ""}

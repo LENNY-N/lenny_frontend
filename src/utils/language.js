@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { DICT } from "../data/translations.js";
 import { AM } from "../data/am.js";
+// The chosen language is saved in the browser.
 const KEY = "lenny-language";
+// Components waiting for a language change.
 const listeners = new Set();
+// Reads the saved language. English is the default.
 function read() {
   try {
     return localStorage.getItem(KEY) === "am" ? "am" : "en";
@@ -10,8 +13,10 @@ function read() {
     return "en";
   }
 }
+// The language right now.
 let current = read();
 if (typeof document !== "undefined") document.documentElement.lang = current;
+// Changes the language, saves it, sets the page language, and updates all components.
 function setLanguage(next) {
   current = next === "am" ? "am" : "en";
   try {
@@ -20,6 +25,7 @@ function setLanguage(next) {
   if (typeof document !== "undefined") document.documentElement.lang = current;
   listeners.forEach((fn) => fn(current));
 }
+// Hook that gives [language, setLanguage].
 export default function useLanguage() {
   const [lang, set] = useState(current);
   useEffect(() => {
@@ -29,9 +35,12 @@ export default function useLanguage() {
   }, []);
   return [lang, setLanguage];
 }
+// Hook for translating. t("Some text") gives the Amharic text when the language is Amharic. If there is no translation it shows the English.
 export function useT() {
   const [lang] = useLanguage();
+  // Looks for one exact text in the dictionaries.
   const one = (key) => (lang === "am" && (DICT.am[key] || AM[key])) || DICT.en[key] || key;
+  // Tries the exact text first. If it is not found, it tries the parts of the text (like Sub-city names, ETB, hours and days).
   const pick = (key) => {
     const hit = one(key);
     if (hit !== key || lang !== "am" || typeof key !== "string") return hit;
@@ -47,6 +56,7 @@ export function useT() {
       .replace(/^(\d+) reviews?$/, "$1 ግምገማዎች");
     return loose;
   };
+  // The t function. {name} in the text is replaced with a value from vars.
   return (key, vars) => {
     const out = pick(key);
     if (!vars || typeof out !== "string") return out;

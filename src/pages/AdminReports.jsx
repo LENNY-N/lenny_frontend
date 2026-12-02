@@ -3,8 +3,11 @@ import { useT, useLanguage } from "../utils/language.js";
 import { listAdminReports, reviewReport } from "../api/admin.js";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+// The tabs of the page.
 const STATUSES = ["OPEN", "IN_REVIEW", "RESOLVED", "DISMISSED"];
+// Names of the statuses.
 const LABEL = { OPEN: "Open", IN_REVIEW: "In review", RESOLVED: "Resolved", DISMISSED: "Dismissed" };
+// Admin page for the reports users sent. Filter by status and resolve or dismiss them.
 export default function AdminReports() {
   const t = useT();
   const [lang] = useLanguage();
@@ -22,6 +25,7 @@ export default function AdminReports() {
       });
   }, [status]);
   useEffect(load, [load]);
+  // Changes the status of a report and reloads the list.
   async function act(r, next) {
     setError("");
     try {

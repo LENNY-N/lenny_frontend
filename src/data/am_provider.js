@@ -90,8 +90,4 @@ export const AM_PROVIDER = {
   "View status": "ሁኔታን እይ",
   "send proposals": "ሃሳብ መላክ",
   "send invitations and publish jobs": "ግብዣ መላክና ሥራ መለጠፍ",
-  "A LENNY administrator is reviewing your documents. You can still browse and edit your profile, but you cannot {action} until you are Approved.":
-    "የLENNY አስተዳዳሪ ሰነዶችዎን እየገመገመ ነው። መገለጫዎን ማየትና ማስተካከል ይችላሉ፣ ነገር ግን እስኪጸድቁ ድረስ {action} አይችሉም።",
-  "Please check the feedback from LENNY and submit your documents again. Until you are Approved you cannot {action}.":
-    "እባክዎ ከLENNY የተሰጠውን አስተያየት ይመልከቱ እና ሰነዶችዎን እንደገና ያቅርቡ። እስኪጸድቁ ድረስ {action} አይችሉም።",
 };

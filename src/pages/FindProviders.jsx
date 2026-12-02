@@ -27,15 +27,21 @@ import cardStar from "../assets/fp-card-star.svg";
 import inviteIcon from "../assets/fp-invite.svg";
 import pagePrev from "../assets/fp-page-prev.svg";
 import pageNext from "../assets/fp-page-next.svg";
+// Providers per page.
 const PAGE_SIZE = 6;
+// Filters when nothing is chosen.
 const DEFAULTS = { categoryId: "", area: "", minRating: 0, date: "", minYears: 0, available: false };
+// Sort choices and how to ask the backend for them.
 const SORTS = {
   recommended: "updatedAt,desc",
   rating: "rating,desc",
   experience: "experience,desc",
 };
+// Category name in the chosen language.
 const catName = (c, lang) => (c ? (lang === "am" ? c.name.am || c.name.en : c.name.en || c.name.am) : "");
+// Cuts a long bio to 90 characters.
 const snippet = (s, n = 90) => (s && s.length > n ? s.slice(0, n).trim() + "…" : s || "");
+// Find providers page: filters, search, sort, compare and the provider cards.
 export default function FindProviders() {
   const t = useT();
   const [lang] = useLanguage();
@@ -69,6 +75,8 @@ export default function FindProviders() {
       })
       .catch(() => {});
   }, []);
+  // The backend can rank by match only with a category and a sub-city, and without a date, because a date needs a time window.
+  const matchable = Boolean(applied.categoryId && applied.area && !applied.date);
   useEffect(() => {
     let alive = true;
     setData(null);
@@ -80,8 +88,9 @@ export default function FindProviders() {
       minExperience: applied.minYears,
       available: applied.available,
       requestedDate: applied.date,
-      pricingText: query.trim(),
-      sort: SORTS[sort],
+      q: query.trim(),
+      // The backend ranks by match only when a category and a sub-city are chosen. Otherwise we sort by the latest update.
+      sort: sort === "recommended" && matchable ? "recommended" : SORTS[sort],
       page,
       size: PAGE_SIZE,
     })
@@ -90,17 +99,21 @@ export default function FindProviders() {
     return () => {
       alive = false;
     };
-  }, [applied, query, sort, page]);
+  }, [applied, query, sort, page, matchable]);
+  // Changes one filter in the draft. The list changes only when Apply is clicked.
   const set = (key, value) => setDraft((d) => ({ ...d, [key]: value }));
+  // Adds or removes a provider from the compare list. Up to 5 can be chosen.
   function togglePick(id) {
     setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : cur.length >= 3 ? cur : [...cur, id]));
   }
+  // Applies all the filters and the search text.
   function applyAll(e) {
     if (e) e.preventDefault();
     setApplied(draft);
     setQuery(keyword);
     setPage(0);
   }
+  // Clears all filters.
   function resetAll() {
     setDraft(DEFAULTS);
     setApplied(DEFAULTS);
@@ -108,12 +121,14 @@ export default function FindProviders() {
     setQuery("");
     setPage(0);
   }
+  // Removes one applied filter (the small chips).
   function removeApplied(changes) {
     const next = { ...applied, ...changes };
     setApplied(next);
     setDraft(next);
     setPage(0);
   }
+  // Asks the backend to compare the chosen providers and opens the table.
   async function openCompare() {
     setComparing(true);
     setCompared(null);
@@ -126,12 +141,14 @@ export default function FindProviders() {
   }
   const allCats = cats.flatMap((c) => [c, ...(c.subcategories || [])]);
   const selectedCat = allCats.find((c) => c.id === applied.categoryId);
+  // Finds the sub-city name in the chosen language.
   const areaFor = (en) => {
     const s = SUBCITIES.find((x) => x.en === en);
     return s ? subCityLabel(s, lang) : en;
   };
   const items = data ? data.items : [];
   const totalPages = data ? Math.max(1, data.totalPages) : 1;
+  // Main category of a provider, used as the card title.
   const title = (p) => catName((p.categories || [])[0], lang) || t("Service provider");
   return (
     <div className="fp">
@@ -144,9 +161,6 @@ export default function FindProviders() {
             <span className="fp-crumbs__now">{t("Service Providers")}</span>
           </p>
           <h1>{t("Find Service Providers")}</h1>
-          <p className="fp-lead">
-            {t("Browse verified trade professionals across Addis Ababa and invite them directly to your project.")}
-          </p>
         </div>
         <div className="fp-kpis">
           <span className="fp-kpi">
@@ -365,7 +379,7 @@ export default function FindProviders() {
                 </select>
                 <img src={selectArrows} alt="" width="7.5" height="14.917" />
               </div>
-              <p className="fp-note fp-note--wrap">{t("Only providers Approved by LENNY are shown in search.")}</p>
+              <p className="fp-note fp-note--wrap">{t("Only Approved providers are shown.")}</p>
             </div>
             <div className="fp-filters__actions">
               <button type="button" className="fp-apply" onClick={applyAll}>
@@ -384,7 +398,7 @@ export default function FindProviders() {
               <h3>{t("Verified by LENNY")}</h3>
               <p>
                 {t(
-                  "Providers are reviewed by a LENNY administrator. Verification is not a background check. If something goes wrong, LENNY support can review your case.",
+                  "Verified by a LENNY administrator. Not a background check.",
                 )}
               </p>
             </div>
@@ -409,7 +423,7 @@ export default function FindProviders() {
                     setPage(0);
                   }}
                 >
-                  <option value="recommended">{t("Recently updated")}</option>
+                  <option value="recommended">{matchable ? t("Best match") : t("Recently updated")}</option>
                   <option value="rating">{t("Highest Rated")}</option>
                   <option value="experience">{t("Most experienced")}</option>
                 </select>
@@ -447,6 +461,11 @@ export default function FindProviders() {
                         </span>
                       )}
                     </div>
+                    {p.recommendation && (
+                      <p className="fp-match">
+                        {t("Match")} {Math.round(Number(p.recommendation.matchScore))}/100
+                      </p>
+                    )}
                     <div className="fp-meta">
                       <span>
                         <img src={cardPin} alt="" width="10" height="12.5" />
@@ -555,7 +574,7 @@ export default function FindProviders() {
               <h3>{t("Privacy & Direct Invite Policy")}</h3>
               <p>
                 {t(
-                  "A direct invitation is free and only asks the provider to respond. A booking is created only after you accept their proposal. Your phone number and exact address stay private until the booking is confirmed.",
+                  "A direct invitation is free. Your phone and address stay private until booking.",
                 )}
               </p>
             </div>

@@ -6,13 +6,10 @@ import { fileInfo } from "../data/onboarding.js";
 import { useT } from "../utils/language.js";
 import { advantages } from "../data/onboardingProvider.js";
 import { submitProviderVerification } from "../api/profiles.js";
-const MAX_MB = 10;
-const TYPES = ["application/pdf", "image/png", "image/jpeg"];
-function problem(file) {
-  if (!TYPES.includes(file.type)) return "Upload a PDF, JPG or PNG file.";
-  if (file.size > MAX_MB * 1048576) return `File is too large. The limit is ${MAX_MB} MB.`;
-  return "";
-}
+import { requestError } from "../utils/requestErrors.js";
+import IdentityEvidence from "../components/IdentityEvidence.jsx";
+import { CERT_TYPES, checkFile, emptyIdentity, identityItems, identityMissing } from "../utils/identityEvidence.js";
+// One chosen file with its buttons.
 function FileRow({ icon, item, actions }) {
   const t = useT();
   return (
@@ -28,46 +25,47 @@ function FileRow({ icon, item, actions }) {
     </div>
   );
 }
+// Step 2 of provider onboarding: upload the ID and optional certificates.
 export default function ProviderOnboardVerify() {
   const navigate = useNavigate();
   const t = useT();
-  const idRef = useRef(null);
   const certRef = useRef(null);
   const extraRef = useRef(null);
-  const [idDoc, setIdDoc] = useState(null);
+  const [ident, setIdent] = useState(emptyIdentity());
   const [cert, setCert] = useState(null);
   const [extra, setExtra] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Takes the chosen file after checking it.
   const pick = (setter) => (e) => {
     const file = e.target.files[0];
     e.target.value = "";
     if (!file) return;
-    const bad = problem(file);
+    const bad = checkFile(file, CERT_TYPES);
     if (bad) return setError(bad);
     setError("");
     setter({ file, ...fileInfo(file) });
   };
+  // Sends the documents. If they were already sent, it says they are under review.
   async function submit() {
-    if (!idDoc) return setError("Please upload your government ID document.");
-    if (!cert) return setError("Please upload your primary trade certificate.");
+    const missing = identityMissing(ident);
+    if (missing) return setError(missing);
+    if (!cert) return setError("Upload your trade certificate.");
     setError("");
     setBusy(true);
     try {
-      const items = [
-        { file: idDoc.file, identifier: "identity", type: "Identity evidence" },
-        { file: cert.file, identifier: "qualification", type: "Professional qualification" },
-      ];
-      if (extra) items.push({ file: extra.file, identifier: "additional", type: "Additional document" });
+      const items = [...identityItems(ident), { file: cert.file, identifier: "qualification-1", type: "QUALIFICATION" }];
+      if (extra) items.push({ file: extra.file, identifier: "qualification-2", type: "QUALIFICATION" });
       await submitProviderVerification(items);
       navigate("/onboarding/provider/availability");
     } catch (ex) {
       const pending = /already.?pending/i.test(ex.code + " " + ex.message);
-      setError(pending ? "Your documents are already under review." : ex.message);
+      setError(pending ? "Your documents are already under review." : requestError(ex, t));
     } finally {
       setBusy(false);
     }
   }
+  // One upload box.
   const slot = (item, setItem, ref, icon, title, hint, optional) =>
     item ? (
       <FileRow
@@ -112,7 +110,6 @@ export default function ProviderOnboardVerify() {
         <div>
           <small className="ov-eyebrow">{t("TRUST & REGULATORY STANDARDS")}</small>
           <h1>{t("ob.verifyTitle")}</h1>
-          <p>{t("Submit your credentials for review by the LENNY administrative vetting desk in Addis Ababa.")}</p>
         </div>
       </div>
       {error && (
@@ -130,9 +127,7 @@ export default function ProviderOnboardVerify() {
                 {t("Identity Document Submission")}
               </span>
             </h3>
-            <p className="ov-lab">{t("Uploaded Government Document")}</p>
-            {slot(idDoc, setIdDoc, idRef, "fileText", "Upload your government ID", "PDF, JPG or PNG (max 10 MB)")}
-            <input ref={idRef} type="file" accept=".pdf,image/png,image/jpeg" hidden onChange={pick(setIdDoc)} />
+            <IdentityEvidence value={ident} onChange={setIdent} onError={setError} />
           </section>
           <section className="ov-card">
             <h3 className="ov-h">
@@ -142,7 +137,7 @@ export default function ProviderOnboardVerify() {
               </span>
             </h3>
             <p className="ov-lab">{t("Primary Trade Certificate Upload")}</p>
-            {slot(cert, setCert, certRef, "award", "Upload your trade certificate", "PDF, JPG or PNG (max 10 MB)")}
+            {slot(cert, setCert, certRef, "award", "Upload your trade certificate", "PDF, JPG or PNG (max 5 MB)")}
             <input ref={certRef} type="file" accept=".pdf,image/png,image/jpeg" hidden onChange={pick(setCert)} />
             <p className="ov-lab ov-lab--split">
               {t("Secondary / Apprenticeship Document")} <small>{t("Optional")}</small>
@@ -181,7 +176,7 @@ export default function ProviderOnboardVerify() {
             </h4>
             <p>
               {t(
-                "All document assets are stored in accordance with regional consumer privacy ordinances. Documents are isolated from standard marketplace APIs.",
+                "Your documents are stored securely.",
               )}
             </p>
           </section>
@@ -196,7 +191,7 @@ export default function ProviderOnboardVerify() {
             <h4>{t("Privacy First Vault Guarantee")}</h4>
             <p>
               {t(
-                "Your government identification and qualification records are stored in an encrypted compliance vault. They are strictly private and will never be shown to customers or appear on your public profile.",
+                "Your documents are private. Customers never see them.",
               )}
             </p>
           </div>
@@ -230,7 +225,7 @@ export default function ProviderOnboardVerify() {
           <span>
             <Icon name="info" size={14} />
             {t(
-              "You can finish verification later. Until you are Approved you can browse jobs and edit your profile, but you cannot send proposals or receive invitations.",
+              "You can verify later. Until you're Approved, you can't send proposals or receive invitations.",
             )}
           </span>
           <Link to="/onboarding/provider/availability">{t("SKIP FOR NOW")}</Link>

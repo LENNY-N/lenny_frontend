@@ -4,6 +4,7 @@ import { useT, useLanguage } from "../utils/language.js";
 import { getDashboard } from "../api/admin.js";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+// A small card that lists numbers by status.
 const Counts = ({ title, data, to }) => (
   <section className="ad-card">
     <h2>{to ? <Link to={to}>{title} ›</Link> : title}</h2>
@@ -17,6 +18,7 @@ const Counts = ({ title, data, to }) => (
     </ul>
   </section>
 );
+// Admin home with the real numbers from the backend.
 export default function AdminOverview() {
   const t = useT();
   const [lang] = useLanguage();
@@ -34,6 +36,7 @@ export default function AdminOverview() {
       </p>
     );
   if (!m) return <p>{t("Loading…")}</p>;
+  // One number card. If it has a link, it opens the matching admin page.
   const stat = (label, v, to) =>
     to ? (
       <Link to={to} className="ad-stat ad-stat--link" key={label}>

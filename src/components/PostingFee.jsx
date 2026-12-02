@@ -2,10 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { getPostingFee, startPostingFeePayment } from "../api/requests.js";
 import { useT } from "../utils/language.js";
 import { FEE_FAILURE, requestError } from "../utils/requestErrors.js";
+// CBE account that receives the fee. It is set in .env.local until the backend sends it.
 const RECEIVER_ACCOUNT = import.meta.env.VITE_CBE_RECEIVER_ACCOUNT || "";
+// Name on that account.
 const RECEIVER_NAME = import.meta.env.VITE_CBE_RECEIVER_NAME || "";
+// CBE account numbers have 13 digits.
 const ACCOUNT_RE = /^[0-9]{13}$/;
+// The transfer reference starts with FT and then letters and numbers.
 const REF_RE = /^FT[A-Z0-9]{8,30}$/;
+// Popup where the customer pays the posting fee for a job. The job is published after the backend confirms the payment.
 export default function PostingFee({ requestId, onPublished, onClose }) {
   const t = useT();
   const [fee, setFee] = useState(null);
@@ -19,6 +24,7 @@ export default function PostingFee({ requestId, onPublished, onClose }) {
   const [fieldError, setFieldError] = useState("");
   const timer = useRef(null);
   const polling = useRef(false);
+  // Gets the fee and its status. If it is already paid the job is published.
   function load() {
     return getPostingFee(requestId)
       .then((f) => {
@@ -28,6 +34,7 @@ export default function PostingFee({ requestId, onPublished, onClose }) {
       })
       .catch((e) => setError(requestError(e, t)));
   }
+  // Asks the backend again every few seconds while the payment is pending. It slows down after 40 tries and stops after 100.
   function poll(n = 0) {
     polling.current = true;
     timer.current = setTimeout(
@@ -52,6 +59,7 @@ export default function PostingFee({ requestId, onPublished, onClose }) {
     });
     return () => clearTimeout(timer.current);
   }, [requestId]);
+  // Reads what the backend wants next: redirect, show instructions, or just wait.
   function handle(p) {
     const next = p.nextAction;
     if (next && next.type === "REDIRECT" && next.url) {
@@ -62,6 +70,7 @@ export default function PostingFee({ requestId, onPublished, onClose }) {
     setWaiting(true);
     if (!polling.current) poll();
   }
+  // Starts the payment. If the backend wants bank details, the form opens.
   async function pay() {
     setBusy(true);
     setError("");
@@ -74,6 +83,7 @@ export default function PostingFee({ requestId, onPublished, onClose }) {
       setBusy(false);
     }
   }
+  // Checks the account number and the reference on the screen first, then sends them. The reference is made uppercase.
   async function submitBank(e) {
     e.preventDefault();
     setError("");
@@ -81,7 +91,7 @@ export default function PostingFee({ requestId, onPublished, onClose }) {
     const ref = reference.trim().toUpperCase();
     if (!ACCOUNT_RE.test(acc)) return setFieldError(t("Enter your 13-digit CBE account number."));
     if (!REF_RE.test(ref))
-      return setFieldError(t("Enter the FT reference from your transfer receipt, for example FT26012ABCDE."));
+      return setFieldError(t("Enter the FT reference, e.g. FT26012ABCDE."));
     setFieldError("");
     setBusy(true);
     try {
@@ -92,6 +102,7 @@ export default function PostingFee({ requestId, onPublished, onClose }) {
       setBusy(false);
     }
   }
+  // True when the backend could not match the transfer.
   const failed = fee && fee.transactionStatus === "FAILED";
   const failText = failed && fee.failureCode && FEE_FAILURE[fee.failureCode];
   return (
@@ -101,7 +112,7 @@ export default function PostingFee({ requestId, onPublished, onClose }) {
       {fee ? (
         <p>
           {t(
-            "A one-time Posting Fee publishes your job to Approved providers. It is separate from the provider's service price.",
+            "A one-time fee publishes your job to Approved providers.",
           )}{" "}
           <b>
             {fee.currency} {fee.amount}
@@ -114,7 +125,7 @@ export default function PostingFee({ requestId, onPublished, onClose }) {
         <form className="pf-bank" onSubmit={submitBank} noValidate>
           <p>
             {t(
-              "Send the Posting Fee by CBE bank transfer, then enter your payer account number and the FT reference from the receipt.",
+              "Pay by CBE transfer, then enter your account number and FT reference.",
             )}
           </p>
           {(RECEIVER_ACCOUNT || RECEIVER_NAME) && (

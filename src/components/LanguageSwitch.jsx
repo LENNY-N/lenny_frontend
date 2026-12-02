@@ -1,4 +1,5 @@
 import useLanguage, { useT } from "../utils/language.js";
+// Button to change between English and Amharic.
 export default function LanguageSwitch() {
   const [lang, setLang] = useLanguage();
   const t = useT();

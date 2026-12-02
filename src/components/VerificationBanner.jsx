@@ -4,6 +4,7 @@ import Icon from "./Icon.jsx";
 import useVerification from "../utils/verification.js";
 import { useT } from "../utils/language.js";
 import { getCustomerVerification, getProviderVerification, isSubmitted } from "../api/profiles.js";
+// Banner that tells the user their verification is missing, pending or rejected, with a link to fix it.
 export default function VerificationBanner({ who, action }) {
   const t = useT();
   const [status] = useVerification();
@@ -14,6 +15,7 @@ export default function VerificationBanner({ who, action }) {
       .then((v) => setNone(!isSubmitted(v) && !(v && v.status === "REJECTED")))
       .catch(() => {});
   }, [who, status]);
+  // Providers fix it in the profile, customers on the verification page.
   const fixLink = who === "provider" ? "/provider/profile" : "/verification";
   return (
     <>
@@ -28,11 +30,11 @@ export default function VerificationBanner({ who, action }) {
             </b>
             <p>
               {none
-                ? t("Upload a government ID. Until you are Approved you cannot {action}.", { action: t(action) })
+                ? t("Upload your ID to {action}.", { action: t(action) })
                 : t(
                     status === "pending"
-                      ? "A LENNY administrator is reviewing your documents. You can still browse and edit your profile, but you cannot {action} until you are Approved."
-                      : "Please check the feedback from LENNY and submit your documents again. Until you are Approved you cannot {action}.",
+                      ? "We're reviewing your documents. You can {action} once approved."
+                      : "Submit your documents again to {action}.",
                     { action: t(action) },
                   )}
             </p>

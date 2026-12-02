@@ -1,27 +1,36 @@
+// Messages for the error codes the backend can send when posting a job or accepting a proposal.
 const TEXT = {
   CUSTOMER_NOT_MARKETPLACE_ELIGIBLE: "Your account must be verified before you can do this.",
   PROVIDER_NOT_MARKETPLACE_ELIGIBLE:
-    "This provider cannot take this job. They must be approved, serve the job's area and offer this service.",
+    "This provider can't take this job.",
   INVALID_BUDGET_RANGE: "The highest budget must be at least the lowest budget.",
   INVALID_SERVICE_DATE: "Choose a date that is today or later.",
-  INVALID_REQUEST_STATE: "This job can no longer be changed this way. Refresh the page.",
+  INVALID_REQUEST_STATE: "This job can no longer be changed.",
   REQUEST_NOT_FOUND: "This job was not found.",
+  BOOKING_UNAVAILABLE: "This booking is no longer available.",
+  BOOKING_RESCHEDULE_NOT_FOUND: "This time change request was not found.",
   PROPOSAL_NOT_PENDING: "This proposal is no longer pending.",
   INVALID_CBE_PAYMENT_DETAILS:
-    "Enter your 13-digit CBE account number and the FT reference from your transfer receipt.",
+    "Enter a valid account number and FT reference.",
   CBE_PAYMENT_SUBMISSION_LIMIT: "Too many payment submissions. Try again later.",
   POSTING_FEE_ALREADY_PAID: "The Posting Fee for this job is already paid.",
   PROVIDER_NOT_AVAILABLE:
-    "The provider is not available at that time. Choose a time inside their weekly availability, on a single day, in Ethiopia time.",
-  PAYMENT_PROVIDER_UNAVAILABLE: "Online payment is not available yet. Your job is saved as a draft in My Jobs.",
+    "The provider is not available at that time.",
+  INVALID_VERIFICATION_EVIDENCE:
+    "Check your documents and try again.",
+  UPLOAD_TOO_LARGE: "File is too large. Max 5 MB.",
+  UNSUPPORTED_UPLOAD_TYPE: "Use a JPG or PNG file.",
+  PAYMENT_PROVIDER_UNAVAILABLE: "Online payment is unavailable. Your job is saved as a draft.",
 };
+// Messages for when the bank transfer check fails.
 export const FEE_FAILURE = {
   CBE_RECEIPT_MISMATCH:
-    "We could not match your transfer. Check the account number, the FT reference, the amount and the receiver, then try again.",
-  CBE_RECEIPT_UNAVAILABLE: "We could not find your transfer receipt yet. Check the FT reference and try again.",
-  REQUEST_NOT_AWAITING_PAYMENT: "This job is not waiting for a Posting Fee. Refresh the page.",
+    "We couldn't match your transfer. Check the details and try again.",
+  CBE_RECEIPT_UNAVAILABLE: "Receipt not found yet. Check the FT reference.",
+  REQUEST_NOT_AWAITING_PAYMENT: "No Posting Fee is due for this job.",
 };
+// Gives the message for an error. If we have no message for that code, it shows the one from the backend.
 export function requestError(e, t) {
   if (e && TEXT[e.code]) return t(TEXT[e.code]);
-  return (e && e.message) || t("Something went wrong. Try again.");
+  return (e && e.message && t(e.message)) || t("Something went wrong. Try again.");
 }

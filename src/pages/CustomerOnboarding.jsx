@@ -11,6 +11,7 @@ import { useT, useLanguage } from "../utils/language.js";
 import useAuth, { updateSessionName } from "../utils/auth.js";
 import { toE164 } from "../utils/phone.js";
 import { getDistricts, getCustomerProfile, saveCustomerProfile } from "../api/profiles.js";
+// One-step onboarding for a new customer: name and area.
 export default function CustomerOnboarding() {
   const navigate = useNavigate();
   const t = useT();
@@ -41,10 +42,12 @@ export default function CustomerOnboarding() {
       alive = false;
     };
   }, []);
+  // Sub-city name in the chosen language.
   const districtLabel = (d) => {
     const known = SUBCITIES.find((s) => s.id === d.id);
     return known ? subCityOption(known, lang) : d.name;
   };
+  // Saves the customer profile and goes to the home page.
   async function next(e) {
     e.preventDefault();
     const err = {};
@@ -96,11 +99,6 @@ export default function CustomerOnboarding() {
           <section className="co-card co-intro">
             <small>{t("STEP 1 OF 2: CUSTOMER ONBOARDING")}</small>
             <h1>{t("co.welcome")}</h1>
-            <p>
-              {t(
-                "Let's set up your profile so you can start finding trusted service professionals across Addis Ababa.",
-              )}
-            </p>
             <OnbProgress current={1} labels={["Profile Setup", "Complete"]} />
           </section>
           <form className="co-card co-form" onSubmit={next} noValidate>
@@ -123,7 +121,7 @@ export default function CustomerOnboarding() {
                   <Icon name="mailOpen" size={16} />
                   <input value={account ? account.email : ""} readOnly aria-label={t("Email Address")} />
                 </span>
-                <small>{t("Your account email. It cannot be changed here.")}</small>
+                <small>{t("Email can't be changed here.")}</small>
               </div>
               <Field label="Phone Number (optional)" error={errors.phone}>
                 <span className="co-input">
@@ -136,7 +134,6 @@ export default function CustomerOnboarding() {
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   />
                 </span>
-                <small>{t("Your phone is not shared with providers before a booking is confirmed.")}</small>
               </Field>
             </div>
             <Field label={t("co.subcity")} error={errors.area}>
@@ -162,7 +159,7 @@ export default function CustomerOnboarding() {
               <span>
                 <b>{t("Privacy First:")}</b>{" "}
                 {t(
-                  "Your exact residential address is never shown publicly and is shared with your chosen artisan only after a booking is confirmed.",
+                  "Shared only after a booking is confirmed.",
                 )}
               </span>
             </p>
@@ -176,10 +173,6 @@ export default function CustomerOnboarding() {
               </p>
             )}
             <div className="co-actions">
-              <Link to="/login" className="co-back">
-                <Icon name="arrowLeft" size={14} />
-                {t("Back to Sign In")}
-              </Link>
               <button type="submit" className="co-next" disabled={saving || !districts}>
                 {t("common.continue")}
                 <Icon name="arrowRight" size={15} />

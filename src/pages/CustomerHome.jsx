@@ -7,6 +7,7 @@ import { useT, useLanguage } from "../utils/language.js";
 import { getCategories } from "../api/profiles.js";
 import { listRequests } from "../api/requests.js";
 import { requestStatus, budgetText, joinMeta, titleText, when } from "../utils/jobText.js";
+// Customer home: greeting, quick actions, categories and recent jobs from the backend.
 export default function CustomerHome() {
   const t = useT();
   const [lang] = useLanguage();
@@ -16,6 +17,7 @@ export default function CustomerHome() {
   const [cats, setCats] = useState([]);
   const [jobs, setJobs] = useState(null);
   const name = ((account && account.name) || "").split(" ")[0];
+  // Category name in the chosen language.
   const catName = (c) => (lang === "am" ? c.name.am || c.name.en : c.name.en || c.name.am);
   useEffect(() => {
     getCategories()
@@ -93,7 +95,6 @@ export default function CustomerHome() {
         <div className="cust-head cust-head--end">
           <div>
             <h2 className="cust-h2">{t("Browse Services")}</h2>
-            <p className="cust-sub">{t("Find professionals for the service you need.")}</p>
           </div>
         </div>
         <div className="cust-cats">

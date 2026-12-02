@@ -3,12 +3,14 @@ import { useT, useLanguage } from "../utils/language.js";
 import { listAuditEvents } from "../api/admin.js";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+// Admin activity log. The newest events come first.
 export default function AdminActivity() {
   const t = useT();
   const [lang] = useLanguage();
   const [data, setData] = useState({ items: [], page: -1, hasNext: false, loaded: false });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Loads the next page. With reset it starts again from the first page.
   function more(reset) {
     setBusy(true);
     listAuditEvents({ page: reset ? 0 : data.page + 1, size: 50 })

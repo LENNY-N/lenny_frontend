@@ -6,6 +6,7 @@ import { listNotifications, markNotificationRead, markAllNotificationsRead } fro
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
 import { NOTIFICATIONS_CHANGED, markNotificationsSeen } from "../utils/useUnread.js";
+// List of notifications. Opening the page also clears the red dot on the bell.
 export default function Notifications() {
   const t = useT();
   const [lang] = useLanguage();
@@ -52,6 +53,7 @@ export default function Notifications() {
     }, 3e4);
     return () => clearInterval(id);
   }, []);
+  // Decides where a notification goes: chats to Messages, verification to Settings (for admins to the verification list), others to the job.
   function target(n) {
     const type = n.relatedEntityType;
     if (type === "CONVERSATION" && n.relatedEntityId) return `/messages?c=${n.relatedEntityId}`;
@@ -61,6 +63,7 @@ export default function Notifications() {
     if ((type === "REQUEST" || type === "SERVICE_REQUEST") && n.relatedEntityId) return `/jobs/${n.relatedEntityId}`;
     return "/jobs";
   }
+  // Marks it as read and goes to its page.
   async function open(n) {
     if (!n.readAt) {
       try {
@@ -70,6 +73,7 @@ export default function Notifications() {
     }
     nav(target(n));
   }
+  // Marks everything as read.
   async function markAll() {
     try {
       await markAllNotificationsRead();

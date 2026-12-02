@@ -43,9 +43,11 @@ import NotFound from "./pages/NotFound.jsx";
 import Services from "./pages/Services.jsx";
 import RequireAuth from "./components/RequireAuth.jsx";
 import Join from "./pages/Join.jsx";
+// All the pages of the website and their addresses (routes). The layout of a group is drawn around every page inside the group.
 export default function App() {
   return (
     <Routes>
+      {/* Public pages anyone can open, with the public header and footer. */}
       <Route element={<SiteLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/services" element={<Services />} />
@@ -54,9 +56,11 @@ export default function App() {
         <Route path="/privacy" element={<LegalPage doc="privacy" />} />
         <Route path="*" element={<NotFound />} />
       </Route>
+      {/* Login and sign-up use the same page. It checks the address to know which form to show. */}
       <Route path="/login" element={<Auth />} />
       <Route path="/signup" element={<Auth />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
+      {/* Pages that both customers and providers use. RequireAuth sends people who are not logged in to the login page. */}
       <Route element={<RequireAuth roles={["customer", "provider"]} />}>
         <Route element={<RoleLayout />}>
           <Route path="/messages" element={<Messages />} />
@@ -66,6 +70,7 @@ export default function App() {
           <Route path="/settings" element={<AccountSettings />} />
         </Route>
       </Route>
+      {/* Customer pages: find providers, post a job, my jobs. */}
       <Route element={<RequireAuth roles={["customer"]} />}>
         <Route element={<CustomerLayout />}>
           <Route path="/home" element={<CustomerHome />} />
@@ -78,6 +83,7 @@ export default function App() {
           <Route path="/verification" element={<CustomerVerification />} />
         </Route>
       </Route>
+      {/* Provider pages: home, jobs, profile, availability and the job feed. */}
       <Route element={<RequireAuth roles={["provider"]} />}>
         <Route element={<ProviderLayout />}>
           <Route path="/provider" element={<ProviderHome />} />
@@ -89,9 +95,11 @@ export default function App() {
         </Route>
       </Route>
       <Route element={<RequireAuth roles={["customer"]} />}>
+        {/* Onboarding for a new customer. It is outside the normal layout. */}
         <Route path="/onboarding/customer" element={<CustomerOnboarding />} />
       </Route>
       <Route element={<RequireAuth roles={["provider"]} />}>
+        {/* Provider onboarding steps: profile, verification, availability, done. */}
         <Route element={<OnboardingLayout />}>
           <Route path="/onboarding/provider/profile" element={<ProviderOnboardProfile />} />
           <Route path="/onboarding/provider/verify" element={<ProviderOnboardVerify />} />
@@ -99,6 +107,7 @@ export default function App() {
           <Route path="/onboarding/provider/done" element={<ProviderOnboardDone />} />
         </Route>
       </Route>
+      {/* Admin pages. Any unknown admin address goes back to the overview. */}
       <Route element={<RequireAuth roles={["admin"]} />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminOverview />} />

@@ -8,6 +8,7 @@ import { getCategories, categoryOptions } from "../api/profiles.js";
 import { getJob } from "../api/providerJobs.js";
 import { requestError } from "../utils/requestErrors.js";
 import { budgetText, when } from "../utils/jobText.js";
+// Job page for providers. The exact address is not shown here, only after the booking.
 export default function FindJobDetails() {
   const { id } = useParams();
   const t = useT();

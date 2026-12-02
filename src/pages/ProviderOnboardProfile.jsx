@@ -8,8 +8,12 @@ import { useT, useLanguage } from "../utils/language.js";
 import { basisOptions } from "../data/onboardingProvider.js";
 import SkillPicker, { skillSuggestions } from "../components/SkillPicker.jsx";
 import { getCategories, categoryOptions, saveProviderProfile, saveProviderCategories } from "../api/profiles.js";
+import { updateSessionName } from "../utils/auth.js";
+// Longest bio the backend accepts.
 const MAX_BIO = 4e3;
+// Shortest bio we accept.
 const MIN_BIO = 20;
+// Step 1 of provider onboarding: name, category, experience, skills, bio, areas and price.
 export default function ProviderOnboardProfile() {
   const navigate = useNavigate();
   const t = useT();
@@ -32,19 +36,25 @@ export default function ProviderOnboardProfile() {
     };
   }, []);
   const options = cats ? categoryOptions(cats, lang) : [];
+  // Changes one field.
   const set = (k, v) => setF({ ...f, [k]: v });
+  // Adds a sub-city the provider works in.
   const addArea = (id) => {
     if (id && !areas.includes(id)) setAreas([...areas, id]);
   };
+  // Sub-city name in the chosen language.
   const areaName = (id) =>
     subCityLabel(
       SUBCITIES.find((x) => x.id === id),
       lang,
     );
+  // Changes a price row.
   const setRow = (id, k, v) => setServices(services.map((r) => (r.id === id ? { ...r, [k]: v } : r)));
+  // Adds an empty price row.
   const addRow = () => setServices([...services, { id: Date.now(), item: "", rate: "", basis: "Per Job" }]);
   const serviceArea = areas.map((id) => SUBCITIES.find((x) => x.id === id).en).join(", ");
   const pricingSummary = services.map((r) => `${r.item.trim()}: ${Number(r.rate)} ETB (${r.basis})`).join("; ");
+  // Checks the form and saves the profile and the category, then goes to verification.
   async function next(e) {
     e.preventDefault();
     const err = {};
@@ -83,6 +93,7 @@ export default function ProviderOnboardProfile() {
       if (f.title.trim()) body.professionalTitle = f.title.trim();
       if (f.summary.trim()) body.qualificationSummary = f.summary.trim();
       await saveProviderProfile(body);
+      updateSessionName(f.name.trim());
       await saveProviderCategories([f.category]);
       navigate("/onboarding/provider/verify");
     } catch (ex) {
@@ -108,7 +119,6 @@ export default function ProviderOnboardProfile() {
         <OnbProgress current={1} labels={["Profile", "Verification", "Availability", "Complete"]} />
       </section>
       <h1 className="op-title">{t("ob.profileTitle")}</h1>
-      <p className="op-sub">{t("ob.profileSub")}</p>
       {(Object.keys(errors).length > 0 || loadError || (cats && options.length === 0)) && (
         <p className="op-alert" role="alert">
           <Icon name="alertTriangle" size={16} />
@@ -117,8 +127,8 @@ export default function ProviderOnboardProfile() {
             : loadError
               ? `${t("Could not load the service categories.")} ${t(loadError)}`
               : cats && options.length === 0
-                ? t("No service categories exist yet. An administrator must add them first.")
-                : t("Please fix the highlighted fields below.")}
+                ? t("No service categories yet.")
+                : t("Check the highlighted fields.")}
         </p>
       )}
       <section className="op-card">
@@ -128,7 +138,6 @@ export default function ProviderOnboardProfile() {
           </span>
           <div>
             {t("1. Professional Information")}
-            <small>{t("Define your trade credentials, focal skills, and operating reach.")}</small>
           </div>
         </h3>
         <div className="op-two">
@@ -176,7 +185,6 @@ export default function ProviderOnboardProfile() {
           <textarea rows="4" maxLength={MAX_BIO} value={f.bio} onChange={(e) => set("bio", e.target.value)} />
         </Field>
         <p className="op-count">
-          <span>{t("Keep it concise to highlight special equipment and rapid response capabilities.")}</span>
           <span>
             {f.bio.length} / {MAX_BIO} chars
           </span>
@@ -219,7 +227,6 @@ export default function ProviderOnboardProfile() {
           </span>
           <div>
             {t("2. Services & Indicative Rates")}
-            <small>{t("Baseline transparent pricing for customers booking in Addis Ababa.")}</small>
           </div>
         </h3>
         <p className="op-note">
@@ -227,7 +234,7 @@ export default function ProviderOnboardProfile() {
           <span>
             <b>{t("Note:")}</b>{" "}
             {t(
-              "Indicative rates give clients a baseline price. Final pricing is established through binding proposals you submit after diagnosing site requirements.",
+              "Indicative rates give customers a baseline. Final prices are set in your proposals.",
             )}
           </span>
         </p>
@@ -288,7 +295,6 @@ export default function ProviderOnboardProfile() {
           </span>
           <div>
             {t("3. Portfolio")} <em>{t("Optional")}</em>
-            <small>{t("Describe work you have completed in homes or commercial locations.")}</small>
           </div>
         </h3>
         <Field label="Portfolio Summary">
@@ -311,7 +317,6 @@ export default function ProviderOnboardProfile() {
         </button>
         <p>
           <Link to="/provider">{t("Save & Exit")}</Link>
-          <small>{t("Progress will be safely stored in your account")}</small>
         </p>
       </div>
     </form>

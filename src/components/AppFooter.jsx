@@ -2,11 +2,13 @@ import { Link } from "react-router-dom";
 import logo from "../assets/logo.png";
 import globe from "../assets/cust-globe.svg";
 import { useT } from "../utils/language.js";
+// Support links, the same for both roles.
 const SUPPORT = [
   ["Help & Support", "/help"],
   ["Privacy Policy", "/privacy"],
   ["Terms of Service", "/terms"],
 ];
+// Footer columns for each role. The links are different because the pages are different.
 const COLUMNS = {
   customer: [
     [
@@ -46,6 +48,7 @@ const COLUMNS = {
     ["Support", SUPPORT],
   ],
 };
+// One footer for customers and providers.
 export default function AppFooter({ role = "customer" }) {
   const t = useT();
   return (

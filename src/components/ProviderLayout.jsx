@@ -9,13 +9,16 @@ import LanguageSwitch from "./LanguageSwitch.jsx";
 import { useT } from "../utils/language.js";
 import useAuth from "../utils/auth.js";
 import useUnread, { useUnreadMessages } from "../utils/useUnread.js";
+// Icon of each tab in the phone bottom bar.
 const NAVICON = { "/provider": "home", "/find-jobs": "search", "/provider/jobs": "briefcase", "/messages": "chat" };
+// Main tabs of the provider.
 const NAV = [
   { to: "/provider", key: "nav.home", end: true },
   { to: "/find-jobs", key: "nav.findJobs" },
   { to: "/provider/jobs", key: "nav.myJobs" },
   { to: "/messages", key: "nav.messages" },
 ];
+// Items of the provider account menu.
 const MENU = [
   { to: "/settings", key: "nav.settings", icon: "gear" },
   { to: "/provider/profile", key: "nav.profile", icon: "user" },
@@ -25,6 +28,7 @@ const MENU = [
   { to: "/reviews", key: "nav.reviews", icon: "star" },
   { to: "/help", key: "nav.help", icon: "helpCircle" },
 ];
+// Layout of the provider pages.
 export default function ProviderLayout() {
   const t = useT();
   return (
@@ -41,6 +45,7 @@ export default function ProviderLayout() {
     </>
   );
 }
+// Header of the provider with the same dots and menu as the customer one.
 function ProviderHeader() {
   const photo = useOwnPhoto();
   const t = useT();

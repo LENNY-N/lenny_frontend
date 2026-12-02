@@ -3,13 +3,16 @@ import { Link } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import { TERMS, PRIVACY } from "../data/legal.js";
 import { useT } from "../utils/language.js";
+// Makes a link name from a title.
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+// Terms and Privacy pages. The same component shows the text for each one.
 export default function LegalPage({ doc }) {
   const t = useT();
   const d = doc === "privacy" ? PRIVACY : TERMS;
   const other =
     doc === "privacy" ? { to: "/terms", label: "Terms of Service" } : { to: "/privacy", label: "Privacy Policy" };
   const [active, setActive] = useState(slug(d.sections[0][0]));
+  // Scrolls to the chosen section.
   function go(id) {
     setActive(id);
     document.getElementById("lc-" + id)?.scrollIntoView({ behavior: "smooth", block: "start" });

@@ -19,6 +19,7 @@ import trustProfiles from "../assets/trust-profiles.svg";
 import trustVerified from "../assets/trust-verified.svg";
 import trustReviews from "../assets/trust-reviews.svg";
 import { useT } from "../utils/language.js";
+// Popular categories shown on the home page.
 const CATEGORIES = [
   { name: "Plumbing", icon: catPlumbing },
   { name: "Electrical", icon: catElectrical },
@@ -27,6 +28,7 @@ const CATEGORIES = [
   { name: "Appliance Repair", icon: catAppliance },
   { name: "Painting", icon: catPainting },
 ];
+// The three trust points.
 const TRUST = [
   {
     icon: trustProfiles,
@@ -40,14 +42,17 @@ const TRUST = [
   },
   { icon: trustReviews, title: "Reviews", text: "Read feedback from customers who have completed jobs." },
 ];
+// Benefits shown on the page.
 const BENEFITS = [
   "Showcase your skills and experience",
   "Discover jobs in your service area",
   "Receive invitations and submit proposals",
 ];
+// Public home page.
 export default function Home() {
   const t = useT();
   const [user] = useAuth();
+  // Logged in users go straight to the page. Others sign up first and then continue there.
   const go = (to) => (user ? { to } : { to: "/signup", state: { from: to } });
   return (
     <>

@@ -1,8 +1,11 @@
 import { useState } from "react";
 import Icon from "./Icon.jsx";
 import { useT } from "../utils/language.js";
+// At most 30 skills.
 const MAX_SKILLS = 30;
+// A skill can be 60 characters long at most.
 const MAX_LEN = 60;
+// Suggested skills for the chosen category. Empty for now, the provider types their own.
 export function skillSuggestions(cats, categoryId) {
   for (const c of cats || []) {
     const subs = c.subcategories || [];
@@ -10,10 +13,13 @@ export function skillSuggestions(cats, categoryId) {
   }
   return [];
 }
+// Add and remove skills as small tags. Duplicates and very short skills are ignored.
 export default function SkillPicker({ skills, onChange, suggestions = [] }) {
   const t = useT();
   const [text, setText] = useState("");
+  // Checks if the skill is already added, ignoring capital letters.
   const has = (s) => skills.some((x) => x.toLowerCase() === s.toLowerCase());
+  // Adds a skill after trimming it and checking the limits.
   const add = (raw) => {
     const s = raw.trim().replace(/\s+/g, " ").slice(0, MAX_LEN);
     if (s.length < 2 || has(s) || skills.length >= MAX_SKILLS) return;

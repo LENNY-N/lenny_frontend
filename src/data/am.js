@@ -52,8 +52,6 @@ export const AM = {
   "Show customers your best finished work. JPG or PNG, up to 5 MB each.":
     "ምርጥ የጨረሱትን ሥራ ለደንበኞች ያሳዩ። JPG ወይም PNG፣ እያንዳንዱ እስከ 5 ሜባ።",
   "Add photo": "ፎቶ ጨምር",
-  "An administrator reviews your documents. Verification is an internal LENNY check. It is not a criminal-background or government-record check, and it does not guarantee competence or safety.":
-    "አስተዳዳሪ ሰነዶችዎን ይገመግማል። ማረጋገጫው የLENNY ውስጣዊ ፍተሻ ነው። የወንጀል ታሪክ ወይም የመንግሥት መዝገብ ፍተሻ አይደለም፤ የብቃት ወይም የደህንነት ዋስትናም አይሰጥም።",
   "Government ID": "የመንግሥት መታወቂያ",
   "Trade certificate": "የሙያ የምስክር ወረቀት",
   "Update documents": "ሰነዶችን አዘምን",
@@ -223,11 +221,8 @@ export const AM = {
   "2+ years": "2+ ዓመት",
   "5+ years": "5+ ዓመት",
   "8+ years": "8+ ዓመት",
-  "Only providers Approved by LENNY are shown in search.": "በLENNY የጸደቁ ባለሙያዎች ብቻ በፍለጋ ይታያሉ።",
   "Apply Filters": "ማጣሪያዎችን ተግብር",
   "Clear All": "ሁሉንም አጽዳ",
-  "Providers are reviewed by a LENNY administrator. Verification is not a background check. If something goes wrong, LENNY support can review your case.":
-    "ባለሙያዎች በLENNY አስተዳዳሪ ይገመገማሉ። ማረጋገጫው የጀርባ ምርመራ አይደለም። ችግር ቢያጋጥም የLENNY ድጋፍ ጉዳይዎን ሊገመግም ይችላል።",
   "Available Providers": "ያሉ ባለሙያዎች",
   "in Addis Ababa": "በአዲስ አበባ",
   "Sort By:": "ደርድር በ፦",
@@ -250,8 +245,6 @@ export const AM = {
   "selected (2 to 3 to compare)": "ተመርጠዋል (ለማወዳደር 2 እስከ 3)",
   Clear: "አጽዳ",
   "Privacy & Direct Invite Policy": "የግላዊነት እና የቀጥታ ግብዣ ፖሊሲ",
-  "A direct invitation is free and only asks the provider to respond. A booking is created only after you accept their proposal. Your phone number and exact address stay private until the booking is confirmed.":
-    "ቀጥተኛ ግብዣ ነጻ ነው፤ ባለሙያው እንዲመልስ ብቻ ይጠይቃል። ቦታ ማስያዝ የሚፈጠረው ሀሳባቸውን ከተቀበሉ በኋላ ብቻ ነው። የስልክ ቁጥርዎ እና ትክክለኛ አድራሻዎ ቦታ ማስያዙ እስኪረጋገጥ ድረስ ግላዊ ሆነው ይቆያሉ።",
   Verification: "ማረጋገጫ",
   "Approved by LENNY": "በLENNY የጸደቀ",
   "Service area": "የአገልግሎት አካባቢ",
@@ -263,8 +256,6 @@ export const AM = {
   years: "ዓመት",
   Messages: "መልዕክቶች",
   new: "አዲስ",
-  "Chat with your providers about your jobs. Your phone number and exact address are shared only after a booking is confirmed.":
-    "ስለ ሥራዎችዎ ከባለሙያዎችዎ ጋር ይወያዩ። የስልክ ቁጥርዎ እና ትክክለኛ አድራሻዎ የሚጋሩት ቦታ ማስያዙ ከተረጋገጠ በኋላ ብቻ ነው።",
   "Search conversations": "ውይይቶችን ፈልግ",
   "No conversations found.": "ምንም ውይይት አልተገኘም።",
   Online: "መስመር ላይ",
@@ -595,8 +586,6 @@ export const AM = {
   "Provider not found.": "ባለሙያው አልተገኘም።",
   "Back to Find Providers": "ወደ ባለሙያ ፍለጋ ተመለስ",
   "Direct Provider Invitation": "ቀጥተኛ የባለሙያ ግብዣ",
-  "Share your job details and invite this Approved provider to respond. A direct invitation is free. There is no Posting Fee.":
-    "የሥራዎን ዝርዝር ያጋሩ እና ይህ የጸደቀ ባለሙያ እንዲመልስ ይጋብዙ። ቀጥተኛ ግብዣ ነጻ ነው። የመለጠፊያ ክፍያ የለም።",
   "Saved Draft Available": "የተቀመጠ ረቂቅ አለ",
   "Load Draft": "ረቂቁን ጫን",
   "Job Specifications": "የሥራ ዝርዝር መግለጫ",
@@ -686,8 +675,6 @@ export const AM = {
   "Customer Reviews": "የደንበኞች ግምገማዎች",
   Total: "ጠቅላላ",
   "out of 5": "ከ5",
-  "Reviews can only be submitted by verified customers following completed jobs.":
-    "ግምገማዎችን ማስገባት የሚችሉት ሥራ ከተጠናቀቀ በኋላ የጸደቁ ደንበኞች ብቻ ናቸው።",
   "Fast Booking": "ፈጣን ቦታ ማስያዝ",
   "Hire This Provider": "ይህንን ባለሙያ ቅጠር",
   "/ service call": "/ በአገልግሎት ጥሪ",
@@ -698,12 +685,6 @@ export const AM = {
   "Direct dispatch": "ቀጥተኛ መላክ",
   "Availability is subject to confirmation via proposal.": "ተገኝነት በሀሳብ በኩል መረጋገጥ አለበት።",
   "LENNY SafeHire Protocol": "የLENNY አስተማማኝ ቅጥር ሥርዓት",
-  "Direct invitations require provider proposals before booking confirmation.":
-    "ቀጥተኛ ግብዣዎች ቦታ ማስያዙ ከመረጋገጡ በፊት የባለሙያ ሀሳብ ያስፈልጋቸዋል።",
-  "Exact customer residential address remains concealed until quote acceptance.":
-    "የደንበኛው ትክክለኛ የመኖሪያ አድራሻ ዋጋው እስኪቀበል ድረስ ተደብቆ ይቆያል።",
-  "Reviewed by LENNY administrators before listing. Not a background check.":
-    "ከመዘርዘሩ በፊት በLENNY አስተዳዳሪዎች ተገምግሟል። የጀርባ ምርመራ አይደለም።",
   "Approved Providers in Addis Ababa": "በአዲስ አበባ የጸደቁ ባለሙያዎች",
   "Tell us what you need and receive proposals from verified Addis Ababa tradespeople.":
     "የሚፈልጉትን ይንገሩን እና ከአዲስ አበባ የጸደቁ ባለሙያዎች ሀሳቦችን ይቀበሉ።",
@@ -747,8 +728,6 @@ export const AM = {
     "ይህ የእርስዎ ግምታዊ በጀት ነው። ባለሙያዎች በራሳቸው ዋጋ ሀሳብ ይልካሉ።",
   "Exact Street Address / Landmark": "ትክክለኛ የመንገድ አድራሻ / ምልክት",
   "Privacy Shield Enabled": "የግላዊነት ጋሻ ነቅቷል",
-  "Your exact address and phone number are hidden from the job board and from providers until you accept a proposal and the booking is confirmed.":
-    "ሀሳብ ተቀብለው ቦታ ማስያዙ እስኪረጋገጥ ድረስ ትክክለኛ አድራሻዎ እና የስልክ ቁጥርዎ ከሥራ ሰሌዳው እና ከባለሙያዎች ተደብቀው ይቆያሉ።",
   "Additional Access Notes": "ተጨማሪ የመግቢያ ማስታወሻዎች",
   Optional: "አማራጭ",
   "Photos / Attachments": "ፎቶዎች / አባሪዎች",
@@ -769,8 +748,6 @@ export const AM = {
   "Agreed with the provider and paid to them directly": "ከባለሙያው ጋር ይስማማል እና በቀጥታ ለእሱ ይከፈላል",
   "Due Right Now": "አሁን የሚከፈል",
   "Posting Fee only": "የመለጠፊያ ክፍያ ብቻ",
-  "The Posting Fee is separate from the provider's price. LENNY does not collect or hold the service price. Your job stays a draft until the fee is paid.":
-    "የመለጠፊያ ክፍያ ከባለሙያው ዋጋ የተለየ ነው። LENNY የአገልግሎቱን ዋጋ አይሰበስብም አይይዝምም። ክፍያው እስኪከፈል ድረስ ሥራዎ ረቂቅ ሆኖ ይቆያል።",
   "What happens next?": "ቀጥሎ ምን ይሆናል?",
   "Pay the ETB 100 Posting Fee": "የ100 ብር የመለጠፊያ ክፍያ ይክፈሉ",
   "Your job is published to Approved providers in your area.": "ሥራዎ በአካባቢዎ ላሉ የጸደቁ ባለሙያዎች ይታተማል።",
@@ -1120,7 +1097,6 @@ export const AM = {
   ONBOARDING: "ምዝገባ",
   "Profile Details Active": "የመገለጫ ዝርዝር ንቁ",
   "25% Complete": "25% ተጠናቅቋል",
-  "Please fix the highlighted fields below.": "እባክዎ ከታች ምልክት የተደረገባቸውን መስኮች ያስተካክሉ።",
   "1. Personal Information": "1. የግል መረጃ",
   "Verified public contact credentials for client trust.": "ለደንበኞች አመኔታ የተረጋገጠ ይፋዊ የመገናኛ መረጃ።",
   "Professional Avatar": "ሙያዊ ፎቶ",
@@ -1134,8 +1110,6 @@ export const AM = {
     "ልዩ መሣሪያዎችን እና ፈጣን ምላሽ ችሎታዎችን ለማሳየት አጭር ያድርጉት።",
   "3. Services & Indicative Rates": "3. አገልግሎቶች እና ግምታዊ ዋጋዎች",
   "Baseline transparent pricing for customers booking in Addis Ababa.": "በአዲስ አበባ ለሚያዙ ደንበኞች ግልጽ መነሻ ዋጋ።",
-  "Indicative rates give clients a baseline price. Final pricing is established through binding proposals you submit after diagnosing site requirements.":
-    "ግምታዊ ዋጋዎች ለደንበኞች መነሻ ዋጋ ይሰጣሉ። የመጨረሻ ዋጋ የሚወሰነው የሥራ ቦታውን ከተመለከቱ በኋላ በሚያቀርቡት ተፈጻሚ ሀሳብ ነው።",
   "SERVICE ITEM": "የአገልግሎት ዓይነት",
   "INDICATIVE RATE (ETB)": "ግምታዊ ዋጋ (ብር)",
   "RATE BASIS": "የዋጋ መሠረት",
@@ -1154,8 +1128,6 @@ export const AM = {
   "STEP 2 OF 4: VERIFICATION": "ደረጃ 2 ከ 4፡ ማረጋገጫ",
   "Addis Ababa Compliance Desk Active": "የአዲስ አበባ የማረጋገጫ ዴስክ ንቁ",
   "TRUST & REGULATORY STANDARDS": "የአመኔታ እና የደንብ ደረጃዎች",
-  "Submit your credentials for review by the LENNY administrative vetting desk in Addis Ababa.":
-    "ማስረጃዎችዎን በአዲስ አበባ በሚገኘው የሌኒ አስተዳደራዊ የማረጋገጫ ዴስክ ለግምገማ ያቅርቡ።",
   "CURRENT QUEUE SLA": "የአሁኑ የግምገማ ጊዜ",
   "24–48 Hours": "24–48 ሰዓታት",
   "Identity Document Submission": "የማንነት ሰነድ ማቅረብ",
@@ -1191,16 +1163,10 @@ export const AM = {
   "Approved Provider Advantages": "የጸደቁ አቅራቢዎች ጥቅሞች",
   "Compliance Helpdesk:": "የማረጋገጫ እገዛ፦",
   "ETHIOPIAN DATA PROTECTION": "የኢትዮጵያ መረጃ ጥበቃ",
-  "All document assets are stored in accordance with regional consumer privacy ordinances. Documents are isolated from standard marketplace APIs.":
-    "ሁሉም ሰነዶች በአካባቢ የሸማቾች ግላዊነት ደንቦች መሠረት ይቀመጣሉ። ሰነዶች ከመደበኛ የገበያ ሥርዓት የተለዩ ናቸው።",
   "Privacy First Vault Guarantee": "የግላዊነት ቅድሚያ ጥበቃ ዋስትና",
-  "Your government identification and qualification records are stored in an encrypted compliance vault. They are strictly private and will never be shown to customers or appear on your public profile.":
-    "የመንግሥት መታወቂያዎ እና የብቃት መዝገቦችዎ በተመሰጠረ የማረጋገጫ ማከማቻ ውስጥ ይቀመጣሉ። ሙሉ በሙሉ ግላዊ ናቸው፤ ለደንበኞች አይታዩም ወይም በይፋዊ መገለጫዎ ላይ አይወጡም።",
   "Pending Review Workflow": "የግምገማ ሂደት",
   'Your account will show "Pending" after you submit. An administrator then sets it to Approved or Rejected. Verification is an internal LENNY check, not a background check. You will continue to configure your service rates and schedule while vetting occurs in the background.':
     'ካስገቡ በኋላ መለያዎ "በመጠባበቅ ላይ" ይታያል። ከዚያ አስተዳዳሪ ወደ ጸድቋል ወይም ውድቅ ይቀይረዋል። ማረጋገጫው የሌኒ ውስጣዊ ምርመራ ነው እንጂ የወንጀል ታሪክ ምርመራ አይደለም። ግምገማው በሚካሄድበት ጊዜ የአገልግሎት ዋጋዎን እና የጊዜ ሰሌዳዎን ማስተካከል መቀጠል ይችላሉ።',
-  "You can finish verification later. Until you are Approved you can browse jobs and edit your profile, but you cannot send proposals or receive invitations.":
-    "ማረጋገጫውን በኋላ መጨረስ ይችላሉ። እስኪጸድቁ ድረስ ሥራዎችን ማየት እና መገለጫዎን ማርትዕ ይችላሉ፤ ነገር ግን ሀሳብ ማቅረብ ወይም ግብዣ መቀበል አይችሉም።",
   "SKIP FOR NOW": "ለጊዜው ዝለል",
   "SAVE & EXIT": "አስቀምጠው ውጣ",
   "Step 3 of 4": "ደረጃ 3 ከ 4",
@@ -1246,8 +1212,6 @@ export const AM = {
   "Clients in your service area can book direct appointments matching your active weekly slots.":
     "በአገልግሎት ቦታዎ ያሉ ደንበኞች ከንቁ ሳምንታዊ ሰዓቶችዎ ጋር የሚዛመዱ ቀጥተኛ ቀጠሮዎችን ሊያዙ ይችላሉ።",
   "Save & Continue": "አስቀምጠው ቀጥል",
-  "Set Availability Later (You can configure dates anytime from your availability manager)":
-    "ተገኝነትን በኋላ ያስቀምጡ (ቀናትን በማንኛውም ጊዜ ከተገኝነት አስተዳደር ማዋቀር ይችላሉ)",
   "LENNY Dispatch Engine v3.1": "የሌኒ የጊዜ ሰሌዳ ሥርዓት v3.1",
   "Add a day off": "የእረፍት ቀን ያክሉ",
   "Personal Day Off": "የግል የእረፍት ቀን",
@@ -1295,13 +1259,10 @@ export const AM = {
   "Linked to your authenticated mobile login": "ከተረጋገጠው የሞባይል መግቢያዎ ጋር የተገናኘ",
   "For booking updates and Posting Fee receipts": "ለቦታ ማስያዣ ዝማኔዎች እና ለማስታወቂያ ክፍያ ደረሰኞች",
   "Privacy First:": "ግላዊነት ቅድሚያ፦",
-  "Your exact residential address is never shown publicly and is shared with your chosen artisan only after a booking is confirmed.":
-    "ትክክለኛ የመኖሪያ አድራሻዎ በይፋ አይታይም፤ ቦታ ማስያዣው ከተረጋገጠ በኋላ ለመረጡት ባለሙያ ብቻ ይጋራል።",
   "Service Needs of Interest": "የሚፈልጉት አገልግሎቶች",
   "Select the skilled services you anticipate needing most in your home or office":
     "በቤትዎ ወይም በቢሮዎ በብዛት ይፈልጋሉ ብለው የሚገምቷቸውን የሙያ አገልግሎቶች ይምረጡ",
   "Select all that apply": "የሚመለከቱትን ሁሉ ይምረጡ",
-  "Back to Sign In": "ወደ መግቢያ ተመለስ",
   "Skilled Services Marketplace • Addis Ababa": "የሙያ አገልግሎት ገበያ • አዲስ አበባ",
   "Find the Right Professional for Your Job": "ለሥራዎ ትክክለኛውን ባለሙያ ያግኙ",
   "Connect with skilled service providers in Addis Ababa. Browse professionals or post a job and receive proposals.":
@@ -1336,8 +1297,6 @@ export const AM = {
   "Receive invitations and submit proposals": "ግብዣዎችን ይቀበሉ እና ሀሳብ ያቅርቡ",
   "SERVICES IN ADDIS ABABA": "በአዲስ አበባ ያሉ አገልግሎቶች",
   "Find the right professional for any home job": "ለማንኛውም የቤት ሥራ ትክክለኛውን ባለሙያ ያግኙ",
-  "{n} types of work across {c} trades. Providers are verified by LENNY before they can send proposals. You agree the price with your provider and pay them directly.":
-    "በ{c} የሙያ ዘርፎች {n} የሥራ ዓይነቶች። አቅራቢዎች ሀሳብ ከማቅረባቸው በፊት በሌኒ ይረጋገጣሉ። ዋጋውን ከአቅራቢዎ ጋር ተስማምተው በቀጥታ ይከፍላሉ።",
   "Search a service, like “pipe leak” or “painting”": "አገልግሎት ይፈልጉ፤ ለምሳሌ “የቧንቧ ፍሳሽ” ወይም “ቀለም”",
   "Search services": "አገልግሎቶችን ይፈልጉ",
   "Clear search": "ፍለጋውን ያጽዱ",
@@ -1392,16 +1351,13 @@ export const AM = {
   "Ratings and reviews from real customers help you win more work.":
     "ከእውነተኛ ደንበኞች የሚመጡ ደረጃዎች እና አስተያየቶች ተጨማሪ ሥራ እንዲያገኙ ይረዱዎታል።",
   "What could you earn?": "ምን ሊያገኙ ይችላሉ?",
-  "Move the sliders to match your work. This is only an estimate, not a promise.":
-    "ከሥራዎ ጋር እንዲመሳሰል ተንሸራታቾቹን ያንቀሳቅሱ። ይህ ግምት ብቻ ነው፤ ቃል ኪዳን አይደለም።",
   "Jobs per month": "በወር የሥራ ብዛት",
   "Average price per job": "በሥራ አማካይ ዋጋ",
   "LENNY commission": "የሌኒ ኮሚሽን",
   "Estimated monthly income": "ግምታዊ ወርሃዊ ገቢ",
   "Get started in 4 steps": "በ4 ደረጃዎች ይጀምሩ",
   "Create your account": "መለያዎን ይፍጠሩ",
-  "Sign up with your phone number or email. It takes about a minute.":
-    "በስልክ ቁጥርዎ ወይም በኢሜይልዎ ይመዝገቡ። ለአንድ ደቂቃ ያህል ይወስዳል።",
+  "Sign up with your phone number or email.": "በስልክ ቁጥርዎ ወይም በኢሜይልዎ ይመዝገቡ።",
   "Build your profile": "መገለጫዎን ይገንቡ",
   "Add your trade, experience, work photos and the areas of Addis Ababa you cover.":
     "ሙያዎን፣ ልምድዎን፣ የሥራ ፎቶዎችን እና የሚሸፍኑባቸውን የአዲስ አበባ አካባቢዎች ያክሉ።",
@@ -1475,7 +1431,6 @@ export const AM = {
     "ትክክለኛ ኢሜይል ወይም እንደ 91 234 5678 ያለ 9 አኃዝ የሞባይል ቁጥር ያስገቡ",
   "Enter your password": "የይለፍ ቃልዎን ያስገቡ",
   "Use at least 8 characters with a number and a symbol": "ቢያንስ 8 ቁምፊዎችን ከቁጥር እና ምልክት ጋር ይጠቀሙ",
-  "Please accept the Terms and Privacy Policy": "እባክዎ የአገልግሎት ደንቦችን እና የግላዊነት ፖሊሲን ይቀበሉ",
   "Back to home": "ወደ መነሻ ተመለስ",
   "Skilled Services Marketplace": "የሙያ አገልግሎት ገበያ",
   "Find the Right Professional for Every Job": "ለእያንዳንዱ ሥራ ትክክለኛውን ባለሙያ ያግኙ",
@@ -1520,7 +1475,6 @@ export const AM = {
   Help: "እገዛ",
   "A symbol like ! @ #": "እንደ ! @ # ያለ ምልክት",
   "Wrong password. Try again.": "የተሳሳተ የይለፍ ቃል። እንደገና ይሞክሩ።",
-  "An account with this email or phone already exists. Log in instead.": "በዚህ ኢሜይል ወይም ስልክ መለያ አስቀድሞ አለ። በምትኩ ይግቡ።",
   "This is a Service Provider account. Choose that role above.": "ይህ የአገልግሎት ሰጪ መለያ ነው። ከላይ ያንን ሚና ይምረጡ።",
   "This is a Customer account. Choose that role above.": "ይህ የደንበኛ መለያ ነው። ከላይ ያንን ሚና ይምረጡ።",
   "Enter a valid email or Ethiopian mobile number.": "ትክክለኛ ኢሜይል ወይም የኢትዮጵያ ሞባይል ቁጥር ያስገቡ።",
@@ -1546,8 +1500,6 @@ export const AM = {
   "Type it again": "እንደገና ይተይቡ",
   "Update password": "የይለፍ ቃል አዘምን",
   "We could not find that page": "ያንን ገጽ ማግኘት አልቻልንም",
-  "The link may be old or the address was typed wrong. Try one of these instead.":
-    "አገናኙ ያረጀ ሊሆን ይችላል ወይም አድራሻው በስህተት ተጽፎ ሊሆን ይችላል። በምትኩ ከእነዚህ አንዱን ይሞክሩ።",
   "Go to home": "ወደ መነሻ ይሂዱ",
   "Browse services": "አገልግሎቶችን ያስሱ",
   "Get help": "እርዳታ ያግኙ",

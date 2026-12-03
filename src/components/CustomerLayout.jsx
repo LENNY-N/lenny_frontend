@@ -15,6 +15,7 @@ import useAuth from "../utils/auth.js";
 import useVerification from "../utils/verification.js";
 import { getCustomerVerification, isSubmitted } from "../api/profiles.js";
 import useUnread, { useUnreadMessages } from "../utils/useUnread.js";
+import useVerificationSync from "../utils/useVerificationSync.js";
 // Icon of each tab in the phone bottom bar.
 const NAVICON = { "/home": "home", "/providers": "search", "/jobs": "briefcase", "/messages": "chat" };
 // Main tabs of the customer.
@@ -64,6 +65,7 @@ function CustomerHeader() {
   // First name for the greeting.
   const firstName = account ? account.name.split(" ")[0] : "";
   const [status] = useVerification();
+  useVerificationSync("customer");
   const [none, setNone] = useState(false);
   useEffect(() => {
     if (status === "approved") return;

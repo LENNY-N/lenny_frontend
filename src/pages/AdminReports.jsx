@@ -3,6 +3,7 @@ import { useT, useLanguage } from "../utils/language.js";
 import { listAdminReports, reviewReport } from "../api/admin.js";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+import useRefresh from "../utils/useRefresh.js";
 // The tabs of the page.
 const STATUSES = ["OPEN", "IN_REVIEW", "RESOLVED", "DISMISSED"];
 // Names of the statuses.
@@ -15,16 +16,25 @@ export default function AdminReports() {
   const [rows, setRows] = useState(null);
   const [note, setNote] = useState({});
   const [error, setError] = useState("");
-  const load = useCallback(() => {
-    setRows(null);
-    listAdminReports({ status, size: 50 })
-      .then((p) => setRows(p.items))
-      .catch((e) => {
-        setRows([]);
-        setError(requestError(e, t));
-      });
-  }, [status]);
-  useEffect(load, [load]);
+  // A quiet load keeps the list on screen and ignores a failed answer.
+  const load = useCallback(
+    (quiet) => {
+      if (quiet !== true) setRows(null);
+      listAdminReports({ status, size: 50 })
+        .then((p) => setRows(p.items))
+        .catch((e) => {
+          if (quiet === true) return;
+          setRows([]);
+          setError(requestError(e, t));
+        });
+    },
+    [status],
+  );
+  useEffect(() => {
+    load();
+  }, [load]);
+  // New reports show up by themselves.
+  useRefresh(() => load(true));
   // Changes the status of a report and reloads the list.
   async function act(r, next) {
     setError("");

@@ -5,25 +5,30 @@ import { OnbProgress } from "../components/OnboardingLayout.jsx";
 import { useT } from "../utils/language.js";
 import { api } from "../api/client.js";
 import { getProviderVerification, isSubmitted } from "../api/profiles.js";
+import useRefresh from "../utils/useRefresh.js";
 
 // Last onboarding page. It says the account is waiting for review.
 export default function ProviderOnboardDone() {
   const t = useT();
   const [state, setState] = useState({ loaded: false, status: "NONE", providerId: null });
 
-  useEffect(() => {
-    let alive = true;
+  // Loads the verification status. When the admin approves, the label changes by itself.
+  const load = (alive = () => true) =>
     Promise.all([getProviderVerification().catch(() => null), api("/providers/me/profile").catch(() => null)]).then(
       ([v, profile]) => {
-        if (!alive) return;
+        if (!alive()) return;
         const status = v && v.status === "APPROVED" ? "APPROVED" : isSubmitted(v) ? "PENDING" : "NONE";
         setState({ loaded: true, status, providerId: profile && profile.providerId });
       },
     );
+  useEffect(() => {
+    let live = true;
+    load(() => live);
     return () => {
-      alive = false;
+      live = false;
     };
   }, []);
+  useRefresh(() => load());
 
   const label = {
     APPROVED: "Verification: Approved",

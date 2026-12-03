@@ -24,6 +24,12 @@ import { requestError } from "../utils/requestErrors.js";
 import { requestStatus, BOOKING_TEXT, PROPOSAL_TEXT, when, money, budgetText, hasAction, historyReason } from "../utils/jobText.js";
 import { Sessions, MapCard, WeeklyBadge } from "../components/BookingExtras.jsx";
 import Reschedule, { RESCHEDULE_OK } from "../components/Reschedule.jsx";
+import { DateTimeField } from "../components/TimeSelect.jsx";
+import { clock } from "../utils/time.js";
+import RatingStars from "../components/RatingStars.jsx";
+import ProviderRating from "../components/ProviderRating.jsx";
+import { getRated, setRated } from "../utils/rated.js";
+import useReceivedReviews from "../utils/useReceivedReviews.js";
 // Makes a date-time for the backend with the Ethiopia offset (+03:00), so the time is the same for everyone.
 const toIso = (local) => (local ? `${local.length === 16 ? local + ":00" : local}+03:00` : "");
 // Fills the accept form with the date and time the customer asked for.
@@ -52,6 +58,7 @@ export default function JobDetails() {
   const [reason, setReason] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [rating, setRating] = useState({ stars: 0, comment: "", done: false });
+  const received = useReceivedReviews();
   const load = useCallback(async (quiet) => {
     if (quiet !== true) setError("");
     try {
@@ -183,7 +190,7 @@ export default function JobDetails() {
                   <p className="jd-date">{when(req.preferredDate, lang)}</p>
                   {req.preferredStartTime && (
                     <p className="jd-time">
-                      {req.preferredStartTime.slice(0, 5)} – {(req.preferredEndTime || "").slice(0, 5)}
+                      {clock(req.preferredStartTime)} – {clock(req.preferredEndTime)}
                     </p>
                   )}
                 </div>
@@ -231,6 +238,7 @@ export default function JobDetails() {
                             {t("Conditions")}: {p.conditions}
                           </p>
                         )}
+                        {pv && <ProviderRating providerId={pv.providerId} />}
                         {pv && (
                           <p className="jd-prov__meta">
                             {pv.experienceYears} {t("years")} · {pv.serviceArea}
@@ -285,6 +293,7 @@ export default function JobDetails() {
               <section className="jd-card">
                 <h2 className="jd-h2s">{t("Invitation")}</h2>
                 <p>{requestStatus(req, t)}</p>
+                {req.providerId && <ProviderRating providerId={req.providerId} />}
                 {req.providerId && (
                   <Link to={`/providers/${req.providerId}`} className="jd-btn jd-btn--light">
                     {t("View profile")}
@@ -454,7 +463,7 @@ export default function JobDetails() {
                     {t("Confirm the job is done")}
                   </button>
                 )}
-                {booking && booking.status === "COMPLETED" && !rating.done && (
+                {booking && booking.status === "COMPLETED" && !getRated("customer", booking.id) && !rating.done && (
                   <div className="rate-box">
                     <p className="jd-label">{t("Rate the provider")}</p>
                     <div className="rate-stars" role="radiogroup" aria-label={t("Rating")}>
@@ -486,16 +495,46 @@ export default function JobDetails() {
                       className="jd-pay__btn jd-pay__btn--dark"
                       disabled={!rating.stars || busy === "rate"}
                       onClick={async () => {
+                        // A rating that already exists (for example made on another device) also closes the form.
+                        let again = false;
                         const ok = await run(
                           "rate",
-                          () => rateProvider(booking.id, rating.stars, rating.comment.trim()),
-                          "Thank you for your feedback.",
+                          () =>
+                            rateProvider(booking.id, rating.stars, rating.comment.trim()).catch((e) => {
+                              if (e.code !== "FEEDBACK_ALREADY_EXISTS") throw e;
+                              again = true;
+                            }),
                         );
-                        if (ok) setRating((r) => ({ ...r, done: true }));
+                        if (ok) {
+                          setRated("customer", booking.id, again ? 0 : rating.stars);
+                          setRating((r) => ({ ...r, done: true }));
+                          setNotice(t(again ? "You have already rated this job." : "Thank you for your feedback."));
+                        }
                       }}
                     >
                       {t("Submit rating")}
                     </button>
+                  </div>
+                )}
+                {booking && booking.status === "COMPLETED" && (
+                  <div className="rt-summary">
+                    {getRated("customer", booking.id) && (
+                      <p className="rt-line">
+                        <span className="rt-line__label">{t("Your rating")}</span>
+                        {getRated("customer", booking.id).stars > 0 ? (
+                          <RatingStars value={getRated("customer", booking.id).stars} />
+                        ) : (
+                          <span>{t("Submitted")}</span>
+                        )}
+                      </p>
+                    )}
+                    {received && received[booking.id] && (
+                      <div className="rt-line rt-line--got">
+                        <span className="rt-line__label">{t("Rating you received")}</span>
+                        <RatingStars value={received[booking.id].rating} />
+                        {received[booking.id].comment && <p>{received[booking.id].comment}</p>}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -536,20 +575,24 @@ export default function JobDetails() {
             )}
             <div className="pj-field">
               <label htmlFor="acc-start">{t("Start time")}</label>
-              <input
+              <DateTimeField
                 id="acc-start"
-                type="datetime-local"
                 value={slot.start}
-                onChange={(e) => setSlot((s) => ({ ...s, start: e.target.value }))}
+                dateLabel={t("Start date")}
+                timeLabel={t("Start time")}
+                empty={t("Choose a time")}
+                onChange={(v) => setSlot((s) => ({ ...s, start: v }))}
               />
             </div>
             <div className="pj-field">
               <label htmlFor="acc-end">{t("End time")}</label>
-              <input
+              <DateTimeField
                 id="acc-end"
-                type="datetime-local"
                 value={slot.end}
-                onChange={(e) => setSlot((s) => ({ ...s, end: e.target.value }))}
+                dateLabel={t("End date")}
+                timeLabel={t("End time")}
+                empty={t("Choose a time")}
+                onChange={(v) => setSlot((s) => ({ ...s, end: v }))}
               />
             </div>
             <p className="bx-tz">{t("Ethiopia time. The provider must be available.")}</p>

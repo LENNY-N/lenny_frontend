@@ -8,6 +8,8 @@ import { getCategories, categoryOptions } from "../api/profiles.js";
 import { getJob } from "../api/providerJobs.js";
 import { requestError } from "../utils/requestErrors.js";
 import { budgetText, when } from "../utils/jobText.js";
+import useRefresh from "../utils/useRefresh.js";
+import { clock } from "../utils/time.js";
 // Job page for providers. The exact address is not shown here, only after the booking.
 export default function FindJobDetails() {
   const { id } = useParams();
@@ -16,14 +18,21 @@ export default function FindJobDetails() {
   const [job, setJob] = useState(null);
   const [cats, setCats] = useState([]);
   const [error, setError] = useState("");
+  // Loads the job. A quiet load keeps what is on screen if the backend does not answer.
+  function load(quiet) {
+    getJob(id)
+      .then(setJob)
+      .catch((e) => {
+        if (!quiet) setError(requestError(e, t));
+      });
+  }
   useEffect(() => {
     getCategories()
       .then(setCats)
       .catch(() => {});
-    getJob(id)
-      .then(setJob)
-      .catch((e) => setError(requestError(e, t)));
+    load(false);
   }, [id]);
+  useRefresh(() => load(true));
   if (!job) {
     return (
       <div className="fjd">
@@ -76,7 +85,7 @@ export default function FindJobDetails() {
                 <b>{when(job.preferredDate, lang)}</b>
                 {job.preferredStartTime && (
                   <span>
-                    {job.preferredStartTime.slice(0, 5)} – {(job.preferredEndTime || "").slice(0, 5)}
+                    {clock(job.preferredStartTime)} – {clock(job.preferredEndTime)}
                   </span>
                 )}
               </div>

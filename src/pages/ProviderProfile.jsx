@@ -1,10 +1,11 @@
 import { publicPhotoSrc } from "../api/photo.js";
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams, useLocation } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import ReviewerPhoto from "../components/ReviewerPhoto.jsx";
 import { useT, useLanguage } from "../utils/language.js";
 import { getPublicProvider, getProviderReviews } from "../api/profiles.js";
+import useRefresh from "../utils/useRefresh.js";
 // Days in the order of the week.
 const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 // Day names for the screen.
@@ -47,12 +48,20 @@ export default function ProviderProfile() {
   const t = useT();
   const [lang] = useLanguage();
   const { id } = useParams();
+  const location = useLocation();
   const [p, setP] = useState(null);
   const [error, setError] = useState("");
   const [reviews, setReviews] = useState([]);
   const [rPage, setRPage] = useState(0);
   const [rMore, setRMore] = useState(false);
   const [rLoading, setRLoading] = useState(false);
+  // Opening the page from a "reviews" link scrolls down to the reviews once the page has loaded.
+  const loaded = Boolean(p);
+  useEffect(() => {
+    if (!loaded || location.hash !== "#reviews") return;
+    const el = document.getElementById("reviews");
+    if (el) el.scrollIntoView({ block: "start" });
+  }, [loaded, location.hash]);
   useEffect(() => {
     let alive = true;
     setP(null);
@@ -73,6 +82,23 @@ export default function ProviderProfile() {
       alive = false;
     };
   }, [id]);
+  // Keeps the page up to date. Skipped after "more reviews", so the list does not jump.
+  const shown = useRef(id);
+  shown.current = id;
+  useRefresh(() => {
+    if (!p) return;
+    getPublicProvider(id)
+      .then((d) => shown.current === id && setP(d))
+      .catch(() => {});
+    if (rPage === 0)
+      getProviderReviews(id, 0)
+        .then((r) => {
+          if (shown.current !== id) return;
+          setReviews(r.items || []);
+          setRMore(Boolean(r.hasNext));
+        })
+        .catch(() => {});
+  });
   // Loads the next 5 reviews.
   async function moreReviews() {
     setRLoading(true);
@@ -133,16 +159,24 @@ export default function ProviderProfile() {
               <p className="pp-meta">{[p.professionalTitle, p.fullName ? heading : ""].filter(Boolean).join(" · ")}</p>
             )}
             <div className="pp-hero__meta">
-              <span className="pp-rating-pill">
+              <a
+                href="#reviews"
+                className="pp-rating-pill"
+                onClick={(e) => {
+                  e.preventDefault();
+                  const el = document.getElementById("reviews");
+                  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
                 <Icon name="star" size={12} />
                 {rated ? (
                   <>
-                    <b>{Number(p.averageRating).toFixed(1)}</b> ({p.ratingCount} {t("reviews")})
+                    <b>{Number(p.averageRating).toFixed(1)}</b> ({p.ratingCount} {t("reviews")}) · {t("See reviews")}
                   </>
                 ) : (
                   t("No ratings yet")
                 )}
-              </span>
+              </a>
               <span className="pp-meta">
                 <Icon name="pin" size={13} />
                 {p.serviceArea}
@@ -236,7 +270,7 @@ export default function ProviderProfile() {
               ))}
             </section>
           )}
-          <section className="pp-card">
+          <section className="pp-card" id="reviews">
             <div className="pp-card__head pp-card__head--gap">
               <h2 className="pp-title">
                 <Icon name="chat" size={20} />

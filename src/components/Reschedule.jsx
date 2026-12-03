@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useT, useLanguage } from "../utils/language.js";
 import { when } from "../utils/jobText.js";
 import { Sessions } from "./BookingExtras.jsx";
+import { DateTimeField } from "./TimeSelect.jsx";
 // Makes a date-time for the backend with the Ethiopia offset (+03:00).
 const toIso = (local) => (local ? `${local.length === 16 ? local + ":00" : local}+03:00` : "");
 const DECISION = { ACCEPT: "Accept", DECLINE: "Decline", WITHDRAW: "Withdraw" };
@@ -72,7 +73,14 @@ export default function Reschedule({ booking, other, onPropose, onRespond, busy 
         <div className="rs-form">
           <div className="pj-field">
             <label htmlFor={`rs-start-${booking.id}`}>{t("New start time")}</label>
-            <input id={`rs-start-${booking.id}`} type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} />
+            <DateTimeField
+              id={`rs-start-${booking.id}`}
+              value={start}
+              dateLabel={t("New start date")}
+              timeLabel={t("New start time")}
+              empty={t("Choose a time")}
+              onChange={setStart}
+            />
           </div>
           <div className="pj-field">
             <label htmlFor={`rs-reason-${booking.id}`}>{t("Reason (optional)")}</label>

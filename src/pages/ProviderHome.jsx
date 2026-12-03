@@ -6,6 +6,7 @@ import useAuth from "../utils/auth.js";
 import { useT, useLanguage } from "../utils/language.js";
 import { listInvitations, listCurrentBookings, listJobs } from "../api/providerJobs.js";
 import { BOOKING_TEXT, when, money, budgetText, joinMeta, titleText } from "../utils/jobText.js";
+import useRefresh from "../utils/useRefresh.js";
 // Provider home with real numbers: pending invitations and active bookings.
 export default function ProviderHome() {
   const t = useT();
@@ -15,17 +16,28 @@ export default function ProviderHome() {
   const [books, setBooks] = useState(null);
   const [jobs, setJobs] = useState(null);
   const name = ((account && account.name) || "").split(" ")[0];
-  useEffect(() => {
+  // Loads the numbers. A quiet load keeps what is on screen if the backend does not answer.
+  function load(quiet) {
     listInvitations()
       .then((p) => setInv(p.items))
-      .catch(() => setInv([]));
+      .catch(() => {
+        if (!quiet) setInv([]);
+      });
     listCurrentBookings()
       .then((p) => setBooks(p.items))
-      .catch(() => setBooks([]));
+      .catch(() => {
+        if (!quiet) setBooks([]);
+      });
     listJobs(0, 1)
       .then((p) => setJobs(p.totalItems))
-      .catch(() => setJobs(null));
+      .catch(() => {
+        if (!quiet) setJobs(null);
+      });
+  }
+  useEffect(() => {
+    load(false);
   }, []);
+  useRefresh(() => load(true));
   // Invitations that still wait for an answer.
   const pending = (inv || []).filter((i) => i.invitationStatus === "PENDING").length;
   // Bookings that are still going on.

@@ -45,10 +45,15 @@ export const when = (iso, lang, withTime = false) => {
   const d = new Date(iso);
   if (isNaN(d)) return String(iso);
   const zone = { timeZone: "Africa/Addis_Ababa" };
-  return d.toLocaleString(
-    lang === "am" ? "am-ET" : "en-GB",
-    withTime ? { dateStyle: "medium", timeStyle: "short", ...zone } : { dateStyle: "medium", ...zone },
-  );
+  if (lang === "am")
+    return d.toLocaleString(
+      "am-ET",
+      withTime ? { dateStyle: "medium", timeStyle: "short", ...zone } : { dateStyle: "medium", ...zone },
+    );
+  const day = d.toLocaleDateString("en-GB", { dateStyle: "medium", ...zone });
+  if (!withTime) return day;
+  // English always shows a 12-hour time like 2:30 PM, never 14:30.
+  return `${day}, ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true, ...zone })}`;
 };
 // Shows a price like ETB 1,500.
 export const money = (n, cur = "ETB") => `${cur} ${Number(n).toLocaleString("en-US")}`;

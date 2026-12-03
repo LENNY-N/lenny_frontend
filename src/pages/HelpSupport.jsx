@@ -8,6 +8,7 @@ import useAuth from "../utils/auth.js";
 import { requestError } from "../utils/requestErrors.js";
 import { customerFaqs, providerFaqs } from "../data/help.js";
 import { when } from "../utils/jobText.js";
+import useRefresh from "../utils/useRefresh.js";
 // Names of the case statuses.
 const STATUS = { OPEN: "Open", IN_REVIEW: "In review", RESOLVED: "Resolved", CLOSED: "Closed" };
 // Names of the case types.
@@ -26,10 +27,11 @@ export default function HelpSupport() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const load = useCallback(
-    () =>
+    (quiet) =>
       listSupportCases()
         .then((p) => setCases(p.items))
         .catch((e) => {
+          if (quiet === true) return;
           setCases([]);
           setError(requestError(e, t));
         }),
@@ -39,6 +41,10 @@ export default function HelpSupport() {
     load();
     (isProvider ? listProviderBookings() : listBookings()).then((p) => setBookings(p.items)).catch(() => {});
   }, [load, isProvider]);
+  // Answers from support show up by themselves. Paused while the form is open.
+  useRefresh(() => {
+    if (!form) load(true);
+  });
   const q = query.trim().toLowerCase();
   const faqs = isProvider ? providerFaqs : customerFaqs;
   const list = faqs.filter((f) => !q || `${f.q} ${f.a}`.toLowerCase().includes(q));

@@ -129,10 +129,9 @@ export default function Auth() {
           <aside className="ax-brandbox">
             <div className="ax-brandbox__top">
               <span className="ax-pill">
-                <i />
                 {t("Skilled Services Marketplace")}
               </span>
-              <p className="ax-city">Addis Ababa • አዲስ አበባ</p>
+              <p className="ax-city">Addis Ababa አዲስ አበባ</p>
             </div>
             <div className="ax-brandbox__mid">
               <h2>{t("Find the Right Professional for Every Job")}</h2>

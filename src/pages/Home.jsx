@@ -60,7 +60,6 @@ export default function Home() {
         <div className="hero__grid">
           <div className="hero__copy">
             <span className="badge">
-              <i className="badge__dot" />
               {t("Skilled Services Marketplace • Addis Ababa")}
             </span>
             <h1>{t("Find the Right Professional for Your Job")}</h1>

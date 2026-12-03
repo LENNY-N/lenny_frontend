@@ -1,5 +1,5 @@
 import { publicPhotoSrc } from "../api/photo.js";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Modal from "../components/Modal.jsx";
 import { Link, useSearchParams } from "react-router-dom";
 import VerificationBanner from "../components/VerificationBanner.jsx";
@@ -27,6 +27,7 @@ import cardStar from "../assets/fp-card-star.svg";
 import inviteIcon from "../assets/fp-invite.svg";
 import pagePrev from "../assets/fp-page-prev.svg";
 import pageNext from "../assets/fp-page-next.svg";
+import useRefresh from "../utils/useRefresh.js";
 // Providers per page.
 const PAGE_SIZE = 6;
 // Filters when nothing is chosen.
@@ -77,10 +78,8 @@ export default function FindProviders() {
   }, []);
   // The backend can rank by match only with a category and a sub-city, and without a date, because a date needs a time window.
   const matchable = Boolean(applied.categoryId && applied.area && !applied.date);
-  useEffect(() => {
-    let alive = true;
-    setData(null);
-    setError("");
+  // The search with the filters now chosen.
+  const search = () =>
     listProviders({
       categoryId: applied.categoryId,
       serviceArea: applied.area,
@@ -93,13 +92,29 @@ export default function FindProviders() {
       sort: sort === "recommended" && matchable ? "recommended" : SORTS[sort],
       page,
       size: PAGE_SIZE,
-    })
+    });
+  // Counts the searches, so a late answer to an old search is ignored.
+  const searchNo = useRef(0);
+  useEffect(() => {
+    let alive = true;
+    searchNo.current += 1;
+    setData(null);
+    setError("");
+    search()
       .then((d) => alive && setData(d))
       .catch((e) => alive && setError(e.message));
     return () => {
       alive = false;
     };
   }, [applied, query, sort, page, matchable]);
+  // The list follows changes in providers by itself and keeps the filters, the page and the compare ticks.
+  useRefresh(() => {
+    if (!data || comparing) return;
+    const mine = searchNo.current;
+    search()
+      .then((d) => mine === searchNo.current && setData(d))
+      .catch(() => {});
+  });
   // Changes one filter in the draft. The list changes only when Apply is clicked.
   const set = (key, value) => setDraft((d) => ({ ...d, [key]: value }));
   // Adds or removes a provider from the compare list. Up to 5 can be chosen.

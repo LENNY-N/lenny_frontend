@@ -3,6 +3,7 @@ import { useT, useLanguage } from "../utils/language.js";
 import { listAuditEvents } from "../api/admin.js";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+import useRefresh from "../utils/useRefresh.js";
 // Admin activity log. The newest events come first.
 export default function AdminActivity() {
   const t = useT();
@@ -11,8 +12,8 @@ export default function AdminActivity() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   // Loads the next page. With reset it starts again from the first page.
-  function more(reset) {
-    setBusy(true);
+  function more(reset, quiet) {
+    if (!quiet) setBusy(true);
     listAuditEvents({ page: reset ? 0 : data.page + 1, size: 50 })
       .then((p) =>
         setData((d) => ({
@@ -23,14 +24,21 @@ export default function AdminActivity() {
         })),
       )
       .catch((e) => {
+        if (quiet) return;
         setError(requestError(e, t));
         setData((d) => ({ ...d, loaded: true }));
       })
-      .finally(() => setBusy(false));
+      .finally(() => {
+        if (!quiet) setBusy(false);
+      });
   }
   useEffect(() => {
     more(true);
   }, []);
+  // New events show up by themselves. Skipped after "load more", so the list does not jump.
+  useRefresh(() => {
+    if (!busy && data.page <= 0) more(true, true);
+  });
   return (
     <div className="ad-page">
       {error && (

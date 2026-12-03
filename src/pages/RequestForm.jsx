@@ -10,6 +10,7 @@ import { getCategories, categoryOptions, getPublicProvider } from "../api/profil
 import { createRequest, publishRequest, uploadAttachment, suggestCategory } from "../api/requests.js";
 import { requestError } from "../utils/requestErrors.js";
 import { isMapUrl } from "../utils/jobText.js";
+import { TimeSelect } from "../components/TimeSelect.jsx";
 // Biggest attachment, 10 MB.
 const MAX_BYTES = 10 * 1024 * 1024;
 // Allowed attachment types.
@@ -354,19 +355,19 @@ export default function RequestForm({ providerId }) {
                 <div className="pj-field">
                   <label htmlFor="pj-start">{t("Preferred Time Window")}</label>
                   <div className="pj-two">
-                    <input
+                    <TimeSelect
                       id="pj-start"
-                      type="time"
-                      aria-label={t("Start time")}
+                      label={t("Start time")}
                       value={form.start}
-                      onChange={(e) => set("start", e.target.value)}
+                      empty={t("Start time")}
+                      onChange={(v) => set("start", v)}
                     />
-                    <input
+                    <TimeSelect
                       id="pj-end"
-                      type="time"
-                      aria-label={t("End time")}
+                      label={t("End time")}
                       value={form.end}
-                      onChange={(e) => set("end", e.target.value)}
+                      empty={t("End time")}
+                      onChange={(v) => set("end", v)}
                     />
                   </div>
                   <span className="pj-hint">{t("Optional")}</span>

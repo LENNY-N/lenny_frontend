@@ -5,6 +5,7 @@ import { listVerifications, getVerification, decideVerification } from "../api/a
 import EvidenceCard from "../components/EvidenceCard.jsx";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+import useRefresh from "../utils/useRefresh.js";
 // Status filters.
 const STATUSES = ["PENDING", "APPROVED", "REJECTED", "ALL"];
 // Provider or customer.
@@ -34,16 +35,27 @@ export default function AdminVerifications() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const load = useCallback(() => {
-    setRows(null);
-    listVerifications({ status: status === "ALL" ? "" : status, subjectType: type, size: 50 })
-      .then((p) => setRows(p.items))
-      .catch((e) => {
-        setRows([]);
-        setError(requestError(e, t));
-      });
-  }, [status, type]);
-  useEffect(load, [load]);
+  // A quiet load keeps the list on screen and ignores a failed answer.
+  const load = useCallback(
+    (quiet) => {
+      if (quiet !== true) setRows(null);
+      listVerifications({ status: status === "ALL" ? "" : status, subjectType: type, size: 50 })
+        .then((p) => setRows(p.items))
+        .catch((e) => {
+          if (quiet === true) return;
+          setRows([]);
+          setError(requestError(e, t));
+        });
+    },
+    [status, type],
+  );
+  useEffect(() => {
+    load();
+  }, [load]);
+  // New submissions show up by themselves. Paused while a request is open or being decided.
+  useRefresh(() => {
+    if (!open && !busy) load(true);
+  });
   // Opens one request with its documents.
   async function show(id) {
     setError("");
@@ -138,7 +150,7 @@ export default function AdminVerifications() {
               <p>{t("Nothing to review yet.")}</p>
             ) : open.status === "PENDING" ? (
               <>
-                <label htmlFor="vd-reason">{t("Reason")}</label>
+                <label htmlFor="vd-reason">{t("")}</label>
                 <textarea
                   id="vd-reason"
                   rows="3"

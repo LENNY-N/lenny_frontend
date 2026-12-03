@@ -6,6 +6,7 @@ import { getCategories, categoryOptions } from "../api/profiles.js";
 import { listJobs } from "../api/providerJobs.js";
 import { requestError } from "../utils/requestErrors.js";
 import { budgetText, titleText, when } from "../utils/jobText.js";
+import useRefresh from "../utils/useRefresh.js";
 // Job feed for providers: open jobs in their categories.
 export default function FindJobs() {
   const t = useT();
@@ -15,9 +16,11 @@ export default function FindJobs() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   // Loads the next page of jobs.
-  function more(reset) {
-    setBusy(true);
-    setError("");
+  function more(reset, quiet) {
+    if (!quiet) {
+      setBusy(true);
+      setError("");
+    }
     listJobs(reset ? 0 : data.page + 1)
       .then((p) =>
         setData((d) => ({
@@ -28,10 +31,13 @@ export default function FindJobs() {
         })),
       )
       .catch((e) => {
+        if (quiet) return;
         setError(requestError(e, t));
         setData((d) => ({ ...d, loaded: true }));
       })
-      .finally(() => setBusy(false));
+      .finally(() => {
+        if (!quiet) setBusy(false);
+      });
   }
   useEffect(() => {
     getCategories()
@@ -39,6 +45,10 @@ export default function FindJobs() {
       .catch(() => {});
     more(true);
   }, []);
+  // New jobs show up by themselves. Skipped after "load more", so the list the user scrolled does not jump.
+  useRefresh(() => {
+    if (!busy && data.page <= 0) more(true, true);
+  });
   // Category name for a job.
   const label = (id) => (categoryOptions(cats, lang).find((o) => o.id === id) || {}).label || t("Service");
   return (

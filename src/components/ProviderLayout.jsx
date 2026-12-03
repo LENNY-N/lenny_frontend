@@ -9,6 +9,7 @@ import LanguageSwitch from "./LanguageSwitch.jsx";
 import { useT } from "../utils/language.js";
 import useAuth from "../utils/auth.js";
 import useUnread, { useUnreadMessages } from "../utils/useUnread.js";
+import useVerificationSync from "../utils/useVerificationSync.js";
 // Icon of each tab in the phone bottom bar.
 const NAVICON = { "/provider": "home", "/find-jobs": "search", "/provider/jobs": "briefcase", "/messages": "chat" };
 // Main tabs of the provider.
@@ -52,6 +53,7 @@ function ProviderHeader() {
   const [account] = useAuth();
   const unread = useUnread();
   const unreadMsgs = useUnreadMessages();
+  useVerificationSync("provider");
   const who = { name: account ? account.name : "", role: "Service Provider" };
   const menu = MENU.map((m) => ({ ...m, label: t(m.key) }));
   return (

@@ -7,6 +7,7 @@ import { useT, useLanguage } from "../utils/language.js";
 import { getCategories } from "../api/profiles.js";
 import { listRequests } from "../api/requests.js";
 import { requestStatus, budgetText, joinMeta, titleText, when } from "../utils/jobText.js";
+import useRefresh from "../utils/useRefresh.js";
 // Customer home: greeting, quick actions, categories and recent jobs from the backend.
 export default function CustomerHome() {
   const t = useT();
@@ -19,14 +20,22 @@ export default function CustomerHome() {
   const name = ((account && account.name) || "").split(" ")[0];
   // Category name in the chosen language.
   const catName = (c) => (lang === "am" ? c.name.am || c.name.en : c.name.en || c.name.am);
-  useEffect(() => {
-    getCategories()
-      .then(setCats)
-      .catch(() => {});
+  // Loads the categories and the latest jobs. A quiet load keeps what is on screen if the backend does not answer.
+  function load(quiet) {
+    if (!quiet)
+      getCategories()
+        .then(setCats)
+        .catch(() => {});
     listRequests(0, 3)
       .then((p) => setJobs(p.items))
-      .catch(() => setJobs([]));
+      .catch(() => {
+        if (!quiet) setJobs([]);
+      });
+  }
+  useEffect(() => {
+    load(false);
   }, []);
+  useRefresh(() => load(true));
   return (
     <div className="cust-container">
       <VerificationBanner who="customer" action="send invitations or post jobs" />

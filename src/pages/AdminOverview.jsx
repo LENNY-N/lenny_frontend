@@ -4,6 +4,7 @@ import { useT, useLanguage } from "../utils/language.js";
 import { getDashboard } from "../api/admin.js";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+import useRefresh from "../utils/useRefresh.js";
 // A small card that lists numbers by status.
 const Counts = ({ title, data, to }) => (
   <section className="ad-card">
@@ -24,11 +25,18 @@ export default function AdminOverview() {
   const [lang] = useLanguage();
   const [m, setM] = useState(null);
   const [error, setError] = useState("");
-  useEffect(() => {
+  // Loads the numbers. A quiet load keeps what is on screen if the backend does not answer.
+  function load(quiet) {
     getDashboard()
       .then(setM)
-      .catch((e) => setError(requestError(e, t)));
+      .catch((e) => {
+        if (!quiet) setError(requestError(e, t));
+      });
+  }
+  useEffect(() => {
+    load(false);
   }, []);
+  useRefresh(() => load(true));
   if (error)
     return (
       <p className="pj-error" role="alert">

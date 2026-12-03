@@ -9,6 +9,7 @@ import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
 import IdentityEvidence from "../components/IdentityEvidence.jsx";
 import { emptyIdentity, identityItems, identityMissing } from "../utils/identityEvidence.js";
+import useRefresh from "../utils/useRefresh.js";
 // File size in KB or MB.
 const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
 // Customer verification page: upload an ID, see the status and the reason if it was rejected.
@@ -21,19 +22,24 @@ export default function CustomerVerification() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   // Loads the current verification. No verification yet means we show the upload form.
-  const load = () =>
+  const load = (quiet) =>
     getCustomerVerification()
       .then((v2) => {
         setState({ loaded: true, v: v2 });
         if (v2 && v2.status) setVerification(String(v2.status).toLowerCase());
       })
       .catch((e) => {
+        if (quiet === true) return;
         setError(requestError(e, t));
         setState({ loaded: true, v: null });
       });
   useEffect(() => {
     load();
   }, []);
+  // The status changes by itself when the admin decides. Paused while documents are being sent.
+  useRefresh(() => {
+    if (!busy) load(true);
+  });
   // Sends the documents.
   async function submit() {
     const missing = identityMissing(ident);

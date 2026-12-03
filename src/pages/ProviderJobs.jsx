@@ -23,10 +23,14 @@ import useRefresh from "../utils/useRefresh.js";
 import Reschedule, { RESCHEDULE_OK } from "../components/Reschedule.jsx";
 import { INVITE_TEXT, BOOKING_TEXT, budgetText, when, money, hasAction } from "../utils/jobText.js";
 import { Sessions, MapCard } from "../components/BookingExtras.jsx";
+import { clock } from "../utils/time.js";
+import RatingStars from "../components/RatingStars.jsx";
+import { getRated, setRated } from "../utils/rated.js";
+import useReceivedReviews from "../utils/useReceivedReviews.js";
 // Names of the urgency values.
 const URGENCY_TEXT = { FLEXIBLE: "Flexible", NORMAL: "Normal", URGENT: "Urgent" };
 // Cuts a time to hours and minutes.
-const hm = (v) => (v ? String(v).slice(0, 5) : "");
+const hm = (v) => clock(v);
 // Time range as text, or "Any time".
 const timeText = (a, b, t) => (a && b ? `${hm(a)} – ${hm(b)}` : a ? hm(a) : t("Any time"));
 // A label and a value in the job details.
@@ -53,6 +57,7 @@ export default function ProviderJobs() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
   const [rating, setRating] = useState({});
+  const received = useReceivedReviews();
   const loadInv = useCallback(
     (quiet) =>
       listInvitations()
@@ -342,7 +347,7 @@ export default function ProviderJobs() {
                 </button>
               )}
               {b.status === "COMPLETION_PENDING" && <p>{t("Waiting for the customer to confirm.")}</p>}
-              {b.status === "COMPLETED" && !(rating[b.id] || {}).done && (
+              {b.status === "COMPLETED" && !getRated("provider", b.id) && !(rating[b.id] || {}).done && (
                 <div className="rate-box">
                   <p className="jd-label">{t("Rate the customer")}</p>
                   <div className="rate-stars" role="radiogroup" aria-label={t("Rating")}>
@@ -375,17 +380,47 @@ export default function ProviderJobs() {
                     disabled={!(rating[b.id] || {}).stars || busy === "r" + b.id}
                     onClick={async () => {
                       const r = rating[b.id];
+                      // A rating that already exists (for example made on another device) also closes the form.
+                      let again = false;
                       const ok = await run(
                         "r" + b.id,
-                        () => rateCustomer(b.id, r.stars, (r.comment || "").trim()),
+                        () =>
+                          rateCustomer(b.id, r.stars, (r.comment || "").trim()).catch((e) => {
+                            if (e.code !== "FEEDBACK_ALREADY_EXISTS") throw e;
+                            again = true;
+                          }),
                         loadBooks,
-                        "Thank you for your feedback.",
                       );
-                      if (ok) setRating((x) => ({ ...x, [b.id]: { ...x[b.id], done: true } }));
+                      if (ok) {
+                        setRated("provider", b.id, again ? 0 : r.stars);
+                        setRating((x) => ({ ...x, [b.id]: { ...x[b.id], done: true } }));
+                        setNotice(t(again ? "You have already rated this job." : "Thank you for your feedback."));
+                      }
                     }}
                   >
                     {t("Submit rating")}
                   </button>
+                </div>
+              )}
+              {b.status === "COMPLETED" && (
+                <div className="rt-summary">
+                  {getRated("provider", b.id) && (
+                    <p className="rt-line">
+                      <span className="rt-line__label">{t("Your rating")}</span>
+                      {getRated("provider", b.id).stars > 0 ? (
+                        <RatingStars value={getRated("provider", b.id).stars} />
+                      ) : (
+                        <span>{t("Submitted")}</span>
+                      )}
+                    </p>
+                  )}
+                  {received && received[b.id] && (
+                    <div className="rt-line rt-line--got">
+                      <span className="rt-line__label">{t("Rating you received")}</span>
+                      <RatingStars value={received[b.id].rating} />
+                      {received[b.id].comment && <p>{received[b.id].comment}</p>}
+                    </div>
+                  )}
                 </div>
               )}
             </article>

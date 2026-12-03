@@ -4,6 +4,10 @@ import { listMyReviews } from "../api/reviews.js";
 import ReviewerPhoto from "../components/ReviewerPhoto.jsx";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+import useRefresh from "../utils/useRefresh.js";
+import RatingStars from "../components/RatingStars.jsx";
+// Reviews per page.
+const PAGE = 50;
 // Reviews the user got. Reviewers without a name show as Anonymous.
 export default function MyReviews() {
   const t = useT();
@@ -11,24 +15,35 @@ export default function MyReviews() {
   const [items, setItems] = useState(null);
   const [page, setPage] = useState(0);
   const [more, setMore] = useState(false);
+  const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    listMyReviews(0)
+  // Loads the first page. A quiet load keeps what is on screen if the backend does not answer.
+  function load(quiet) {
+    listMyReviews(0, PAGE)
       .then((p) => {
         setItems(p.items || []);
         setMore(Boolean(p.hasNext));
+        setTotal(p.totalItems ?? (p.items || []).length);
       })
       .catch((e) => {
+        if (quiet) return;
         setItems([]);
         setError(requestError(e, t));
       });
+  }
+  useEffect(() => {
+    load(false);
   }, []);
+  // New reviews show up by themselves. Skipped after "load more", so the list does not jump.
+  useRefresh(() => {
+    if (!busy && page === 0) load(true);
+  });
   // Loads more reviews.
   async function next() {
     setBusy(true);
     try {
-      const p = await listMyReviews(page + 1);
+      const p = await listMyReviews(page + 1, PAGE);
       setItems((cur) => [...cur, ...(p.items || [])]);
       setMore(Boolean(p.hasNext));
       setPage(page + 1);
@@ -38,6 +53,13 @@ export default function MyReviews() {
       setBusy(false);
     }
   }
+  // Average and the number of reviews for each star count, from the reviews on screen.
+  const shown = items || [];
+  const avg = shown.length ? shown.reduce((s, r) => s + (r.rating || 0), 0) / shown.length : 0;
+  const counts = {};
+  shown.forEach((r) => {
+    counts[r.rating] = (counts[r.rating] || 0) + 1;
+  });
   return (
     <div className="hs">
       <div className="hs-wrap">
@@ -51,6 +73,28 @@ export default function MyReviews() {
             {error}
           </p>
         )}
+        {items && items.length > 0 && (
+          <section className="rv-sum" aria-label={t("Rating summary")}>
+            <div className="rv-sum__score">
+              <b>{avg.toFixed(1)}</b>
+              <RatingStars value={avg} size={24} />
+              <span className="rv-sum__count">
+                {total} {t(total === 1 ? "review" : "reviews")}
+              </span>
+            </div>
+            <ul className="rv-sum__bars">
+              {[5, 4, 3, 2, 1].map((n) => (
+                <li key={n}>
+                  <span>{n} ★</span>
+                  <i>
+                    <em style={{ width: (100 * (counts[n] || 0)) / items.length + "%" }} />
+                  </i>
+                  <span>{counts[n] || 0}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {items === null && <p>{t("Loading…")}</p>}
         {items && items.length === 0 && !error && <p className="hs-empty">{t("You have no reviews yet.")}</p>}
         {(items || []).map((r) => {
@@ -63,9 +107,8 @@ export default function MyReviews() {
                 {r.reviewer && r.reviewer.role && (
                   <small> · {t(r.reviewer.role === "CUSTOMER" ? "Customer" : "Provider")}</small>
                 )}
-                <p className="ps-stars" aria-label={`${r.rating} / 5`}>
-                  {"★".repeat(r.rating)}
-                  {"☆".repeat(5 - r.rating)}
+                <p className="ps-stars">
+                  <RatingStars value={r.rating} size={20} />
                 </p>
                 {r.comment && <p>{r.comment}</p>}
                 <p>

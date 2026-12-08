@@ -9,6 +9,13 @@ import { basisOptions } from "../data/onboardingProvider.js";
 import SkillPicker, { skillSuggestions } from "../components/SkillPicker.jsx";
 import { getCategories, categoryOptions, saveProviderProfile, saveProviderCategories } from "../api/profiles.js";
 import { updateSessionName } from "../utils/auth.js";
+import {
+  GENDER_OPTIONS,
+  maxDateOfBirth,
+  minDateOfBirth,
+  validateDateOfBirth,
+  validateGender,
+} from "../utils/personalInfo.js";
 // Longest bio the backend accepts.
 const MAX_BIO = 4e3;
 // Shortest bio we accept.
@@ -20,7 +27,17 @@ export default function ProviderOnboardProfile() {
   const [lang] = useLanguage();
   const [cats, setCats] = useState(null);
   const [loadError, setLoadError] = useState("");
-  const [f, setF] = useState({ name: "", category: "", years: "", bio: "", portfolio: "", title: "", summary: "" });
+  const [f, setF] = useState({
+    name: "",
+    dateOfBirth: "",
+    gender: "",
+    category: "",
+    years: "",
+    bio: "",
+    portfolio: "",
+    title: "",
+    summary: "",
+  });
   const [skills, setSkills] = useState([]);
   const [areas, setAreas] = useState([]);
   const [services, setServices] = useState([{ id: 1, item: "", rate: "", basis: "Per Job" }]);
@@ -61,6 +78,10 @@ export default function ProviderOnboardProfile() {
     const years = Number(f.years);
     if (f.name.trim().length < 2 || f.name.trim().length > 160)
       err.name = "Enter your full name (2 to 160 characters).";
+    const dobErr = validateDateOfBirth(f.dateOfBirth);
+    if (dobErr) err.dateOfBirth = dobErr;
+    const genderErr = validateGender(f.gender);
+    if (genderErr) err.gender = genderErr;
     if (!f.category) err.category = "Choose a service category.";
     if (f.years === "" || !Number.isInteger(years) || years < 0 || years > 80)
       err.years = "Enter a whole number from 0 to 80.";
@@ -83,6 +104,8 @@ export default function ProviderOnboardProfile() {
     try {
       const body = {
         fullName: f.name.trim(),
+        dateOfBirth: f.dateOfBirth,
+        gender: f.gender,
         experienceYears: years,
         portfolioSummary: f.portfolio.trim() || null,
         pricingSummary,
@@ -171,6 +194,35 @@ export default function ProviderOnboardProfile() {
             onChange={(e) => set("name", e.target.value)}
           />
         </Field>
+        <div className="op-two">
+          <Field label="Date of Birth *" error={errors.dateOfBirth}>
+            <input
+              id="op-dob"
+              type="date"
+              required
+              min={minDateOfBirth()}
+              max={maxDateOfBirth()}
+              value={f.dateOfBirth}
+              onChange={(e) => set("dateOfBirth", e.target.value)}
+            />
+            <small>{t("Kept private and never shown to other users. Must be 18 or older.")}</small>
+          </Field>
+          <Field label="Gender *" error={errors.gender}>
+            <select
+              id="op-gender"
+              required
+              value={f.gender}
+              onChange={(e) => set("gender", e.target.value)}
+            >
+              <option value="">{t("Select gender")}</option>
+              {GENDER_OPTIONS.map((g) => (
+                <option key={g.value} value={g.value}>
+                  {t(g.label)}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
         <div className="op-two">
           <Field label="Professional title" error={errors.title}>
             <input type="text" maxLength="160" value={f.title} onChange={(e) => set("title", e.target.value)} />

@@ -1586,14 +1586,14 @@ export const AM = {
   "This policy explains what personal information LENNY collects, why we collect it, and the choices you have. We follow the Personal Data Protection Proclamation No. 1321/2024 of Ethiopia.":
     "ይህ ፖሊሲ ሌኒ ምን ግላዊ መረጃ እንደሚሰበስብ፣ ለምን እንደሚሰበስብ እና ምን ምርጫዎች እንዳሉዎት ያብራራል። የኢትዮጵያን የግል መረጃ ጥበቃ አዋጅ ቁጥር 1321/2016ን እንከተላለን።",
   "What we collect": "የምንሰበስበው",
-  "Your name, phone number, email, sub-city and general area; the requests you post and messages you send; Posting Fee payment references; and, for verification, the identity documents you upload. Providers also add skills, certificates, and work photos.":
-    "ስምዎ፣ ስልክ ቁጥርዎ፣ ኢሜይልዎ፣ ክፍለ ከተማዎ እና አጠቃላይ አካባቢዎ፤ የሚለጥፏቸው ጥያቄዎች እና የሚልኳቸው መልእክቶች፤ የመለጠፊያ ክፍያ ማጣቀሻዎች፤ እና ለማረጋገጫ የሚጭኗቸው የማንነት ሰነዶች። አቅራቢዎች ክህሎቶችን፣ ሰርተፊኬቶችን እና የሥራ ፎቶዎችንም ያክላሉ።",
+  "Your name, date of birth, gender, phone number, email, sub-city and general area; the requests you post and messages you send; Posting Fee payment references; and, for verification, the identity documents you upload. Providers also add skills, certificates, and work photos.":
+    "ስምዎ፣ የትውልድ ቀንዎ፣ ጾታዎ፣ ስልክ ቁጥርዎ፣ ኢሜይልዎ፣ ክፍለ ከተማዎ እና አጠቃላይ አካባቢዎ፤ የሚለጥፏቸው ጥያቄዎች እና የሚልኳቸው መልእክቶች፤ የመለጠፊያ ክፍያ ማጣቀሻዎች፤ እና ለማረጋገጫ የሚጭኗቸው የማንነት ሰነዶች። አቅራቢዎች ክህሎቶችን፣ ሰርተፊኬቶችን እና የሥራ ፎቶዎችንም ያክላሉ።",
   "Why we use it": "ለምን እንጠቀምበታለን",
   "To run your account, verify users, match you with providers, process Posting Fees, keep the platform safe, review support cases, and send notifications. We do not sell your personal information.":
     "መለያዎን ለማስኬድ፣ ተጠቃሚዎችን ለማረጋገጥ፣ ከአቅራቢዎች ጋር ለማዛመድ፣ የመለጠፊያ ክፍያዎችን ለማስተናገድ፣ መድረኩን ደህንነቱ የተጠበቀ ለማድረግ፣ የድጋፍ ጉዳዮችን ለመገምገም እና ማሳወቂያዎችን ለመላክ። የግል መረጃዎን አንሸጥም።",
   "What others can see": "ሌሎች ምን ማየት ይችላሉ",
-  "Before a booking is confirmed, providers only see your general area. Your stored phone number and exact service location are shared only after the booking is confirmed. Provider profiles show name, trade, rating, and reviews.":
-    "ቦታ ማስያዣው ከመረጋገጡ በፊት አቅራቢዎች አጠቃላይ አካባቢዎን ብቻ ያያሉ። የተቀመጠው ስልክ ቁጥርዎ እና ትክክለኛ የአገልግሎት ቦታዎ የሚጋራው ቦታ ማስያዣው ከተረጋገጠ በኋላ ብቻ ነው። የአቅራቢ መገለጫዎች ስም፣ ሙያ፣ ደረጃ እና አስተያየቶችን ያሳያሉ።",
+  "Before a booking is confirmed, providers only see your name, gender, and general area. Your date of birth is always kept private and is never shown to other users. Your stored phone number and exact service location are shared only after the booking is confirmed. Provider profiles show name, gender, trade, rating, and reviews.":
+    "ቦታ ማስያዣው ከመረጋገጡ በፊት አቅራቢዎች ስምዎን፣ ጾታዎን እና አጠቃላይ አካባቢዎን ብቻ ያያሉ። የትውልድ ቀንዎ ሁልጊዜ በሚስጥር ይጠበቃል፤ ለሌሎች ተጠቃሚዎች በጭራሽ አይታይም። የተቀመጠው ስልክ ቁጥርዎ እና ትክክለኛ የአገልግሎት ቦታዎ የሚጋራው ቦታ ማስያዣው ከተረጋገጠ በኋላ ብቻ ነው። የአቅራቢ መገለጫዎች ስም፣ ጾታ፣ ሙያ፣ ደረጃ እና አስተያየቶችን ያሳያሉ።",
   "Verification documents": "የማረጋገጫ ሰነዶች",
   "Verification documents are restricted to authorised LENNY administrators and are not shown publicly.":
     "የማረጋገጫ ሰነዶች ለተፈቀደላቸው የሌኒ አስተዳዳሪዎች ብቻ የተገደቡ ናቸው፤ በይፋ አይታዩም።",
@@ -1638,4 +1638,19 @@ export const AM = {
   "Verifying your payment…": "ክፍያዎን በማረጋገጥ ላይ…",
   Pay: "ክፈል",
   "Skip to main content": "ወደ ዋና ይዘት ዝለል",
+  "Date of Birth": "የትውልድ ቀን",
+  "Date of Birth *": "የትውልድ ቀን *",
+  Gender: "ጾታ",
+  "Gender *": "ጾታ *",
+  Male: "ወንድ",
+  Female: "ሴት",
+  "Select gender": "ጾታ ይምረጡ",
+  "Kept private and never shown to other users. Must be 18 or older.":
+    "በሚስጥር ይጠበቃል፤ ለሌሎች ተጠቃሚዎች በጭራሽ አይታይም። ዕድሜዎ 18 ዓመት ወይም ከዚያ በላይ መሆን አለበት።",
+  "Enter your date of birth.": "የትውልድ ቀንዎን ያስገቡ።",
+  "Enter a valid date of birth.": "ትክክለኛ የትውልድ ቀን ያስገቡ።",
+  "Date of birth must be in the past.": "የትውልድ ቀን ያለፈ ቀን መሆን አለበት።",
+  "You must be at least 18 years old.": "ቢያንስ 18 ዓመት ሊሞላዎት ይገባል።",
+  "You must be at least 18 years old": "ቢያንስ 18 ዓመት ሊሞላዎት ይገባል።",
+  "Select your gender.": "ጾታዎን ይምረጡ።",
 };

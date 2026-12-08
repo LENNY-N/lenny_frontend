@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, fetchProtectedBlob } from "../api/client.js";
 import { useT, useLanguage } from "../utils/language.js";
+import { genderLabel } from "../utils/personalInfo.js";
 import Icon from "./Icon.jsx";
 // Card with the customer name that the provider sees. The data comes from a link the backend gave.
 export default function CustomerCard({ url, fallbackName }) {
@@ -38,6 +39,8 @@ export default function CustomerCard({ url, fallbackName }) {
   if (!name) return null;
   const district = c && c.district ? (lang === "am" && c.district.nameAm ? c.district.nameAm : c.district.name) : "";
   const area = [c && c.generalArea, district].filter((v, i, a) => v && a.indexOf(v) === i).join(" · ");
+  const gender = c ? genderLabel(c.gender, t) : "";
+  const meta = [gender, area].filter(Boolean).join(" · ");
   const rated = c && c.averageRating !== null && c.averageRating !== void 0;
   return (
     <div className="cc">
@@ -50,7 +53,7 @@ export default function CustomerCard({ url, fallbackName }) {
       )}
       <div>
         <b>{name}</b>
-        {area && <span>{area}</span>}
+        {meta && <span>{meta}</span>}
         {c && (
           <span>
             <Icon name="star" size={12} />{" "}

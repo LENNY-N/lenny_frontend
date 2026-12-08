@@ -5,6 +5,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import VerificationBanner from "../components/VerificationBanner.jsx";
 import useVerification from "../utils/verification.js";
 import { useT, useLanguage } from "../utils/language.js";
+import { genderLabel } from "../utils/personalInfo.js";
 import { SUBCITIES, subCityLabel } from "../data/subcities.js";
 import { getCategories, listProviders, compareProviders } from "../api/profiles.js";
 import crumbChevron from "../assets/fp-crumb-chevron.svg";
@@ -476,6 +477,12 @@ export default function FindProviders() {
                         <img src={cardBrief} alt="" width="13.125" height="13.125" />
                         {p.experienceYears} {t("yrs experience")}
                       </span>
+                      {genderLabel(p.gender, t) && (
+                        <>
+                          <span className="fp-meta__dot">•</span>
+                          <span>{genderLabel(p.gender, t)}</span>
+                        </>
+                      )}
                     </div>
                     <div className="fp-rating-box">
                       <span className="fp-rating-box__left">
@@ -616,6 +623,7 @@ export default function FindProviders() {
                 <tbody>
                   {[
                     [t("Verification"), () => t("Approved by LENNY")],
+                    [t("Gender"), (p) => genderLabel(p.gender, t) || t("Not specified")],
                     [t("Service area"), (p) => p.serviceArea],
                     [t("Experience"), (p) => p.experienceYears + " " + t("years")],
                     [

@@ -90,4 +90,18 @@ export const AM_PROVIDER = {
   "View status": "ሁኔታን እይ",
   "send proposals": "ሃሳብ መላክ",
   "send invitations and publish jobs": "ግብዣ መላክና ሥራ መለጠፍ",
+  "Date of Birth": "የትውልድ ቀን",
+  "Date of Birth *": "የትውልድ ቀን *",
+  Gender: "ጾታ",
+  "Gender *": "ጾታ *",
+  Male: "ወንድ",
+  Female: "ሴት",
+  "Select gender": "ጾታ ይምረጡ",
+  "Kept private and never shown to other users. Must be 18 or older.":
+    "በሚስጥር ይጠበቃል፤ ለሌሎች ተጠቃሚዎች በጭራሽ አይታይም። ዕድሜዎ 18 ዓመት ወይም ከዚያ በላይ መሆን አለበት።",
+  "Enter your date of birth.": "የትውልድ ቀንዎን ያስገቡ።",
+  "Enter a valid date of birth.": "ትክክለኛ የትውልድ ቀን ያስገቡ።",
+  "Date of birth must be in the past.": "የትውልድ ቀን ያለፈ ቀን መሆን አለበት።",
+  "You must be at least 18 years old.": "ቢያንስ 18 ዓመት ሊሞላዎት ይገባል።",
+  "Select your gender.": "ጾታዎን ይምረጡ።",
 };

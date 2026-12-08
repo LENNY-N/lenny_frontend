@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import ReviewerPhoto from "../components/ReviewerPhoto.jsx";
 import { useT, useLanguage } from "../utils/language.js";
+import { genderLabel } from "../utils/personalInfo.js";
 import { getPublicProvider, getProviderReviews } from "../api/profiles.js";
 // Days in the order of the week.
 const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
@@ -147,6 +148,12 @@ export default function ProviderProfile() {
                 <Icon name="pin" size={13} />
                 {p.serviceArea}
               </span>
+              {genderLabel(p.gender, t) && (
+                <span className="pp-meta">
+                  <Icon name="user" size={13} />
+                  {genderLabel(p.gender, t)}
+                </span>
+              )}
             </div>
             <div className="pp-hero__meta">
               <span className="pp-meta">

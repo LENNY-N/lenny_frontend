@@ -18,6 +18,13 @@ import {
 } from "../components/ProfileLists.jsx";
 import { sections } from "../data/providerProfile.js";
 import { useT, useLanguage } from "../utils/language.js";
+import {
+  GENDER_OPTIONS,
+  maxDateOfBirth,
+  minDateOfBirth,
+  validateDateOfBirth,
+  validateGender,
+} from "../utils/personalInfo.js";
 import { api } from "../api/client.js";
 import { useOwnPhoto } from "../api/photo.js";
 import {
@@ -72,6 +79,8 @@ export default function ProviderProfileEdit() {
   const [pricing, setPricing] = useState("");
   const [portfolio, setPortfolio] = useState("");
   const [name, setName] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [gender, setGender] = useState("");
   const photo = useOwnPhoto();
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -113,6 +122,8 @@ export default function ProviderProfileEdit() {
         setPricing(p.pricingSummary || "");
         setPortfolio(p.portfolioSummary || "");
         setName(p.fullName || "");
+        setDateOfBirth(p.dateOfBirth || "");
+        setGender(p.gender || "");
         if (p.fullName) updateSessionName(p.fullName);
         setTitle(p.professionalTitle || "");
         setSummary(p.qualificationSummary || "");
@@ -176,6 +187,8 @@ export default function ProviderProfileEdit() {
       }
       const body = {
         fullName: name.trim(),
+        dateOfBirth,
+        gender,
         experienceYears: Number(years),
         portfolioSummary: portfolio.trim() || null,
         pricingSummary: pricing.trim(),
@@ -208,6 +221,13 @@ export default function ProviderProfileEdit() {
     if (pricing.trim().length < 2) n.pricing = "Describe your services and rates.";
     if (pricing.length > 1e3) n.pricing = "Use 1000 characters or fewer.";
     if (name.trim().length < 2 || name.trim().length > 160) n.name = "Enter your full name (2 to 160 characters).";
+    const dobErr = validateDateOfBirth(dateOfBirth);
+    if (dobErr) n.dateOfBirth = dobErr;
+    const genderErr = validateGender(gender);
+    if (genderErr) n.gender = genderErr;
+    if (section !== "professional" && (n.dateOfBirth || n.gender)) {
+      n.form = n.dateOfBirth || n.gender;
+    }
     if (title.trim() && (title.trim().length < 2 || title.trim().length > 160)) n.title = "Use 2 to 160 characters.";
     if (summary.trim() && (summary.trim().length < 2 || summary.trim().length > 240))
       n.summary = "Use 2 to 240 characters.";
@@ -357,6 +377,35 @@ export default function ProviderProfileEdit() {
                   onChange={(e) => setName(e.target.value)}
                 />
               </Field>
+              <div className="ppe-grid">
+                <Field label="Date of Birth *" error={errors.dateOfBirth}>
+                  <input
+                    id="pe-dob"
+                    type="date"
+                    required
+                    min={minDateOfBirth()}
+                    max={maxDateOfBirth()}
+                    value={dateOfBirth}
+                    onChange={(e) => setDateOfBirth(e.target.value)}
+                  />
+                  <small>{t("Kept private and never shown to other users. Must be 18 or older.")}</small>
+                </Field>
+                <Field label="Gender *" error={errors.gender}>
+                  <select
+                    id="pe-gender"
+                    required
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value)}
+                  >
+                    <option value="">{t("Select gender")}</option>
+                    {GENDER_OPTIONS.map((g) => (
+                      <option key={g.value} value={g.value}>
+                        {t(g.label)}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
               <Field label="Professional title" error={errors.title}>
                 <input
                   type="text"

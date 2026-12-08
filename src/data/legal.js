@@ -54,7 +54,7 @@ export const PRIVACY = {
   sections: [
     [
       "What we collect",
-      "Your name, phone number, email, sub-city and general area; the requests you post and messages you send; Posting Fee payment references; and, for verification, the identity documents you upload. Providers also add skills, certificates, and work photos.",
+      "Your name, date of birth, gender, phone number, email, sub-city and general area; the requests you post and messages you send; Posting Fee payment references; and, for verification, the identity documents you upload. Providers also add skills, certificates, and work photos.",
     ],
     [
       "Why we use it",
@@ -62,7 +62,7 @@ export const PRIVACY = {
     ],
     [
       "What others can see",
-      "Before a booking is confirmed, providers only see your general area. Your stored phone number and exact service location are shared only after the booking is confirmed. Provider profiles show name, trade, rating, and reviews.",
+      "Before a booking is confirmed, providers only see your name, gender, and general area. Your date of birth is always kept private and is never shown to other users. Your stored phone number and exact service location are shared only after the booking is confirmed. Provider profiles show name, gender, trade, rating, and reviews.",
     ],
     [
       "Verification documents",

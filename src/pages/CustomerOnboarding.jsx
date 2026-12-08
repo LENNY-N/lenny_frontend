@@ -10,6 +10,13 @@ import { SUBCITIES, subCityOption } from "../data/subcities.js";
 import { useT, useLanguage } from "../utils/language.js";
 import useAuth, { updateSessionName } from "../utils/auth.js";
 import { toE164 } from "../utils/phone.js";
+import {
+  GENDER_OPTIONS,
+  maxDateOfBirth,
+  minDateOfBirth,
+  validateDateOfBirth,
+  validateGender,
+} from "../utils/personalInfo.js";
 import { getDistricts, getCustomerProfile, saveCustomerProfile } from "../api/profiles.js";
 // One-step onboarding for a new customer: name and area.
 export default function CustomerOnboarding() {
@@ -19,7 +26,7 @@ export default function CustomerOnboarding() {
   const [account] = useAuth();
   const [districts, setDistricts] = useState(null);
   const [loadError, setLoadError] = useState("");
-  const [form, setForm] = useState({ name: "", phone: "", area: "" });
+  const [form, setForm] = useState({ name: "", phone: "", area: "", dateOfBirth: "", gender: "" });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   useEffect(() => {
@@ -35,6 +42,8 @@ export default function CustomerOnboarding() {
             name: p.fullName || "",
             phone: p.phone || "",
             area: p.serviceAreaId || "",
+            dateOfBirth: p.dateOfBirth || "",
+            gender: p.gender || "",
           }),
       )
       .catch(() => {});
@@ -56,6 +65,10 @@ export default function CustomerOnboarding() {
     if (name.length > 160) err.name = "Use 160 characters or fewer.";
     const phone = toE164(form.phone);
     if (phone === null) err.phone = "Enter a valid phone number, like 91 234 5678.";
+    const dobErr = validateDateOfBirth(form.dateOfBirth);
+    if (dobErr) err.dateOfBirth = dobErr;
+    const genderErr = validateGender(form.gender);
+    if (genderErr) err.gender = genderErr;
     if (!form.area) err.area = "Choose your sub-city.";
     setErrors(err);
     if (Object.keys(err).length > 0) return;
@@ -67,6 +80,8 @@ export default function CustomerOnboarding() {
         phone: phone || null,
         preferredLanguage: lang === "am" ? "AM" : "EN",
         serviceAreaId: form.area,
+        dateOfBirth: form.dateOfBirth,
+        gender: form.gender,
       });
       updateSessionName(name);
       navigate("/home");
@@ -133,6 +148,37 @@ export default function CustomerOnboarding() {
                     autoComplete="tel"
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   />
+                </span>
+              </Field>
+              <Field label="Date of Birth *" error={errors.dateOfBirth}>
+                <span className="co-input">
+                  <Icon name="calendar" size={16} />
+                  <input
+                    type="date"
+                    required
+                    min={minDateOfBirth()}
+                    max={maxDateOfBirth()}
+                    value={form.dateOfBirth}
+                    onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
+                  />
+                </span>
+                <small>{t("Kept private and never shown to other users. Must be 18 or older.")}</small>
+              </Field>
+              <Field label="Gender *" error={errors.gender}>
+                <span className="co-input">
+                  <Icon name="user" size={16} />
+                  <select
+                    required
+                    value={form.gender}
+                    onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                  >
+                    <option value="">{t("Select gender")}</option>
+                    {GENDER_OPTIONS.map((g) => (
+                      <option key={g.value} value={g.value}>
+                        {t(g.label)}
+                      </option>
+                    ))}
+                  </select>
                 </span>
               </Field>
             </div>

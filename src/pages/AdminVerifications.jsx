@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useT, useLanguage } from "../utils/language.js";
 import { listVerifications, getVerification, decideVerification } from "../api/admin.js";
-import ApplicantCard from "../components/ApplicantCard.jsx";
+import { AccountLink, Pager } from "../components/AdminUI.jsx";
+import Icon from "../components/Icon.jsx";
 import EvidenceCard from "../components/EvidenceCard.jsx";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
@@ -28,9 +29,12 @@ export default function AdminVerifications() {
   // Changes the filter and goes back to the list.
   const setFilter = (next) => {
     const q = { status, type, ...next };
+    setPage(0);
     setParams(Object.fromEntries(Object.entries(q).filter(([, v]) => v)));
   };
   const [rows, setRows] = useState(null);
+  const [page,setPage]=useState(0);
+  const [hasNext,setHasNext]=useState(false);
   const [open, setOpen] = useState(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
@@ -40,15 +44,15 @@ export default function AdminVerifications() {
   const load = useCallback(
     (quiet) => {
       if (quiet !== true) setRows(null);
-      listVerifications({ status: status === "ALL" ? "" : status, subjectType: type, size: 50 })
-        .then((p) => setRows(p.items))
+      listVerifications({ status: status === "ALL" ? "" : status, subjectType: type, page, size: 20 })
+        .then((p) => {setRows(p.items);setHasNext(p.hasNext);})
         .catch((e) => {
           if (quiet === true) return;
           setRows([]);
           setError(requestError(e, t));
         });
     },
-    [status, type],
+    [status, type, page],
   );
   useEffect(() => {
     load();
@@ -57,6 +61,15 @@ export default function AdminVerifications() {
   useRefresh(() => {
     if (!open && !busy) load(true);
   });
+  const verificationId = params.get("verificationId");
+  const returnTo = params.get("returnTo");
+  const accountReturn = returnTo && /^\/admin\/accounts\/[0-9a-f-]+(?:\?|$)/i.test(returnTo) ? returnTo : null;
+  useEffect(() => {
+    if (!verificationId) return;
+    let live = true;
+    getVerification(verificationId).then(r => live && setOpen(r)).catch(e => live && setError(requestError(e,t)));
+    return () => { live = false; };
+  }, [verificationId]);
   // Opens one request with its documents.
   async function show(id) {
     setError("");
@@ -107,16 +120,19 @@ export default function AdminVerifications() {
   if (open) {
     const latest = currentAttempt;
     return (
-      <div className="ad-page">
+      <div className="ad-page au-verification-detail">
+        <nav className="au-verification-nav" aria-label={t("Back navigation")}>
+        {accountReturn && <Link to={accountReturn}>← {t("Back to account")}</Link>}
         <button type="button" className="vr-back" onClick={() => setOpen(null)}>
           ← {t("Back to list")}
-        </button>
+        </button></nav>
         {error && (
           <p className="pj-error" role="alert">
             {error}
           </p>
         )}
         <section className="ad-card vr-sum">
+          <div className="au-applicant-heading"><span className="au-section-icon"><Icon name={open.subjectType === "PROVIDER" ? "briefcase" : "user"} size={22}/></span><div><p>{t("Identity application")}</p><h2>{open.applicant?.fullName || t(TYPE_TEXT[open.subjectType] || open.subjectType)}</h2></div></div>
           <div>
             <small>{t("Applicant type")}</small>
             <b>{t(TYPE_TEXT[open.subjectType] || open.subjectType)}</b>
@@ -131,9 +147,7 @@ export default function AdminVerifications() {
           </div>
           <div>
             <small>{t("Account ID")}</small>
-            <b className="vr-id" title={open.subjectUserId}>
-              {String(open.subjectUserId || "").slice(0, 8)}…
-            </b>
+            <AccountLink id={open.subjectUserId}/>
           </div>
           <div>
             <small>{t("Documents")}</small>
@@ -141,23 +155,19 @@ export default function AdminVerifications() {
           </div>
         </section>
         <div className="vr-cols">
-          <div className="vr-main">
-            <ApplicantCard applicant={open.applicant} />
-            <h2 className="vr-docs-h">{t("Documents")}</h2>
-            <div className="vr-docs">
-              {evidence.length === 0 && <p>{t("No documents were uploaded.")}</p>}
-              {evidence.map((ev) => (
-                <EvidenceCard key={ev.id} ev={ev} lang={lang} />
-              ))}
-            </div>
-          </div>
+          <section className="ad-card au-current-evidence"><div className="au-evidence-heading"><h2>{t("Current submission")}</h2><span>{evidence.length} {t("Documents")}</span></div><p className="au-tools-hint">{t("Select a document to view it at full size.")}</p><div className="vr-docs">
+            {evidence.length === 0 && <p>{t("No documents were uploaded.")}</p>}
+            {evidence.map((ev) => (
+              <EvidenceCard key={ev.id} ev={ev} lang={lang} />
+            ))}
+          </div></section>
           <aside className="ad-card vr-side">
-            <h2>{t("Decision")}</h2>
+            <div className="au-section-heading"><Icon name="shieldCheck" size={20}/><h2>{t("Review decision")}</h2></div>
             {open.status === "PENDING" && !open.currentSubmissionId ? (
               <p>{t("Nothing to review yet.")}</p>
             ) : open.status === "PENDING" ? (
               <>
-                <label htmlFor="vd-reason">{t("")}</label>
+                <label htmlFor="vd-reason">{t("Decision reason")}</label>
                 <textarea
                   id="vd-reason"
                   rows="3"
@@ -188,11 +198,7 @@ export default function AdminVerifications() {
                 <ul className="vr-history">
                   {open.decisions.map((d, i) => (
                     <li key={i}>
-                      <div className="vr-h__top">
-                        {pill(d.resultingStatus)}
-                        <span>{when(d.decidedAt, lang, true)}</span>
-                      </div>
-                      <p>{d.reason}</p>
+                      <div className="au-decision-event">{pill(d.resultingStatus)}<time>{when(d.decidedAt, lang, true)}</time><p>{d.reason}</p></div>
                     </li>
                   ))}
                 </ul>
@@ -200,6 +206,17 @@ export default function AdminVerifications() {
             )}
           </aside>
         </div>
+        <section className="ad-card">
+          <h2>{t("Submission history")}</h2>
+          {(open.submissions || []).filter(s => s.id !== open.currentSubmissionId).map(submission => (
+            <details key={submission.id}>
+              <summary>{when(submission.submittedAt, lang, true)} · {submission.evidence?.length || 0} {t("Documents")}</summary>
+              <p>{t("Historical submission — decisions apply only to the current submission.")}</p>
+              <div className="vr-docs">{(submission.evidence || []).map(ev => <EvidenceCard key={ev.id} ev={ev} lang={lang} />)}</div>
+            </details>
+          ))}
+          {(open.submissions || []).filter(s => s.id !== open.currentSubmissionId).length === 0 && <p>{t("No previous submissions.")}</p>}
+        </section>
       </div>
     );
   }
@@ -240,6 +257,7 @@ export default function AdminVerifications() {
       {notice && <p role="status">{notice}</p>}
       {rows === null && <p>{t("Loading…")}</p>}
       {rows && rows.length === 0 && <p className="empty">{t("Nothing to review here.")}</p>}
+      <Pager page={page} setPage={setPage} hasNext={hasNext} busy={rows===null || busy}/>
       {rows && rows.length > 0 && (
         <div className="ad-card">
           <div className="ad-scroll">
@@ -255,7 +273,7 @@ export default function AdminVerifications() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.id} onClick={() => show(r.id)}>
+                  <tr key={r.id}>
                     <td>{t(TYPE_TEXT[r.subjectType] || r.subjectType)}</td>
                     <td>{String(r.subjectUserId).slice(0, 8)}…</td>
                     <td>{when(r.submittedAt || r.updatedAt, lang, true)}</td>

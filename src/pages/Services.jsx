@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import { useT, useLanguage } from "../utils/language.js";
 import { getCategories } from "../api/profiles.js";
+import { LoadError } from "../components/Recovery.jsx";
 // Popular services on the page.
 const POPULAR = [
   "Pipe Leak Repair",
@@ -18,8 +19,12 @@ export default function Services() {
   const [lang] = useLanguage();
   const am = lang === "am";
   const [cats, setCats] = useState([]);
-  useEffect(() => {
-    getCategories()
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  function load() {
+    setLoading(true);
+    setError("");
+    return getCategories()
       .then((list) =>
         setCats(
           list.map((c) => ({
@@ -33,8 +38,10 @@ export default function Services() {
           })),
         ),
       )
-      .catch(() => {});
-  }, []);
+      .catch(e => setError(e.message || t("Couldn’t load services. Please try again.")))
+      .finally(() => setLoading(false));
+  }
+  useEffect(() => { load(); }, []);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("all");
   const [openCode, setOpenCode] = useState(null);
@@ -105,7 +112,9 @@ export default function Services() {
             </button>
           ))}
         </div>
-        {shown.length === 0 && (
+        {error && <LoadError message={error} onRetry={load} busy={loading} />}
+        {loading && <p className="home-loading" role="status">{t("Loading…")}</p>}
+        {!loading && !error && shown.length === 0 && (
           <div className="sv-empty">
             <Icon name="search" size={30} />
             <h2>{t("No services match “{q}”").replace("{q}", q)}</h2>

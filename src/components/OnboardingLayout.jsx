@@ -2,6 +2,7 @@ import EmailBanner from "./EmailBanner.jsx";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import logo from "../assets/logo.png";
 import Icon from "./Icon.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
 // Names of the steps in the progress bar.
 const STEPS = ["Profile", "Credentials", "Location", "Rates", "Verify"];
@@ -14,7 +15,7 @@ export default function OnboardingLayout() {
     <div className="ob">
       <header className="ob-header">
         <div className="ob-header__inner">
-          <Link to="/" className="ob-brand">
+          <Link to="/" className="ob-brand" aria-label="LENNY home">
             <img src={logo} alt="" width="32" height="32" />
             <b>LENNY</b>
             <i />
@@ -29,6 +30,7 @@ export default function OnboardingLayout() {
             ))}
           </nav>
           <div className="ob-exit">
+            <ThemeToggle />
             <LanguageSwitch />
             <Link to="/provider">Save &amp; Exit</Link>
             {showLogo && (

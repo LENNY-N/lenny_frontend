@@ -38,6 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           npm ci
+          npm audit --audit-level=moderate
           npm test
           npm run build
           test -s dist/index.html
@@ -79,9 +80,15 @@ jobs:
           set -euo pipefail
           ssh -p "$SSH_PORT" "$SSH_USERNAME@$SSH_HOST" \
             "mkdir -p /var/www/lenny-frontend && test -w /var/www/lenny-frontend"
-          rsync -rltz --checksum --delete --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
+          # Keep old content-hashed assets for tabs opened before this deployment.
+          # Upload assets before switching index.html, so no page references missing files.
+          rsync -rltz --checksum --exclude=index.html --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
             -e "ssh -p $SSH_PORT" dist/ \
             "$SSH_USERNAME@$SSH_HOST:/var/www/lenny-frontend/"
+          scp -P "$SSH_PORT" dist/index.html \
+            "$SSH_USERNAME@$SSH_HOST:/var/www/lenny-frontend/index.html.next"
+          ssh -p "$SSH_PORT" "$SSH_USERNAME@$SSH_HOST" \
+            "chmod 644 /var/www/lenny-frontend/index.html.next && mv -f /var/www/lenny-frontend/index.html.next /var/www/lenny-frontend/index.html"
       - name: Check deployed index
         if: github.event_name != 'pull_request'
         run: |

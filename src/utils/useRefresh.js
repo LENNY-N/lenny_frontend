@@ -7,17 +7,19 @@ export default function useRefresh(fn, ms = 30000) {
   useEffect(() => {
     let last = Date.now();
     const run = () => {
-      if (document.visibilityState !== "visible" || Date.now() - last < 2000) return;
+      if (navigator.onLine === false || document.visibilityState !== "visible" || Date.now() - last < 2000) return;
       last = Date.now();
-      latest.current();
+      Promise.resolve().then(() => latest.current()).catch(() => {});
     };
     const id = setInterval(run, ms);
     document.addEventListener("visibilitychange", run);
     window.addEventListener("focus", run);
+    window.addEventListener("online", run);
     return () => {
       clearInterval(id);
       document.removeEventListener("visibilitychange", run);
       window.removeEventListener("focus", run);
+      window.removeEventListener("online", run);
     };
   }, [ms]);
 }

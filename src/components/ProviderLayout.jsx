@@ -5,6 +5,7 @@ import logo from "../assets/logo.png";
 import Icon from "./Icon.jsx";
 import AppFooter from "./AppFooter.jsx";
 import AccountMenu from "./AccountMenu.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
 import { useT } from "../utils/language.js";
 import useAuth from "../utils/auth.js";
@@ -59,7 +60,7 @@ function ProviderHeader() {
   return (
     <header className="pv-header">
       <div className="pv-header__inner">
-        <Link to="/provider" className="cust-brand">
+        <Link to="/provider" className="cust-brand" aria-label="LENNY home">
           <img src={logo} alt="" width="32" height="32" />
           <span className="cust-brand__text">
             <span className="cust-brand__name">LENNY</span>
@@ -85,6 +86,7 @@ function ProviderHeader() {
             <Icon name="bell" size={18} />
             {unread > 0 && <i />}
           </Link>
+          <ThemeToggle />
           <LanguageSwitch />
           <AccountMenu className="pv-user" items={menu} name={who.name} role={who.role}>
             <span className="pv-user__avatar">

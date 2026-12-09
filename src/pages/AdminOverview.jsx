@@ -6,6 +6,7 @@ import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
 import { readable } from "../components/AdminUI.jsx";
 import useRefresh from "../utils/useRefresh.js";
+import { LoadError } from "../components/Recovery.jsx";
 // A small card that lists numbers by status.
 const Counts = ({ title, data, to }) => (
   <section className="admin-card">
@@ -28,22 +29,17 @@ export default function AdminOverview() {
   const [error, setError] = useState("");
   // Loads the numbers. A quiet load keeps what is on screen if the backend does not answer.
   function load(quiet) {
-    getDashboard()
-      .then(setM)
+    return getDashboard()
+      .then(data => { if (!data || typeof data !== "object") throw new Error(t("Couldn’t load the dashboard.")); setM(data); setError(""); })
       .catch((e) => {
-        if (!quiet) setError(requestError(e, t));
+        setError(requestError(e, t));
       });
   }
   useEffect(() => {
     load(false);
   }, []);
   useRefresh(() => load(true));
-  if (error)
-    return (
-      <p className="pj-error" role="alert">
-        {error}
-      </p>
-    );
+  if (error && !m) return <LoadError message={error} onRetry={() => load(false)} />;
   if (!m) return <p>{t("Loading…")}</p>;
   // One number card. If it has a link, it opens the matching admin page.
   const stat = (label, v, to) =>
@@ -61,6 +57,7 @@ export default function AdminOverview() {
     );
   return (
     <div className="admin-page">
+      {error && <LoadError message={t("Showing the last loaded dashboard.") + " " + error} onRetry={() => load(false)} />}
       <section className="au-priorities" aria-label={t("Needs attention")}>
         <div><p className="au-eyebrow">{t("Needs attention")}</p><h2>{t("Start with your review queues")}</h2></div>
         <div className="au-priority-grid">

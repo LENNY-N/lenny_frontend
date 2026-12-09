@@ -6,10 +6,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import logo from "../assets/logo.png";
 import google from "../assets/google.svg";
+import professional from "../assets/auth-professional.webp";
+import "./Auth.css";
+import ThemeToggle from "../components/ThemeToggle.jsx";
 import LanguageSwitch from "../components/LanguageSwitch.jsx";
 import { useT } from "../utils/language.js";
 import { login as doLogin, register, googleSignIn, homeFor, passwordProblem, isValidId } from "../utils/auth.js";
 import { toE164 } from "../utils/phone.js";
+import { safeReturnPath } from "../utils/urls.js";
 // Google client ID from .env.local. Without it the Google button says it is not available.
 const GOOGLE_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 // Texts for login and for sign-up.
@@ -42,7 +46,7 @@ const LANDING = {
 export default function Auth() {
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
-  const from = state && typeof state.from === "string" && state.from !== "/" ? state.from : null;
+  const from = safeReturnPath(state?.from);
   const [mode, setMode] = useState(pathname === "/signup" ? "signup" : "login");
   const [role, setRole] = useState("customer");
   const [phone, setPhone] = useState("");
@@ -110,15 +114,16 @@ export default function Auth() {
     return navigate(from || homeFor(res.user.role), { replace: true });
   }
   return (
-    <div className="ax">
+    <div className="ax ax--refined">
       <header className="ax-top">
         <Link to="/" className="ax-brand">
           <img src={logo} alt="" width="34" height="34" />
           <span>LENNY</span>
         </Link>
-        <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <span className="ax-top__actions">
+          <ThemeToggle />
           <LanguageSwitch />
-          <Link to="/" className="ax-back">
+          <Link to="/" className="ax-back" aria-label={t("Back to home")}>
             <Icon name="arrowLeft" size={15} />
             {t("Back to home")}
           </Link>
@@ -127,8 +132,9 @@ export default function Auth() {
       <main className="ax-main">
         <div className="ax-card">
           <aside className="ax-brandbox">
+            <img className="ax-editorial-photo" src={professional} width="1024" height="1536" alt={t("Skilled professional working on residential maintenance in Addis Ababa")} />
             <div className="ax-brandbox__top">
-              <span className="ax-pill">
+              <span className="ax-marketplace">
                 {t("Skilled Services Marketplace")}
               </span>
               <p className="ax-city">Addis Ababa አዲስ አበባ</p>
@@ -140,61 +146,15 @@ export default function Auth() {
                   "Connect with verified service providers, compare proposals, and book trusted trade expertise with LENNY.",
                 )}
               </p>
-              <ul>
-                <li>
-                  <span>
-                    <Icon name="shieldCheck" size={16} />
-                  </span>
-                  {t("Providers verified by LENNY across Addis Ababa (Bole, Yeka, Kirkos & more)")}
-                </li>
-                <li>
-                  <span>
-                    <Icon name="cash" size={16} />
-                  </span>
-                  {t("Clear ETB proposals, and you pay your provider directly")}
-                </li>
-                <li>
-                  <span>
-                    <Icon name="fileText" size={16} />
-                  </span>
-                  {t("Structured proposals, real ratings & direct in-app messaging")}
-                </li>
-              </ul>
             </div>
             <div className="ax-brandbox__foot">
-              <div className="ax-avs">
-                <span>EB</span>
-                <span>TA</span>
-                <span>MG</span>
-              </div>
-              <div>
-                <b>{t("Skilled local technicians")}</b>
-                <small>{t("Electricians, Plumbers, Carpenters & more")}</small>
-              </div>
+              <Icon name="shieldCheck" size={18} />
+              <span>{t("Providers verified by LENNY")}</span>
             </div>
           </aside>
           <div className="ax-panel">
-            <div className="ax-tabs" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "login"}
-                className={mode === "login" ? "is-on" : ""}
-                onClick={() => switchMode("login")}
-              >
-                {t("auth.login")}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "signup"}
-                className={mode === "signup" ? "is-on" : ""}
-                onClick={() => switchMode("signup")}
-              >
-                {t("auth.signup")}
-              </button>
-            </div>
             <h1>{t(COPY[mode].title)}</h1>
+            <p className="ax-intro">{t(mode === "login" ? "Sign in to your LENNY account." : "Find skilled help. Or put your skills to work.")}</p>
             {showRoles && (
               <div className="ax-roles" role="radiogroup" aria-label={t("I am a")}>
                 {ROLES.map((r) => (
@@ -237,7 +197,6 @@ export default function Auth() {
                 <div className="ax-field">
                   <label htmlFor="ax-id">{t("Email address")}</label>
                   <div className="ax-input">
-                    <Icon name="mailOpen" size={18} />
                     <input
                       id="ax-id"
                       type="text"
@@ -245,9 +204,14 @@ export default function Auth() {
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
                       autoComplete="username"
+                      inputMode="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      aria-invalid={Boolean(errors.identifier)}
+                      aria-describedby={errors.identifier ? "ax-id-error" : undefined}
                     />
                   </div>
-                  {errors.identifier && <p className="ax-err">{errors.identifier}</p>}
+                  {errors.identifier && <p className="ax-err" id="ax-id-error">{errors.identifier}</p>}
                 </div>
                 {askPhone && (
                   <div className="ax-field">
@@ -276,7 +240,6 @@ export default function Auth() {
                     )}
                   </div>
                   <div className="ax-input">
-                    <Icon name="lock" size={18} />
                     <input
                       id="ax-pw"
                       type={showPassword ? "text" : "password"}
@@ -284,6 +247,8 @@ export default function Auth() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                      aria-invalid={Boolean(errors.password)}
+                      aria-describedby={errors.password ? "ax-password-error" : undefined}
                     />
                     <button
                       type="button"
@@ -294,7 +259,7 @@ export default function Auth() {
                       <Icon name={showPassword ? "eyeOff" : "eye"} size={18} />
                     </button>
                   </div>
-                  {errors.password && <p className="ax-err">{errors.password}</p>}
+                  {errors.password && <p className="ax-err" id="ax-password-error">{errors.password}</p>}
                 </div>
                 {mode === "login" ? (
                   <label className="ax-check">
@@ -340,7 +305,7 @@ export default function Auth() {
                   </div>
                 )}
                 <button type="submit" className="ax-submit" disabled={busy}>
-                  {t(COPY[mode].button)}
+                  {t(busy ? "Please wait…" : COPY[mode].button)}
                   {showRoles && role === "provider" ? " " + t("as Provider") : ""}
                   <Icon name="arrowRight" size={16} />
                 </button>
@@ -366,7 +331,7 @@ export default function Auth() {
                 {t("Continue with Google")}
               </button>
             )}
-            <p className="ax-switch">
+            <p className="ax-switch ax-phone-switch">
               <button
                 type="button"
                 className="ax-link"
@@ -378,7 +343,7 @@ export default function Auth() {
                 {viaPhone ? t("Use email instead") : t("Use phone number instead")}
               </button>
             </p>
-            <p className="ax-switch">
+            <p className="ax-switch ax-account-switch">
               {mode === "login" ? t("New to LENNY?") : t("Already have an account?")}{" "}
               <button
                 type="button"
@@ -390,20 +355,6 @@ export default function Auth() {
             </p>
           </div>
         </div>
-        <ul className="ax-trust">
-          <li>
-            <Icon name="shieldCheck" size={16} />
-            {t("Providers verified by LENNY")}
-          </li>
-          <li>
-            <Icon name="lock" size={16} />
-            {t("Your phone and address stay private until booking")}
-          </li>
-          <li>
-            <Icon name="chat" size={16} />
-            {t("Support in English and Amharic")}
-          </li>
-        </ul>
       </main>
       <footer className="ax-foot">
         <span>{t("© 2026 LENNY. Addis Ababa, Ethiopia.")}</span>

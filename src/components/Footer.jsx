@@ -35,8 +35,8 @@ export default function Footer() {
             title="Support"
             items={[
               ["Help & Support", "/help"],
-              ["Privacy Policy", "/help"],
-              ["Terms of Service", "/help"],
+              ["Privacy Policy", "/privacy"],
+              ["Terms of Service", "/terms"],
             ]}
           />
         </div>

@@ -4,6 +4,7 @@ import { api, fetchProtectedBlob, getTokens, BASE, ApiError } from "./client.js"
 let current = "";
 // True after the photo was asked from the backend once.
 let loaded = false;
+let generation = 0;
 // Components that want to know when the photo changes.
 const listeners = new Set();
 // Saves the new photo, frees the old one from memory, and tells every listening component.
@@ -15,6 +16,7 @@ const publish = (url) => {
 };
 // Called on logout so the next user does not see the old photo.
 export function resetOwnPhoto() {
+  generation++;
   publish("");
   loaded = false;
 }
@@ -27,10 +29,12 @@ export const publicPhotoSrc = (path) => (path ? (path.startsWith("http") ? path 
 // Downloads the user photo with the token and makes a local link for it.
 export async function loadOwnPhoto() {
   if (!getTokens()) return publish("");
+  const version = generation;
   try {
-    publish(URL.createObjectURL(await fetchProtectedBlob("/me/profile-photo")));
+    const blob = await fetchProtectedBlob("/me/profile-photo");
+    if (version === generation) publish(URL.createObjectURL(blob));
   } catch (e) {
-    publish("");
+    if (version === generation) publish("");
   }
 }
 // Sends the photo as form data, then loads it again so the screen updates.
@@ -43,6 +47,7 @@ export async function uploadPhoto(file) {
 // Deletes the photo on the backend and clears it on the screen.
 export async function removePhoto() {
   await api("/me/profile-photo", { method: "DELETE" });
+  generation++;
   publish("");
 }
 // Turns the backend error code into a message the user can read, in the chosen language.

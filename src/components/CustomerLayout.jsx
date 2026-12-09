@@ -9,6 +9,7 @@ import logo from "../assets/logo.png";
 import bell from "../assets/cust-bell.svg";
 import userIcon from "../assets/cust-user.svg";
 import chevronDown from "../assets/cust-chevron-down.svg";
+import ThemeToggle from "./ThemeToggle.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
 import { useT } from "../utils/language.js";
 import useAuth from "../utils/auth.js";
@@ -84,7 +85,7 @@ function CustomerHeader() {
   return (
     <header className="cust-header">
       <div className="cust-header__inner">
-        <Link to="/home" className="cust-brand">
+        <Link to="/home" className="cust-brand" aria-label="LENNY home">
           <img src={logo} alt="" width="32" height="32" />
           <span className="cust-brand__text">
             <span className="cust-brand__name">LENNY</span>
@@ -111,9 +112,10 @@ function CustomerHeader() {
             aria-label="Notifications"
             onClick={() => navigate("/notifications")}
           >
-            <img src={bell} alt="" width="14.667" height="18.333" />
+            <img data-theme-icon src={bell} alt="" width="14.667" height="18.333" />
             {unread > 0 && <i className="cust-bell__dot" />}
           </button>
+          <ThemeToggle />
           <LanguageSwitch />
           <AccountMenu className="cust-user" items={menu} name={firstName}>
             <span className="cust-user__avatar">
@@ -124,7 +126,7 @@ function CustomerHeader() {
               )}
             </span>
             <span className="cust-user__name">{firstName}</span>
-            <img src={chevronDown} alt="" width="9" height="5.55" />
+            <img data-theme-icon src={chevronDown} alt="" width="9" height="5.55" />
           </AccountMenu>
         </div>
       </div>

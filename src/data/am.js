@@ -2,6 +2,23 @@ import { AM_ADMIN } from "./am_admin.js";
 import { AM_API } from "./am_api.js";
 import { AM_PROVIDER } from "./am_provider.js";
 export const AM = {
+  "You’re offline. Reconnect before saving changes.": "ከመስመር ውጭ ነዎት። ለውጦችን ከማስቀመጥዎ በፊት እንደገና ይገናኙ።",
+  "Connection interrupted. Please try again shortly.": "ግንኙነቱ ተቋርጧል። እባክዎ ትንሽ ቆይተው ይሞክሩ።",
+  "Showing the last loaded dashboard.": "በመጨረሻ የተጫነውን ዳሽቦርድ እያሳየ ነው።",
+  "Retry Google sign-in": "በGoogle ለመግባት እንደገና ይሞክሩ",
+  "Find the right professional for your job.": "ለሥራዎ ትክክለኛውን ባለሙያ ያግኙ።",
+  "Your service requests will appear here.": "የአገልግሎት ጥያቄዎችዎ እዚህ ይታያሉ።",
+  "Your confirmed work will appear here.": "የተረጋገጡ ሥራዎችዎ እዚህ ይታያሉ።",
+  "Your work, at a glance.": "ሥራዎን በአንድ እይታ ይመልከቱ።",
+  "Open navigation": "የአሰሳ ዝርዝር ክፈት",
+  "Mobile navigation": "የሞባይል አሰሳ",
+  "Switch to dark mode": "ወደ ጨለማ ገጽታ ቀይር",
+  "Switch to light mode": "ወደ ብርሃን ገጽታ ቀይር",
+  "Sign in to your LENNY account.": "ወደ LENNY መለያዎ ይግቡ።",
+  "Find skilled help. Or put your skills to work.": "የሙያ እገዛ ያግኙ። ወይም ችሎታዎን ለሥራ ያውሉ።",
+  "Please wait…": "እባክዎ ይጠብቁ…",
+  "Keep me signed in on this device": "በዚህ መሣሪያ ላይ እንደገባሁ አቆየኝ",
+  "Explore services": "አገልግሎቶችን ያስሱ",
   "Notification details": "የማሳወቂያ ዝርዝሮች",
   "This item belongs to a customer or provider workflow. An admin detail screen is not available.": "ይህ ነገር የደንበኛ ወይም የባለሙያ ሂደት ነው። የአስተዳዳሪ ዝርዝር ገጽ አይገኝም።",
 

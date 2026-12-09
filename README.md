@@ -1,11 +1,11 @@
 # LENNY Web
 
 Front end of **LENNY**, a skilled-services marketplace for Addis Ababa.
-React 18, Vite 5 and React Router 6, in plain JavaScript and CSS. English and Amharic.
+React 18, Vite 7 and React Router 7, in plain JavaScript and CSS. English and Amharic.
 
 ## Requirements
 
-- Node.js 18 or newer
+- Node.js 22.12 or newer (CI uses Node 22; `.nvmrc` selects it locally)
 
 
 ## Scripts
@@ -14,7 +14,12 @@ React 18, Vite 5 and React Router 6, in plain JavaScript and CSS. English and Am
 npm run dev        development server
 npm run build      production build in dist/
 npm run preview    serve the production build
+npm test           regression and API contract checks
 ```
+
+Production builds include a Content Security Policy with a SHA-256 hash for the theme bootstrap, an allowlist for the API and Google sign-in, and a strict cross-origin referrer policy. HSTS, frame-ancestors and MIME-sniffing protection require HTTP headers at the reverse proxy; HTML metadata cannot supply those headers. The deployment publishes assets first and atomically replaces the index, retaining previous hashed assets for open tabs.
+
+API calls time out after 20 seconds (60 seconds for uploads, 45 for downloads). Network failures never automatically replay writes. If a save has an uncertain outcome, check the saved record before retrying. Token refresh is shared across concurrent requests, preserves the session during outages, and cannot restore a session after logout. Load failures offer retry controls rather than replacing records with fabricated zero counts.
 
 ## Structure
 

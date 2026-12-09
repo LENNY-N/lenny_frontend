@@ -2,7 +2,12 @@ import { api } from "./client.js";
 // Sub-cities list for the area dropdowns. No login needed.
 export const getDistricts = () => api("/districts", { auth: false });
 // Service categories for the dropdowns. No login needed.
-export const getCategories = () => api("/categories", { auth: false });
+export const getCategories = async () => {
+  const list = await api("/categories", { auth: false });
+  if (!Array.isArray(list) || list.some(c => !c?.id || !c?.name || (c.subcategories != null && !Array.isArray(c.subcategories))))
+    throw new Error("Couldn’t load services. Please try again.");
+  return list;
+};
 // Reads the customer profile.
 export const getCustomerProfile = () => api("/customers/me/profile");
 // Creates or updates the customer profile.

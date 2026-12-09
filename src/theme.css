@@ -1,0 +1,144 @@
+:root {
+  color-scheme: light;
+  --theme-page: #f7f7f2;
+  --theme-panel: #fffdf7;
+  --theme-subtle: #eff1e9;
+  --theme-inset: #e3e9df;
+  --theme-ink: #1f3029;
+  --theme-muted: #58665d;
+  --theme-faint: #626e60;
+  --theme-line: #d9dfd4;
+  --theme-accent-ink: #205e48;
+  --theme-accent-soft: #e5eee3;
+  --theme-accent-line: #85a28b;
+  --theme-action: #075c55;
+  --theme-action-hover: #064a45;
+  --theme-on-action: #fffdf7;
+  --theme-inverse: #163d32;
+  --theme-on-inverse: #fffdf7;
+  --theme-on-inverse-muted: #cbded0;
+  --theme-danger-ink: #a3332c;
+  --theme-danger-soft: #f9e7e0;
+  --theme-danger-line: #d99b8e;
+  --theme-danger-action: #a3332c;
+  --theme-warning-ink: #78501a;
+  --theme-warning-soft: #f5ebd4;
+  --theme-warning-line: #c4a66f;
+  --theme-info-ink: #315e6c;
+  --theme-info-soft: #e5efed;
+  --theme-info-line: #8dabae;
+  --theme-scroll-thumb: #759582;
+  --theme-scroll-track: #eff1e9;
+  --theme-scrim: #0a1510;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-page: #181918;
+  --theme-panel: #222321;
+  --theme-subtle: #2a2b28;
+  --theme-inset: #33342f;
+  --theme-ink: #efeee8;
+  --theme-muted: #bbbcb3;
+  --theme-faint: #aaada2;
+  --theme-line: #42443e;
+  --theme-accent-ink: #b2cdbf;
+  --theme-accent-soft: #2c3b34;
+  --theme-accent-line: #7b9988;
+  --theme-action: #356254;
+  --theme-action-hover: #3e7060;
+  --theme-on-action: #fffdf7;
+  --theme-inverse: #222725;
+  --theme-on-inverse: #fffdf7;
+  --theme-on-inverse-muted: #ced0c8;
+  --theme-danger-ink: #f1aaa0;
+  --theme-danger-soft: #402823;
+  --theme-danger-line: #88554b;
+  --theme-danger-action: #a14639;
+  --theme-warning-ink: #e7c58e;
+  --theme-warning-soft: #3c3323;
+  --theme-warning-line: #8a744b;
+  --theme-info-ink: #a9cbd0;
+  --theme-info-soft: #24383a;
+  --theme-info-line: #587f83;
+  --theme-scroll-thumb: #767a70;
+  --theme-scroll-track: #20221f;
+}
+html, body { background: var(--theme-page); }
+.load-error { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:16px 0; padding:16px 20px; border:1px solid var(--theme-warning-line); border-radius:10px; background:var(--theme-warning-soft); color:var(--theme-warning-ink); }
+.load-error p { margin:0; font-size:14px; line-height:1.6; }
+.load-error button, .recovery-page button { flex:none; border:1px solid currentColor; padding:9px 16px; border-radius:6px; color:inherit; background:transparent; cursor:pointer; font:inherit; }
+.load-error button:disabled { opacity:.65; cursor:wait; }
+.network-notice { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:10000; display:flex; align-items:center; gap:10px; width:max-content; max-width:calc(100% - 32px); padding:12px 18px; border:1px solid var(--theme-warning-line); border-radius:8px; background:var(--theme-panel); color:var(--theme-ink); box-shadow:0 4px 20px #0002; font-size:13px; line-height:1.5; pointer-events:none; }
+.network-notice__dot { flex:none; width:6px; height:6px; border-radius:50%; background:var(--theme-warning-ink); }
+.recovery-page { max-width:640px; margin:15vh auto; padding:32px; }
+.recovery-brand { color:var(--theme-accent-ink); font-size:20px; font-weight:700; text-decoration:none; }
+.recovery-page h1 { margin:56px 0 20px; font-size:clamp(28px,5vw,44px); letter-spacing:-.04em; }
+.recovery-page p { color:var(--theme-muted); line-height:1.7; }
+.recovery-page>div { display:flex; align-items:center; gap:24px; margin-top:32px; }
+.recovery-page a { color:var(--theme-accent-ink); }
+@media(max-width:480px) { .load-error { align-items:flex-start; flex-direction:column; } }
+body { color: var(--theme-ink); }
+input, textarea { caret-color: var(--theme-accent-ink); }
+input::placeholder, textarea::placeholder { color: var(--theme-faint); opacity: 1; }
+::selection { background: var(--theme-accent-soft); color: var(--theme-ink); }
+
+.theme-toggle, .admin-workspace .theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--theme-line);
+  border-radius: 50%;
+  background: var(--theme-panel);
+  color: var(--theme-accent-ink);
+  cursor: pointer;
+}
+.theme-toggle:disabled, .admin-workspace .theme-toggle:disabled { opacity: 1; cursor: progress; }
+.theme-toggle__sun { opacity: 0; }
+.theme-toggle__moon { opacity: 1; }
+[data-theme="dark"] .theme-toggle__sun { opacity: 1; }
+[data-theme="dark"] .theme-toggle__moon { opacity: 0; }
+.lg-main { position: relative; }
+.lg-tools { position: absolute; top: 24px; right: 24px; display: flex; gap: 12px; align-items: center; }
+html[data-theme="dark"] img[data-theme-icon],
+[data-theme="dark"] :is(.cat__icon, .trust__icon, .way__icon, .hero__overlay-icon, .hero__note, .cust-bell, .textlink, .way__link) img {
+  filter: brightness(0) invert(.84);
+}
+.theme-toggle:focus-visible { outline: 2px solid var(--theme-accent-ink); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover:not(:disabled), .admin-workspace .theme-toggle:hover:not(:disabled) {
+    background: var(--theme-accent-soft);
+    border-color: var(--theme-accent-line);
+  }
+}
+@media (max-width: 480px) {
+  .theme-toggle, .admin-workspace .theme-toggle { width: 32px; height: 32px; }
+  .ax--refined .ax-top__actions { gap: 8px; }
+}
+@media (max-width: 600px) {
+  .ob-brand i, .ob-brand small { display: none; }
+}
+@media (max-width: 380px) {
+  .header .brand__text { display: none; }
+  .header { padding-inline: 12px; }
+  .header__inner { padding-inline: 0; }
+  .cust-brand__text, .ob-brand b { display: none; }
+  .ax--refined .ax-top { padding-inline: 16px; }
+  .ax--refined .ax-top__actions { gap: 5px; }
+  .ax--refined .ax-brand { font-size: 18px; gap: 8px; }
+}
+
+/* Animate two composited page snapshots, rather than thousands of elements. */
+html[data-theme-transition="snapshot"]::view-transition-group(root) { animation: none; }
+html[data-theme-transition="snapshot"]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html[data-theme-transition="snapshot"]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-theme-transition="fallback"] *,
+html[data-theme-transition="fallback"] *::before,
+html[data-theme-transition="fallback"] *::after {
+  transition: color 280ms ease, background-color 280ms ease, border-color 280ms ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}

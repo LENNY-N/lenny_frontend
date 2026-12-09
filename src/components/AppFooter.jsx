@@ -80,7 +80,7 @@ export default function AppFooter({ role = "customer" }) {
         <div className="cust-footer__bottom">
           <span>{t("© 2026 LENNY. All rights reserved. Addis Ababa, Ethiopia.")}</span>
           <span className="cust-footer__lang">
-            <img src={globe} alt="" width="13.333" height="13.333" />
+            <img data-theme-icon src={globe} alt="" width="13.333" height="13.333" />
             {t("English")}
           </span>
         </div>

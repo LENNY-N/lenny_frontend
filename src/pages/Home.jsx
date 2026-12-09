@@ -1,6 +1,10 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
+import useHomeMotion from "../utils/useHomeMotion.js";
 import useAuth from "../utils/auth.js";
-import hero from "../assets/hero.png";
+import hero from "../assets/auth-professional.webp";
+import Icon from "../components/Icon.jsx";
+import "./Home.css";
 import checkSmall from "../assets/check-small.svg";
 import verified from "../assets/verified.svg";
 import arrow16 from "../assets/arrow-right-16.svg";
@@ -52,17 +56,16 @@ const BENEFITS = [
 export default function Home() {
   const t = useT();
   const [user] = useAuth();
+  const page = useRef(null);
+  useHomeMotion(page);
   // Logged in users go straight to the page. Others sign up first and then continue there.
   const go = (to) => (user ? { to } : { to: "/signup", state: { from: to } });
   return (
-    <>
-      <section className="hero">
+    <div className="home-page" ref={page}>
+      <section className="hero" id="overview">
         <div className="hero__grid">
           <div className="hero__copy">
-            <span className="badge">
-              {t("Skilled Services Marketplace • Addis Ababa")}
-            </span>
-            <h1>{t("Find the Right Professional for Your Job")}</h1>
+            <h1>{t("Find the right professional for your job.")}</h1>
             <p className="hero__lead">
               {t(
                 "Connect with skilled service providers in Addis Ababa. Browse professionals or post a job and receive proposals.",
@@ -71,30 +74,35 @@ export default function Home() {
             <div className="hero__actions">
               <Link {...go("/providers")} className="btn btn--primary">
                 {t("Find a Provider")}
+                <Icon name="arrowRight" size={18} />
               </Link>
               <Link {...go("/post-job")} className="btn btn--outline">
                 {t("Post a Job")}
               </Link>
             </div>
             <p className="hero__note">
-              <img src={checkSmall} alt="" width="16" height="16" />
+              <img data-theme-icon src={checkSmall} alt="" width="16" height="16" />
               {t("Plumbing, electrical, cleaning, carpentry, and more.")}
             </p>
+            <a className="hero__explore" href="#services">
+              {t("Explore services")} <Icon name="chevronDown" size={16} />
+            </a>
           </div>
           <div className="hero__visual">
             <div className="hero__card">
               <img
                 className="hero__img"
                 src={hero}
+                width="1024" height="1536" fetchpriority="high"
                 alt={t("Skilled professional working on residential maintenance in Addis Ababa")}
               />
               <div className="hero__overlay">
                 <div>
-                  <p className="eyebrow">{t("Verified Professional Network")}</p>
+                  <p className="hero__caption-label">{t("Verified Professional Network")}</p>
                   <p className="hero__overlay-title">{t("Vetted trades across all Addis Ababa sub-cities")}</p>
                 </div>
                 <span className="hero__overlay-icon">
-                  <img src={verified} alt="" width="16" height="16" />
+                  <img data-theme-icon src={verified} alt="" width="16" height="16" />
                 </span>
               </div>
             </div>
@@ -109,7 +117,7 @@ export default function Home() {
               <p>{t("Explore professionals by service category.")}</p>
             </div>
             <Link to="/services" className="textlink">
-              {t("View All Services")} <img src={arrow16} alt="" width="16" height="16" />
+              {t("View All Services")} <img data-theme-icon src={arrow16} alt="" width="16" height="16" />
             </Link>
           </div>
           <div className="cats">
@@ -121,7 +129,7 @@ export default function Home() {
                   </span>
                   <span className="cat__name">{t(c.name)}</span>
                 </span>
-                <img src={chevron} alt="" width="20" height="20" />
+                <img data-theme-icon src={chevron} alt="" width="20" height="20" />
               </Link>
             ))}
           </div>
@@ -137,7 +145,7 @@ export default function Home() {
             <article className="way">
               <div>
                 <span className="way__icon">
-                  <img src={wayFind} alt="" width="28" height="28" />
+                  <img data-theme-icon src={wayFind} alt="" width="28" height="28" />
                 </span>
                 <h3>{t("Find a Provider")}</h3>
                 <p>
@@ -147,13 +155,13 @@ export default function Home() {
                 </p>
               </div>
               <Link {...go("/providers")} className="way__link">
-                {t("Browse Providers")} <img src={arrow20} alt="" width="20" height="20" />
+                {t("Browse Providers")} <img data-theme-icon src={arrow20} alt="" width="20" height="20" />
               </Link>
             </article>
             <article className="way">
               <div>
                 <span className="way__icon">
-                  <img src={wayPost} alt="" width="28" height="28" />
+                  <img data-theme-icon src={wayPost} alt="" width="28" height="28" />
                 </span>
                 <h3>{t("Post a Job")}</h3>
                 <p>
@@ -163,39 +171,13 @@ export default function Home() {
                 </p>
               </div>
               <Link {...go("/post-job")} className="way__link">
-                {t("Post a Job")} <img src={arrow20} alt="" width="20" height="20" />
+                {t("Post a Job")} <img data-theme-icon src={arrow20} alt="" width="20" height="20" />
               </Link>
             </article>
           </div>
         </div>
       </section>
-      <section className="providers">
-        <div className="providers__card">
-          <div className="providers__content">
-            <span className="tag">{t("For Trades & Contractors")}</span>
-            <h2>{t("Grow Your Opportunities with LENNY")}</h2>
-            <p>
-              {t(
-                "Create your professional profile, showcase your skills, discover available jobs, and connect with customers looking for your services.",
-              )}
-            </p>
-            <ul className="benefits">
-              {BENEFITS.map((b) => (
-                <li key={b}>
-                  <span className="benefits__tick">
-                    <img src={check} alt="" width="14" height="14" />
-                  </span>
-                  {t(b)}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <Link to="/join" className="btn btn--primary btn--lg">
-            {t("Join as a Service Provider")}
-          </Link>
-        </div>
-      </section>
-      <section className="section section--white">
+      <section className="section section--white" id="why-lenny">
         <div className="container container--stack container--center">
           <div className="section__head section__head--center">
             <h2>{t("Hire with More Confidence")}</h2>
@@ -214,6 +196,31 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </>
+      <section className="providers" id="for-providers">
+        <div className="providers__card">
+          <div className="providers__content">
+            <h2>{t("Grow Your Opportunities with LENNY")}</h2>
+            <p>
+              {t(
+                "Create your professional profile, showcase your skills, discover available jobs, and connect with customers looking for your services.",
+              )}
+            </p>
+            <ul className="benefits">
+              {BENEFITS.map((b) => (
+                <li key={b}>
+                  <span className="benefits__tick">
+                    <img data-theme-icon src={check} alt="" width="14" height="14" />
+                  </span>
+                  {t(b)}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Link to="/join" className="btn btn--primary btn--lg">
+            {t("Join as a Service Provider")}
+          </Link>
+        </div>
+      </section>
+    </div>
   );
 }

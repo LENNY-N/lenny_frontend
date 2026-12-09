@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import logo from "../assets/logo.png";
 import Icon from "./Icon.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
 import useAuth, { logout } from "../utils/auth.js";
 import { useT } from "../utils/language.js";
@@ -94,6 +95,7 @@ export default function AdminLayout() {
             {t("Platform")} <Icon name="chevronRight" size={12} /> <b>{t(TITLES[pathname.startsWith("/admin/accounts") ? "/admin/accounts" : pathname]) || t("Admin")}</b>
           </p>
           <div className="admin-top__right">
+            <ThemeToggle />
             <LanguageSwitch />
             <Link to="/admin/notifications" className="admin-bell" aria-label={t("Notifications")}>
               <Icon name="bell" size={19} />

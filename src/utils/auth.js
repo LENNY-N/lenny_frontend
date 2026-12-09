@@ -55,13 +55,14 @@ function emailVerifiedOf(account) {
 // After login or sign-up: save the tokens and make the user object the pages use.
 function startSession(authResponse, remember = true, keepStorage = false) {
   const account = authResponse.user;
-  setTokens(
+  const stored = setTokens(
     {
       accessToken: authResponse.accessToken,
       refreshToken: authResponse.refreshToken,
     },
     keepStorage ? void 0 : remember,
   );
+  if (!stored) throw new ApiError(0, "storage.blocked", "Allow browser storage to sign in, then try again.");
   const previous = getSession();
   // Keep the name we already have for this user. If there is none, use the part of the email before the @.
   const name =
@@ -350,10 +351,9 @@ export async function deleteAccount() {
 // Tells the backend, removes the tokens and clears the user. The screen does not wait for the backend.
 export function logout() {
   if (getTokens()) {
-    api("/auth/logout", { method: "POST" })
-      .catch(() => {})
-      .finally(() => setTokens(null));
+    api("/auth/logout", { method: "POST" }).catch(() => {});
   }
+  setTokens(null);
   setSession(null);
 }
 // Hook for the pages. Gives the current user and the login, register and logout functions.
@@ -368,3 +368,11 @@ export default function useAuth() {
 }
 // If the token cannot be renewed, the user is logged out.
 onSessionExpired(() => setSession(null));
+// Signing out in another tab must also remove its protected UI here.
+if (typeof window !== "undefined") window.addEventListener("storage", event => {
+  if (event.key === SESSION_KEY || event.key === "lenny-tokens" || event.key === null) {
+    resetOwnPhoto();
+    const user = getSession();
+    listeners.forEach(fn => fn(user));
+  }
+});

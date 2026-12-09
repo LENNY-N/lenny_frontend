@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import logo from "../assets/logo.png";
 import Icon from "./Icon.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
+import LanguageSwitch from "./LanguageSwitch.jsx";
 import { useT } from "../utils/language.js";
 // Frame of the login and sign-up cards: title, subtitle, the form and the line at the bottom.
 export default function AuthShell({ title, subtitle, children, foot }) {
@@ -43,6 +45,7 @@ export default function AuthShell({ title, subtitle, children, foot }) {
         <p className="lg-brand__foot">{t("© 2026 LENNY Services Technologies PLC")}</p>
       </aside>
       <main className="lg-main">
+        <div className="lg-tools"><ThemeToggle /><LanguageSwitch /></div>
         <div className="lg-card">
           <h1>{title}</h1>
           {subtitle && <p className="lg-sub">{subtitle}</p>}

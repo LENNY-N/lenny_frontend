@@ -175,14 +175,14 @@ export default function FindProviders() {
         <div>
           <p className="fp-crumbs">
             <span>{t("Marketplace")}</span>
-            <img src={crumbChevron} alt="" width="4.317" height="7" />
+            <img data-theme-icon src={crumbChevron} alt="" width="4.317" height="7" />
             <span className="fp-crumbs__now">{t("Service Providers")}</span>
           </p>
           <h1>{t("Find Service Providers")}</h1>
         </div>
         <div className="fp-kpis">
           <span className="fp-kpi">
-            <img src={shieldSm} alt="" width="10.667" height="13.333" />
+            <img data-theme-icon src={shieldSm} alt="" width="10.667" height="13.333" />
             {t("Verified by LENNY")}
           </span>
         </div>
@@ -193,7 +193,7 @@ export default function FindProviders() {
           {t("Find Matches")}
         </button>
         <div className="fp-search__field">
-          <img className="fp-search__icon" src={searchIcon} alt="" width="16.5" height="16.5" />
+          <img data-theme-icon className="fp-search__icon" src={searchIcon} alt="" width="16.5" height="16.5" />
           <input
             type="text"
             value={keyword}
@@ -203,7 +203,7 @@ export default function FindProviders() {
           />
         </div>
         <div className="fp-search__field fp-search__field--select">
-          <img className="fp-search__icon" src={pinLg} alt="" width="13.333" height="16.667" />
+          <img data-theme-icon className="fp-search__icon" src={pinLg} alt="" width="13.333" height="16.667" />
           <select value={draft.area} onChange={(e) => set("area", e.target.value)} aria-label={t("Sub-city")}>
             <option value="">{t("Addis Ababa (All Sub-cities)")}</option>
             {SUBCITIES.map((a) => (
@@ -212,7 +212,7 @@ export default function FindProviders() {
               </option>
             ))}
           </select>
-          <img className="fp-search__chev" src={chevronDown} alt="" width="10" height="6.167" />
+          <img data-theme-icon className="fp-search__chev" src={chevronDown} alt="" width="10" height="6.167" />
         </div>
       </form>
       <div className="fp-applied">
@@ -225,7 +225,7 @@ export default function FindProviders() {
               aria-label={`Remove ${catName(selectedCat, lang)} filter`}
               onClick={() => removeApplied({ categoryId: "" })}
             >
-              <img src={xDark} alt="" width="8.167" height="8.167" />
+              <img data-theme-icon src={xDark} alt="" width="8.167" height="8.167" />
             </button>
           </span>
         )}
@@ -233,7 +233,7 @@ export default function FindProviders() {
           {applied.area ? areaFor(applied.area) : t("All Addis Sub-Cities")}
           {applied.area && (
             <button type="button" aria-label="Remove sub-city filter" onClick={() => removeApplied({ area: "" })}>
-              <img src={xDark} alt="" width="8.167" height="8.167" />
+              <img data-theme-icon src={xDark} alt="" width="8.167" height="8.167" />
             </button>
           )}
         </span>
@@ -241,7 +241,7 @@ export default function FindProviders() {
           <span className="fp-chip">
             {applied.minRating.toFixed(1)}+ {t("rating")}
             <button type="button" aria-label="Remove rating filter" onClick={() => removeApplied({ minRating: 0 })}>
-              <img src={xDark} alt="" width="8.167" height="8.167" />
+              <img data-theme-icon src={xDark} alt="" width="8.167" height="8.167" />
             </button>
           </span>
         )}
@@ -249,7 +249,7 @@ export default function FindProviders() {
           <span className="fp-chip">
             {applied.minYears}+ {t("yrs experience")}
             <button type="button" aria-label="Remove experience filter" onClick={() => removeApplied({ minYears: 0 })}>
-              <img src={xDark} alt="" width="8.167" height="8.167" />
+              <img data-theme-icon src={xDark} alt="" width="8.167" height="8.167" />
             </button>
           </span>
         )}
@@ -261,7 +261,7 @@ export default function FindProviders() {
               aria-label="Remove availability filter"
               onClick={() => removeApplied({ available: false })}
             >
-              <img src={xDark} alt="" width="8.167" height="8.167" />
+              <img data-theme-icon src={xDark} alt="" width="8.167" height="8.167" />
             </button>
           </span>
         )}
@@ -277,7 +277,7 @@ export default function FindProviders() {
           <div className="fp-filters">
             <div className="fp-filters__head">
               <h2>
-                <img src={filterIcon} alt="" width="15" height="10" />
+                <img data-theme-icon src={filterIcon} alt="" width="15" height="10" />
                 {t("Refine Search")}
               </h2>
               <button type="button" className="fp-reset" onClick={resetAll}>
@@ -301,7 +301,7 @@ export default function FindProviders() {
                     <div key={c.id} className="fp-cat-open">
                       <div className="fp-cat-open__top">
                         <button type="button" className="fp-cat-open__name" onClick={() => set("categoryId", c.id)}>
-                          <img src={wrench} alt="" width="12.225" height="14.663" />
+                          <img data-theme-icon src={wrench} alt="" width="12.225" height="14.663" />
                           {catName(c, lang)}
                         </button>
                       </div>
@@ -342,7 +342,7 @@ export default function FindProviders() {
                     </option>
                   ))}
                 </select>
-                <img src={selectArrows} alt="" width="7.5" height="14.917" />
+                <img data-theme-icon src={selectArrows} alt="" width="7.5" height="14.917" />
               </div>
             </div>
             <hr />
@@ -395,7 +395,7 @@ export default function FindProviders() {
                   <option value={5}>{t("5+ years")}</option>
                   <option value={8}>{t("8+ years")}</option>
                 </select>
-                <img src={selectArrows} alt="" width="7.5" height="14.917" />
+                <img data-theme-icon src={selectArrows} alt="" width="7.5" height="14.917" />
               </div>
               <p className="fp-note fp-note--wrap">{t("Only Approved providers are shown.")}</p>
             </div>
@@ -410,7 +410,7 @@ export default function FindProviders() {
           </div>
           <div className="fp-trust">
             <span className="fp-trust__icon">
-              <img src={shieldLg} alt="" width="13.333" height="16.667" />
+              <img data-theme-icon src={shieldLg} alt="" width="13.333" height="16.667" />
             </span>
             <div>
               <h3>{t("Verified by LENNY")}</h3>
@@ -445,7 +445,7 @@ export default function FindProviders() {
                   <option value="rating">{t("Highest Rated")}</option>
                   <option value="experience">{t("Most experienced")}</option>
                 </select>
-                <img src={sortChevron} alt="" width="9" height="5.55" />
+                <img data-theme-icon src={sortChevron} alt="" width="9" height="5.55" />
               </div>
             </div>
           </div>
@@ -474,7 +474,7 @@ export default function FindProviders() {
                       </div>
                       {p.verificationApproved && (
                         <span className="fp-verified">
-                          <img src={badgeCheck} alt="" width="11.917" height="11.375" />
+                          <img data-theme-icon src={badgeCheck} alt="" width="11.917" height="11.375" />
                           {t("Verified")}
                         </span>
                       )}
@@ -486,12 +486,12 @@ export default function FindProviders() {
                     )}
                     <div className="fp-meta">
                       <span>
-                        <img src={cardPin} alt="" width="10" height="12.5" />
+                        <img data-theme-icon src={cardPin} alt="" width="10" height="12.5" />
                         {p.serviceArea}
                       </span>
                       <span className="fp-meta__dot">•</span>
                       <span>
-                        <img src={cardBrief} alt="" width="13.125" height="13.125" />
+                        <img data-theme-icon src={cardBrief} alt="" width="13.125" height="13.125" />
                         {p.experienceYears} {t("yrs experience")}
                       </span>
                     </div>
@@ -561,7 +561,7 @@ export default function FindProviders() {
               disabled={page === 0}
               onClick={() => setPage(page - 1)}
             >
-              <img src={pagePrev} alt="" width="5.55" height="9" />
+              <img data-theme-icon src={pagePrev} alt="" width="5.55" height="9" />
               {t("Previous")}
             </button>
             {Array.from({ length: totalPages }, (_, i) => i).map((n) => (
@@ -581,12 +581,12 @@ export default function FindProviders() {
               onClick={() => setPage(page + 1)}
             >
               {t("Next")}
-              <img src={pageNext} alt="" width="5.55" height="9" />
+              <img data-theme-icon src={pageNext} alt="" width="5.55" height="9" />
             </button>
           </nav>
           <div className="fp-policy">
             <span className="fp-policy__icon">
-              <img src={shieldLg} alt="" width="13.333" height="17.5" />
+              <img data-theme-icon src={shieldLg} alt="" width="13.333" height="17.5" />
             </span>
             <div>
               <h3>{t("Privacy & Direct Invite Policy")}</h3>

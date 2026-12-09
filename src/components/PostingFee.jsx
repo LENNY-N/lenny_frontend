@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { getPostingFee, startPostingFeePayment } from "../api/requests.js";
 import { useT } from "../utils/language.js";
 import { FEE_FAILURE, requestError } from "../utils/requestErrors.js";
+import { safeHttpUrl } from "../utils/urls.js";
 // CBE account that receives the fee. It is set in .env.local until the backend sends it.
 const RECEIVER_ACCOUNT = import.meta.env.VITE_CBE_RECEIVER_ACCOUNT || "";
 // Name on that account.
@@ -28,6 +29,7 @@ export default function PostingFee({ requestId, onPublished, onClose }) {
   function load() {
     return getPostingFee(requestId)
       .then((f) => {
+        setError("");
         setFee(f);
         if (f.published) onPublished && onPublished(f);
         return f;
@@ -63,7 +65,9 @@ export default function PostingFee({ requestId, onPublished, onClose }) {
   function handle(p) {
     const next = p.nextAction;
     if (next && next.type === "REDIRECT" && next.url) {
-      window.location.assign(next.url);
+      const target = safeHttpUrl(next.url);
+      if (!target || !target.startsWith("https://")) throw new Error(t("The payment link is unavailable. Your job is still saved."));
+      window.location.assign(target);
       return;
     }
     if (next && next.type === "DISPLAY_INSTRUCTIONS") setAction(next.instructions || "");

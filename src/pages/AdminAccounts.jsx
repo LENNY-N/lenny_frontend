@@ -5,6 +5,7 @@ import useAuth from "../utils/auth.js";
 import { requestError } from "../utils/requestErrors.js";
 import { listAdminAccounts, getAdminAccount, changeAccountStatus, deleteAdminAccount } from "../api/management.js";
 import Icon from "../components/Icon.jsx";
+import { safeHttpUrl } from "../utils/urls.js";
 import { Badge, Empty, Pager, readable } from "../components/AdminUI.jsx";
 import { Status } from "../components/ManagementShared.jsx";
 const FILTERS = {
@@ -109,7 +110,7 @@ function AccountDetail({id}) {
     {profile.professionalDescription&&<div className="au-profile-section"><h3>{t("About this provider")}</h3><p>{profile.professionalDescription}</p></div>}
     {profile.skills&&<div className="au-profile-section"><h3>{t("Skills")}</h3><div className="au-skill-tags">{profile.skills.length?profile.skills.map(skill=><span key={skill}>{skill}</span>):<p>{t("Not provided")}</p>}</div></div>}
     {profile.qualifications&&<div className="au-profile-section"><h3>{t("Qualifications")}</h3>{profile.qualificationSummary&&<p>{profile.qualificationSummary}</p>}{profile.qualifications.length?<ul className="au-qualifications">{profile.qualifications.map((item,i)=><li key={i}><strong>{item.title}</strong><span>{[item.issuer,item.awardedYear].filter(Boolean).join(" · ")}</span></li>)}</ul>:!profile.qualificationSummary&&<p className="au-not-provided">{t("No qualifications added.")}</p>}</div>}
-    {profile.previousWork&&<div className="au-profile-section"><h3>{t("Previous work")}</h3>{profile.portfolioSummary&&<p>{profile.portfolioSummary}</p>}<div className="au-work-grid">{profile.previousWork.length?profile.previousWork.map((item,i)=><article key={i}><h4>{item.title}</h4><p>{item.description}</p>{item.imageUrl&&<a href={item.imageUrl} target="_blank" rel="noopener noreferrer">{t("View image")} ↗</a>}</article>):<p className="au-not-provided">{t("No work samples added.")}</p>}</div></div>}
+    {profile.previousWork&&<div className="au-profile-section"><h3>{t("Previous work")}</h3>{profile.portfolioSummary&&<p>{profile.portfolioSummary}</p>}<div className="au-work-grid">{profile.previousWork.length?profile.previousWork.map((item,i)=><article key={i}><h4>{item.title}</h4><p>{item.description}</p>{safeHttpUrl(item.imageUrl)&&<a href={safeHttpUrl(item.imageUrl)} target="_blank" rel="noopener noreferrer">{t("View image")} ↗</a>}</article>):<p className="au-not-provided">{t("No work samples added.")}</p>}</div></div>}
   </section>)}
   {!detail.customerProfile&&!detail.providerProfile&&<section className="admin-card"><p>{t("No marketplace profile yet.")}</p></section>}
   <section className="admin-card au-verification-card"><div className="au-section-heading"><span className="au-section-icon"><Icon name="shieldCheck" size={20}/></span><div><h2>{t("Identity verification")}</h2><p>{t("Document review is separate from account access.")}</p></div></div>

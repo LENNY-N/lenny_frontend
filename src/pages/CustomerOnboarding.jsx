@@ -5,6 +5,7 @@ import logo from "../assets/logo.png";
 import Icon from "../components/Icon.jsx";
 import Field from "../components/Field.jsx";
 import { OnbFooter, OnbProgress } from "../components/OnboardingLayout.jsx";
+import ThemeToggle from "../components/ThemeToggle.jsx";
 import LanguageSwitch from "../components/LanguageSwitch.jsx";
 import { SUBCITIES, subCityOption } from "../data/subcities.js";
 import { useT, useLanguage } from "../utils/language.js";
@@ -90,11 +91,12 @@ export default function CustomerOnboarding() {
     <div className="ob ob--customer">
       <header className="ob-header">
         <div className="ob-header__inner">
-          <Link to="/" className="ob-brand">
+          <Link to="/" className="ob-brand" aria-label="LENNY home">
             <img src={logo} alt="" width="32" height="32" />
             <b>{t("LENNY")}</b>
           </Link>
           <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <ThemeToggle />
             <LanguageSwitch />
             <Link to="/" className="ob-back">
               <Icon name="arrowLeft" size={14} />

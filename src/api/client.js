@@ -1,150 +1,136 @@
-// Backend address. It comes from VITE_API_URL in .env.local, and falls back to the live server.
 export const BASE = String(import.meta.env.VITE_API_URL || "https://lenny.tera.et").replace(/\/+$/, "");
-// Name of the key where the login tokens are saved in the browser.
 const TOKENS_KEY = "lenny-tokens";
-// Our own error type, so the screens can read the status and the error code from the backend.
 export class ApiError extends Error {
   constructor(status, code, message, requestId) {
     super(message);
-    this.status = status;
-    this.code = code;
-    this.requestId = requestId;
+    this.name = "ApiError";
+    Object.assign(this, { status, code, requestId });
   }
 }
-// Reads the saved tokens from localStorage or sessionStorage. Returns null if nothing is saved or it is broken.
+function storage(name) { try { return globalThis[name]; } catch { return null; } }
 function read(store) {
   try {
-    return JSON.parse(store.getItem(TOKENS_KEY));
-  } catch (e) {
-    return null;
-  }
+    const value = JSON.parse(store?.getItem(TOKENS_KEY) || "null");
+    return typeof value?.accessToken === "string" && value.accessToken && !/[\r\n]/.test(value.accessToken) ? value : null;
+  } catch { return null; }
 }
-// Session storage first (used when "keep me signed in" is off), then local storage.
-export function getTokens() {
-  return read(sessionStorage) || read(localStorage);
-}
-// Saves or clears the tokens. "remember" picks localStorage (stay signed in) or sessionStorage (until the tab closes).
-export function setTokens(tokens, remember) {
+export function getTokens() { return read(storage("sessionStorage")) || read(storage("localStorage")); }
+let sessionVersion = 0;
+function saveTokens(tokens, remember) {
+  const local = storage("localStorage"), session = storage("sessionStorage");
+  const target = remember === undefined ? (read(session) ? session : local) : remember ? local : session;
   try {
-    const wasSession = !!read(sessionStorage);
-    localStorage.removeItem(TOKENS_KEY);
-    sessionStorage.removeItem(TOKENS_KEY);
-    if (!tokens) return;
-    const toSession = remember === void 0 ? wasSession : !remember;
-    (toSession ? sessionStorage : localStorage).setItem(TOKENS_KEY, JSON.stringify(tokens));
-  } catch (e) {}
+    local?.removeItem(TOKENS_KEY);
+    session?.removeItem(TOKENS_KEY);
+    if (tokens) {
+      if (!target) return false;
+      target.setItem(TOKENS_KEY, JSON.stringify(tokens));
+    }
+    return true;
+  } catch { return false; }
 }
-// The app sets this so we can send the user back to login when the session cannot be renewed.
+export function setTokens(tokens, remember) { sessionVersion++; return saveTokens(tokens, remember); }
 let onExpired = () => {};
-export function onSessionExpired(fn) {
-  onExpired = fn;
+export function onSessionExpired(fn) { onExpired = fn; }
+function expire(version) {
+  if (version !== sessionVersion) return;
+  setTokens(null);
+  onExpired();
 }
-// One request to the backend. Adds the JSON header and the access token, and turns errors into ApiError.
-async function send(path, { method = "GET", body, token } = {}) {
-  const headers = { Accept: "application/json" };
+function connection(available) {
+  if (typeof window !== "undefined" && typeof CustomEvent !== "undefined")
+    window.dispatchEvent(new CustomEvent("lenny:connection", { detail: { available } }));
+}
+function urlFor(path, file) {
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || /[\\\x00-\x20\x7f]/.test(path))
+    throw new ApiError(0, "request.invalid", "This link is not valid.");
+  const url = new URL(file && path.startsWith("/api/v1/") ? path : "/api/v1" + path, BASE);
+  if (url.origin !== new URL(BASE).origin || !url.pathname.startsWith("/api/v1/"))
+    throw new ApiError(0, "request.invalid", "This link is not valid.");
+  return url.href;
+}
+async function send(path, { method = "GET", body, token, file = false, timeoutMs } = {}) {
+  const url = urlFor(path, file);
+  const headers = { Accept: file ? "*/*" : "application/json" };
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
-  if (body !== void 0 && !isForm) headers["Content-Type"] = "application/json";
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = "Bearer " + token;
-  let res;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs ?? (file ? 45000 : isForm ? 60000 : 20000));
+  const mutation = !["GET", "HEAD"].includes(method.toUpperCase());
   try {
-    res = await fetch(BASE + "/api/v1" + path, {
-      method,
-      headers,
-      body: body === void 0 || isForm ? body : JSON.stringify(body),
-    });
-  } catch (e) {
-    throw new ApiError(0, "network", "Can't reach the server. Try again.");
-  }
-  // 204 means success with no body, so there is nothing to parse.
-  if (res.status === 204) return null;
-  let data = null;
-  try {
-    data = await res.json();
-  } catch (e) {}
-  if (!res.ok) {
-    const detail = data && (data.detail || data.title);
-    throw new ApiError(
-      res.status,
-      (data && data.code) || "http." + res.status,
-      detail || "Something went wrong (" + res.status + ").",
-      data && data.requestId,
-    );
-  }
-  return data;
+    if (globalThis.navigator?.onLine === false) throw new TypeError("Offline");
+    const res = await fetch(url, { method, headers, signal: controller.signal, body: body === undefined || isForm ? body : JSON.stringify(body) });
+    connection(true);
+    if (res.status === 204 || res.status === 205) return null;
+    if (file && res.ok) return await res.blob();
+    const raw = await res.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; }
+    catch { if (res.ok) throw new ApiError(res.status, "response.invalid", "The server returned an unexpected response. Please try again."); }
+    if (!res.ok) {
+      const detail = data?.detail || data?.title;
+      throw new ApiError(res.status, typeof data?.code === "string" ? data.code : "http." + res.status,
+        res.status >= 500 ? "The server is temporarily unavailable. Please try again shortly." : typeof detail === "string" ? detail : "Something went wrong (" + res.status + ").", data?.requestId);
+    }
+    if (data === null && !mutation) throw new ApiError(res.status, "response.invalid", "The server returned an unexpected response. Please try again.");
+    return data;
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    connection(false);
+    const timedOut = controller.signal.aborted;
+    throw new ApiError(0, timedOut ? "timeout" : "network", (timedOut ? "The server took too long to respond." : "Can't reach the server. Check your connection.") +
+      (mutation ? " Check whether your change was saved before trying again." : " Please try again."));
+  } finally { clearTimeout(timeout); }
 }
-// Holds the running refresh request, so several calls at once only refresh the token one time.
 let refreshing = null;
-// Uses the refresh token to get a new access token. If that fails the user is logged out.
-function refresh() {
-  const tokens = getTokens();
-  if (!tokens?.refreshToken) {
-    setTokens(null);
-    onExpired();
-    return Promise.resolve(false);
-  }
-  if (!refreshing) {
-    refreshing = send("/auth/refresh", {
-      method: "POST",
-      body: { refreshToken: tokens.refreshToken },
-    })
-      .then((r) => {
-        setTokens({ accessToken: r.accessToken, refreshToken: r.refreshToken });
+async function refresh(version, failed) {
+  if (version !== sessionVersion) return false;
+  const current = getTokens();
+  if (current?.accessToken !== failed?.accessToken) return Boolean(current);
+  if (!current?.refreshToken) { expire(version); return false; }
+  if (!refreshing || refreshing.version !== version) {
+    const work = { version };
+    work.promise = send("/auth/refresh", { method: "POST", body: { refreshToken: current.refreshToken } })
+      .then(result => {
+        if (version !== sessionVersion) return false;
+        if (typeof result?.accessToken !== "string" || !result.accessToken || /[\r\n]/.test(result.accessToken) || typeof result?.refreshToken !== "string" || !result.refreshToken)
+          throw new ApiError(0, "response.invalid", "Your session could not be renewed. Please try again.");
+        if (!saveTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken }))
+          throw new ApiError(0, "storage.blocked", "Allow browser storage to stay signed in.");
         return true;
       })
-      .catch(() => {
-        setTokens(null);
-        onExpired();
-        return false;
-      })
-      .finally(() => {
-        refreshing = null;
-      });
+      .catch(err => { if (err.status === 401 || err.status === 403) expire(version); throw err; })
+      .finally(() => { if (refreshing === work) refreshing = null; });
+    refreshing = work;
   }
-  return refreshing;
+  return refreshing.promise;
 }
-// Main function the pages use. If the token expired (401) it refreshes once and tries the same request again.
-export async function api(path, { method = "GET", body, auth = true } = {}) {
-  const tokens = auth ? getTokens() : null;
-  try {
-    return await send(path, {
-      method,
-      body,
-      token: tokens && tokens.accessToken,
-    });
-  } catch (err) {
-    if (auth && err.status === 401 && err.code === "security.authentication_required" && (await refresh())) {
-      const renewed = getTokens();
-      if (!renewed) throw err;
-      try {
-        return await send(path, { method, body, token: renewed.accessToken });
-      } catch (retryError) {
-        const current = getTokens();
-        if (
-          retryError.status === 401 &&
-          retryError.code === "security.authentication_required" &&
-          current?.accessToken === renewed.accessToken &&
-          current?.refreshToken === renewed.refreshToken
-        ) {
-          setTokens(null);
-          onExpired();
-        }
-        throw retryError;
-      }
-    }
-    throw err;
+async function authorized(action, auth) {
+  const version = sessionVersion, tokens = auth ? getTokens() : null;
+  try { return await action(tokens?.accessToken); }
+  catch (err) {
+    if (!auth || err.status !== 401 || !(await refresh(version, tokens))) throw err;
+    const renewed = getTokens();
+    if (!renewed || version !== sessionVersion) throw err;
+    try { return await action(renewed.accessToken); }
+    catch (retryError) { if (retryError.status === 401 && getTokens()?.accessToken === renewed.accessToken) expire(version); throw retryError; }
   }
 }
-// Downloads a file that needs a token (like ID documents), which a normal link cannot do.
-export async function fetchProtectedBlob(path) {
-  const tokens = getTokens();
-  const res = await fetch(BASE + (path.startsWith("/api/") ? path : "/api/v1" + path), {
-    headers: tokens ? { Authorization: "Bearer " + tokens.accessToken } : {},
-  });
-  if (!res.ok) throw new ApiError(res.status, "file", "Could not open the file.");
-  return res.blob();
+export function api(path, { method = "GET", body, auth = true, timeoutMs } = {}) {
+  return authorized(token => send(path, { method, body, token, timeoutMs }), auth);
 }
-// Downloads the protected file and opens it in a new tab.
+export function fetchProtectedBlob(path) { return authorized(token => send(path, { token, file: true }), true); }
 export async function openProtectedFile(path) {
-  const url = URL.createObjectURL(await fetchProtectedBlob(path));
-  window.open(url, "_blank", "noopener");
+  const blob = await fetchProtectedBlob(path);
+  const url = URL.createObjectURL(blob);
+  if (/^(application\/pdf|image\/(png|jpeg|webp|gif|avif))$/i.test(blob.type)) window.open(url, "_blank", "noopener,noreferrer");
+  else {
+    const link = document.createElement("a");
+    link.href = url; link.download = "lenny-document"; link.click();
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+if (typeof window !== "undefined") window.addEventListener("storage", event => {
+  if (event.key === TOKENS_KEY || event.key === null) sessionVersion++;
+});

@@ -1,3 +1,5 @@
+import Modal from "../components/Modal.jsx";
+import { notificationDestination } from "../utils/notificationDestination.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useT, useLanguage } from "../utils/language.js";
@@ -12,9 +14,9 @@ export default function Notifications() {
   const [lang] = useLanguage();
   const nav = useNavigate();
   const [account] = useAuth();
-  const isProvider = account && account.role === "provider";
   const [data, setData] = useState({ items: [], page: -1, hasNext: false, loaded: false });
   const [tab, setTab] = useState("all");
+  const [unavailable,setUnavailable]=useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const load = useCallback(
@@ -53,16 +55,6 @@ export default function Notifications() {
     }, 3e4);
     return () => clearInterval(id);
   }, []);
-  // Decides where a notification goes: chats to Messages, verification to Settings (for admins to the verification list), others to the job.
-  function target(n) {
-    const type = n.relatedEntityType;
-    if (type === "CONVERSATION" && n.relatedEntityId) return `/messages?c=${n.relatedEntityId}`;
-    if (type === "VERIFICATION" && !(account && account.role === "admin")) return "/settings";
-    if (account && account.role === "admin") return "/admin";
-    if (isProvider) return "/provider/jobs";
-    if ((type === "REQUEST" || type === "SERVICE_REQUEST") && n.relatedEntityId) return `/jobs/${n.relatedEntityId}`;
-    return "/jobs";
-  }
   // Marks it as read and goes to its page.
   async function open(n) {
     if (!n.readAt) {
@@ -71,7 +63,8 @@ export default function Notifications() {
         window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
       } catch (e) {}
     }
-    nav(target(n));
+    const destination=notificationDestination(n,account?.role);
+    if(destination) nav(destination); else setUnavailable(n);
   }
   // Marks everything as read.
   async function markAll() {
@@ -86,6 +79,7 @@ export default function Notifications() {
   const unread = data.items.filter((n) => !n.readAt).length;
   return (
     <div className="nt">
+      {unavailable && <Modal title={t("Notification details")} onClose={()=>setUnavailable(null)}><p>{unavailable.title}</p><p>{unavailable.message}</p><p>{t("This item belongs to a customer or provider workflow. An admin detail screen is not available.")}</p><button onClick={()=>setUnavailable(null)}>{t("Close")}</button></Modal>}
       <header className="nt-head">
         <h1>{t("Notifications")}</h1>
         <div className="nt-head__btns">

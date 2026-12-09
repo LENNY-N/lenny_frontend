@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useT, useLanguage } from "../utils/language.js";
 import { listVerifications, getVerification, decideVerification } from "../api/admin.js";
 import { AccountLink, Pager } from "../components/AdminUI.jsx";
+import { tableNavigation } from "../utils/tableNavigation.js";
 import Icon from "../components/Icon.jsx";
 import EvidenceCard from "../components/EvidenceCard.jsx";
 import { requestError } from "../utils/requestErrors.js";
@@ -29,11 +30,11 @@ export default function AdminVerifications() {
   // Changes the filter and goes back to the list.
   const setFilter = (next) => {
     const q = { status, type, ...next };
-    setPage(0);
     setParams(Object.fromEntries(Object.entries(q).filter(([, v]) => v)));
   };
   const [rows, setRows] = useState(null);
-  const [page,setPage]=useState(0);
+  const page = Math.max(0, Number.parseInt(params.get("page"),10) || 0);
+  const setPage = value => { const next=new URLSearchParams(params); if(value) next.set("page",value); else next.delete("page"); next.delete("verificationId"); setParams(next); };
   const [hasNext,setHasNext]=useState(false);
   const [open, setOpen] = useState(null);
   const [reason, setReason] = useState("");
@@ -65,21 +66,15 @@ export default function AdminVerifications() {
   const returnTo = params.get("returnTo");
   const accountReturn = returnTo && /^\/admin\/accounts\/[0-9a-f-]+(?:\?|$)/i.test(returnTo) ? returnTo : null;
   useEffect(() => {
+    setOpen(null); setReason(""); setError("");
     if (!verificationId) return;
     let live = true;
     getVerification(verificationId).then(r => live && setOpen(r)).catch(e => live && setError(requestError(e,t)));
     return () => { live = false; };
   }, [verificationId]);
   // Opens one request with its documents.
-  async function show(id) {
-    setError("");
-    setReason("");
-    try {
-      setOpen(await getVerification(id));
-    } catch (e) {
-      setError(requestError(e, t));
-    }
-  }
+  function show(id) { const next=new URLSearchParams(params); next.set("verificationId",id); setParams(next); }
+  function closeDetail() { const next=new URLSearchParams(params);next.delete("verificationId");next.delete("returnTo");setParams(next);setOpen(null); }
   // Approves or rejects. A reason is needed to reject.
   async function decide(decision) {
     if (reason.trim().length < 3) {
@@ -91,7 +86,7 @@ export default function AdminVerifications() {
     try {
       await decideVerification(open.id, decision, reason.trim(), open.currentSubmissionId);
       setNotice(decision === "APPROVED" ? t("Approved.") : t("Rejected."));
-      setOpen(null);
+      closeDetail();
       load();
     } catch (e) {
       // 409 means the user sent new documents or someone else already decided. Reload what is current.
@@ -123,7 +118,7 @@ export default function AdminVerifications() {
       <div className="ad-page au-verification-detail">
         <nav className="au-verification-nav" aria-label={t("Back navigation")}>
         {accountReturn && <Link to={accountReturn}>← {t("Back to account")}</Link>}
-        <button type="button" className="vr-back" onClick={() => setOpen(null)}>
+        <button type="button" className="vr-back" onClick={closeDetail}>
           ← {t("Back to list")}
         </button></nav>
         {error && (
@@ -268,21 +263,16 @@ export default function AdminVerifications() {
                   <th>{t("Account ID")}</th>
                   <th>{t("Submitted")}</th>
                   <th>{t("Status")}</th>
-                  <th />
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.id}>
+                  <tr key={r.id} {...tableNavigation(() => show(r.id), busy)}>
                     <td>{t(TYPE_TEXT[r.subjectType] || r.subjectType)}</td>
                     <td>{String(r.subjectUserId).slice(0, 8)}…</td>
                     <td>{when(r.submittedAt || r.updatedAt, lang, true)}</td>
                     <td>{pill(r.status)}</td>
-                    <td>
-                      <button type="button" className="fjd-btn" onClick={() => show(r.id)}>
-                        {t("Review")}
-                      </button>
-                    </td>
+
                   </tr>
                 ))}
               </tbody>

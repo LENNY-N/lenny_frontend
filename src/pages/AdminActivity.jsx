@@ -1,3 +1,4 @@
+import { tableNavigation } from "../utils/tableNavigation.js";
 import { useEffect, useState } from "react";
 import { useT, useLanguage } from "../utils/language.js";
 import { listAuditEvents } from "../api/admin.js";
@@ -11,6 +12,7 @@ export default function AdminActivity() {
   const [lang] = useLanguage();
   const [data, setData] = useState({ items: [], page: -1, hasNext: false, loaded: false });
   const [error, setError] = useState("");
+  const [selected,setSelected]=useState(null);
   const [busy, setBusy] = useState(false);
   // Loads the next page. With reset it starts again from the first page.
   function more(reset, quiet) {
@@ -51,7 +53,7 @@ export default function AdminActivity() {
       <div className="ad-card ad-scroll"><table className="ad-table"><thead><tr><th>{t("Date")}</th><th>{t("Action")}</th><th>{t("Subject")}</th><th>{t("Account")}</th></tr></thead>
         <tbody>
           {data.items.map((e) => (
-            <tr key={e.id}>
+            <tr key={e.id} {...tableNavigation(()=>setSelected(e))}>
               <td>{when(e.occurredAt, lang, true)}</td>
               <td>{readable(e.eventType)}</td>
               <td>{readable(e.subjectType)}</td>
@@ -60,6 +62,10 @@ export default function AdminActivity() {
           ))}
         </tbody>
       </table></div>
+      {selected && <section className="ad-card au-activity-detail" aria-label={t("Activity details")}>
+        <div className="au-list-head"><h2>{t("Activity details")}</h2><button onClick={()=>setSelected(null)}>{t("Close")}</button></div>
+        <dl className="au-profile-grid">{[["Record ID",selected.id],["Date",when(selected.occurredAt,lang,true)],["Action",readable(selected.eventType)],["Subject",readable(selected.subjectType)],["Subject ID",selected.subjectId]].map(([label,value])=><div key={label}><dt>{t(label)}</dt><dd>{value||"—"}</dd></div>)}<div><dt>{t("Account")}</dt><dd><AccountLink id={selected.actorAccountId}/></dd></div></dl>
+      </section>}
       {data.hasNext && (
         <button type="button" className="fjd-btn" onClick={() => more(false)} disabled={busy}>
           {t("Load more")}

@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { tableNavigation } from "../utils/tableNavigation.js";
 import { publicPhotoSrc } from "../api/photo.js";
 import { useEffect, useRef, useState } from "react";
 import Modal from "../components/Modal.jsx";
@@ -44,6 +46,7 @@ const catName = (c, lang) => (c ? (lang === "am" ? c.name.am || c.name.en : c.na
 const snippet = (s, n = 90) => (s && s.length > n ? s.slice(0, n).trim() + "…" : s || "");
 // Find providers page: filters, search, sort, compare and the provider cards.
 export default function FindProviders() {
+  const openProvider = useNavigate();
   const t = useT();
   const [lang] = useLanguage();
   const [verification] = useVerification();
@@ -624,7 +627,7 @@ export default function FindProviders() {
                   <tr>
                     <th />
                     {compared.map((p) => (
-                      <th key={p.providerId}>{title(p)}</th>
+                      <th key={p.providerId}><Link to={`/providers/${p.providerId}`}>{title(p)}</Link></th>
                     ))}
                   </tr>
                 </thead>
@@ -646,20 +649,11 @@ export default function FindProviders() {
                     <tr key={label}>
                       <th scope="row">{label}</th>
                       {compared.map((p) => (
-                        <td key={p.providerId}>{fn(p)}</td>
+                        <td key={p.providerId} {...tableNavigation(()=>openProvider(`/providers/${p.providerId}`))}>{fn(p)}</td>
                       ))}
                     </tr>
                   ))}
-                  <tr>
-                    <th scope="row" />
-                    {compared.map((p) => (
-                      <td key={p.providerId}>
-                        <Link to={`/providers/${p.providerId}`} className="fp-btn fp-btn--light">
-                          {t("View Profile")}
-                        </Link>
-                      </td>
-                    ))}
-                  </tr>
+
                 </tbody>
               </table>
             </div>

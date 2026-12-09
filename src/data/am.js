@@ -2,6 +2,11 @@ import { AM_ADMIN } from "./am_admin.js";
 import { AM_API } from "./am_api.js";
 import { AM_PROVIDER } from "./am_provider.js";
 export const AM = {
+  "Notification details": "የማሳወቂያ ዝርዝሮች",
+  "This item belongs to a customer or provider workflow. An admin detail screen is not available.": "ይህ ነገር የደንበኛ ወይም የባለሙያ ሂደት ነው። የአስተዳዳሪ ዝርዝር ገጽ አይገኝም።",
+
+  "Activity details": "የእንቅስቃሴ ዝርዝሮች",
+  "Subject ID": "የጉዳዩ መለያ",
   "Back navigation": "የመመለሻ መንገድ",
   "Identity application": "የማንነት ማመልከቻ",
   "Current submission": "የአሁኑ ማመልከቻ",

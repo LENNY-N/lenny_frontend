@@ -14933,3 +14933,12 @@ button.am__item:disabled { opacity: 0.6; cursor: default; }
 .au-verification-detail .vr-sum > div { align-items:flex-start; }
 .au-verification-detail .vr-sum > .au-applicant-heading { flex-direction:row; justify-content:flex-start; align-items:center; }
 .au-verification-detail .vr-sum .ad-status { align-self:flex-start; width:fit-content; }
+
+.au-record-row { cursor:pointer; }
+.admin-workspace .ad-table .au-record-row:hover td,.fp-cmp td.au-record-row:hover { background:#eef6f0; }
+.au-record-row:focus-visible { outline:3px solid #84bda0; outline-offset:-3px; }
+.au-record-row[aria-disabled="true"] { cursor:default; }
+.au-detail,.au-activity-detail { scroll-margin-top:95px; }
+
+.au-accounts-table .au-verification-summary { flex-direction:row; align-items:center; gap:7px; }
+.au-verification-summary > svg { flex-shrink:0; color:#607568; }

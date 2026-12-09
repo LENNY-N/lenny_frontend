@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import logo from "../assets/logo.png";
 import Icon from "./Icon.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
-import { logout } from "../utils/auth.js";
+import useAuth, { logout } from "../utils/auth.js";
 import { useT } from "../utils/language.js";
 import useUnread from "../utils/useUnread.js";
 // Reads the saved user for the admin header.
@@ -44,6 +44,7 @@ export default function AdminLayout() {
   const t = useT();
   const { pathname } = useLocation();
   const me = sessionUser();
+  const [account] = useAuth();
   const unread = useUnread();
   const [mobile, setMobile] = useState(false);
   return (
@@ -98,7 +99,7 @@ export default function AdminLayout() {
               <Icon name="bell" size={19} />
               {unread > 0 && <i />}
             </Link>
-            <Link to="/admin/settings" className="ad-avatar" aria-label={t("Account")}>
+            <Link to={account?.id ? `/admin/accounts/${account.id}` : "/admin/accounts"} className="ad-avatar" aria-label={t("Account")}>
               <img src={logo} alt="" width="24" height="24" />
             </Link>
           </div>

@@ -13,7 +13,7 @@ const FILTERS = {
 };
 function Verifications({ items }) {
   const t = useT();
-  return items.length ? items.map(v => <div key={v.id} className="au-verification-summary" title={`${t(readable(v.type))}: ${t(readable(v.status))}`} aria-label={`${t(readable(v.type))}: ${t(readable(v.status))}`}><Badge value={v.status} /></div>) : <span>{t("Not submitted")}</span>;
+  return items.length ? items.map(v => <div key={v.id} className="au-verification-summary" title={`${t(readable(v.type))}: ${t(readable(v.status))}`} aria-label={`${t(readable(v.type))}: ${t(readable(v.status))}`}><Icon name={v.type === "PROVIDER" ? "briefcase" : "user"} size={14}/><Badge value={v.status} /></div>) : <span>{t("Not submitted")}</span>;
 }
 export default function AdminAccounts() {
   const { accountId } = useParams();

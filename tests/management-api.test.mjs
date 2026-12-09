@@ -59,3 +59,15 @@ test("category suggestion uses backend route and advisory response",async()=>{
  assert.equal(calls[0].url,"https://api.example/api/v1/customers/me/category-suggestions");
  assert.deepEqual(calls[0].body,{description:"Clean my apartment"});
 });
+
+test("account directory encodes filters and preserves pagination", async()=>{
+ const calls=reply({items:[],page:2,totalItems:50,hasNext:false});
+ const result=await management.listAdminAccounts({search:"Name + email@example.test",role:"CUSTOMER",verificationType:"PROVIDER",verificationStatus:"PENDING",page:2,size:20,status:""});
+ const query=new URL(calls[0].url).searchParams;
+ assert.equal(query.get("search"),"Name + email@example.test");assert.equal(query.get("page"),"2");
+ assert.equal(query.get("verificationType"),"PROVIDER");assert.equal(query.has("status"),false);assert.equal(result.totalItems,50);
+});
+test("missing account detail propagates not-found errors",async()=>{
+ reply({code:"identity.account_not_found",detail:"Account missing"},404);
+ await assert.rejects(management.getAdminAccount("missing"),e=>e.status===404);
+});

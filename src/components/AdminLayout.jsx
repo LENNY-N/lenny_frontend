@@ -24,13 +24,13 @@ const MENU = [
   { to: "/admin/reports", label: "Reports", icon: "flag" },
   { to: "/admin/support", label: "Support", icon: "headset" },
   { to: "/admin/feedback", label: "Review moderation", icon: "flag" },
-  { to: "/admin/accounts", label: "Account status", icon: "gear" },
+  { to: "/admin/accounts", label: "Accounts", icon: "gear" },
   { to: "/admin/settings", label: "Service categories", icon: "gear" },
 ];
 // Page title for each admin address.
 const TITLES = {
   "/admin": "Admin Dashboard",
-  "/admin/accounts": "Account status",
+  "/admin/accounts": "Accounts",
   "/admin/feedback": "Review moderation",
   "/admin/verifications": "Verifications",
   "/admin/support": "Support & Disputes",
@@ -90,7 +90,7 @@ export default function AdminLayout() {
         <header className="ad-top">
           <button className="au-menu-toggle" aria-controls="admin-navigation" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}>{t(mobile ? "Close menu" : "Menu")}</button>
           <p className="ad-crumb">
-            {t("Platform")} <Icon name="chevronRight" size={12} /> <b>{t(TITLES[pathname]) || t("Admin")}</b>
+            {t("Platform")} <Icon name="chevronRight" size={12} /> <b>{t(TITLES[pathname.startsWith("/admin/accounts") ? "/admin/accounts" : pathname]) || t("Admin")}</b>
           </p>
           <div className="ad-top__right">
             <LanguageSwitch />
@@ -104,7 +104,7 @@ export default function AdminLayout() {
           </div>
         </header>
         <main id="main" className="ad-main">
-          <div className="au-page-heading"><p>{t("LENNY administration")}</p><h1>{t(TITLES[pathname] || "Admin")}</h1><span>{t({"/admin":"Your marketplace at a glance. Start with the items that need attention.","/admin/verifications":"Review identity evidence and decide on the current submission.","/admin/reports":"Investigate reported behavior and record your decision.","/admin/support":"Help customers and providers resolve their requests.","/admin/feedback":"Keep marketplace reviews useful and trustworthy.","/admin/accounts":"Update access for a known account.","/admin/activity":"Follow actions across the platform.","/admin/settings":"Organize the services available in your marketplace."}[pathname] || "")}</span></div>
+          <div className="au-page-heading"><p>{t("LENNY administration")}</p><h1>{t(TITLES[pathname.startsWith("/admin/accounts") ? "/admin/accounts" : pathname] || "Admin")}</h1><span>{t({"/admin":"Your marketplace at a glance. Start with the items that need attention.","/admin/verifications":"Review identity evidence and decide on the current submission.","/admin/reports":"Investigate reported behavior and record your decision.","/admin/support":"Help customers and providers resolve their requests.","/admin/feedback":"Keep marketplace reviews useful and trustworthy.","/admin/accounts":"Find accounts, review profiles, and manage access.","/admin/activity":"Follow actions across the platform.","/admin/settings":"Organize the services available in your marketplace."}[pathname] || "")}</span></div>
           <Outlet />
         </main>
       </div>

@@ -36,3 +36,7 @@ Account settings include blocked-account management, Google linking, and SMS ver
 Help & Support includes paginated report history. Administrators can change a known account UUID's status at /admin/accounts and moderate reviews at /admin/feedback. Backend authorization and validation remain authoritative. Category suggestions use the backend AI endpoint and require explicit customer selection; the backend must enable and configure its AI provider.
 
 Run `npm test` for API contract integration checks, including pagination, moderation commands, Google conflicts, phone OTP failures, and category suggestions. These use mocked HTTP responses and do not send SMS or contact Google. Verify those external flows against a configured environment before rollout.
+
+### Admin account directory
+
+/admin/accounts uses the admin-only backend directory for server-side name/contact/UUID search, role/status/verification filters and 20-row pages. /admin/accounts/:accountId shows account and associated profile information. The directory includes real deactivated accounts but excludes anonymous history placeholders. Filters remain in the URL when opening and returning from details. Account details link to existing verification evidence/history and offer suspend/reactivate confirmations. Deploy the backend directory endpoints before releasing this frontend.

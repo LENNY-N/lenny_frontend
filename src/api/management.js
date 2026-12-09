@@ -9,3 +9,10 @@ export const getAccount = () => api("/me");
 export const linkGoogle = (idToken) => api("/me/auth-identities/google", { method: "POST", body: { idToken } });
 export const requestPhoneVerification = (phone) => api("/me/contact-verification/phone/otp", { method: "POST", body: { phone } });
 export const verifyPhone = (challengeId, code) => api("/me/contact-verification/phone/otp/verify", { method: "POST", body: { challengeId, code } });
+
+export const listAdminAccounts = (filters = {}) => {
+  const query = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => { if (value !== "" && value != null) query.set(key, value); });
+  return api(`/admin/accounts?${query}`);
+};
+export const getAdminAccount = id => api(`/admin/accounts/${encodeURIComponent(id)}`);

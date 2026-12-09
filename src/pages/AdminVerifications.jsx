@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useT, useLanguage } from "../utils/language.js";
 import { listVerifications, getVerification, decideVerification } from "../api/admin.js";
 import { AccountLink, Pager } from "../components/AdminUI.jsx";
@@ -60,6 +60,15 @@ export default function AdminVerifications() {
   useRefresh(() => {
     if (!open && !busy) load(true);
   });
+  const verificationId = params.get("verificationId");
+  const returnTo = params.get("returnTo");
+  const accountReturn = returnTo && /^\/admin\/accounts\/[0-9a-f-]+(?:\?|$)/i.test(returnTo) ? returnTo : null;
+  useEffect(() => {
+    if (!verificationId) return;
+    let live = true;
+    getVerification(verificationId).then(r => live && setOpen(r)).catch(e => live && setError(requestError(e,t)));
+    return () => { live = false; };
+  }, [verificationId]);
   // Opens one request with its documents.
   async function show(id) {
     setError("");
@@ -111,6 +120,7 @@ export default function AdminVerifications() {
     const latest = currentAttempt;
     return (
       <div className="ad-page">
+        {accountReturn && <Link to={accountReturn}>← {t("Back to account")}</Link>}
         <button type="button" className="vr-back" onClick={() => setOpen(null)}>
           ← {t("Back to list")}
         </button>
@@ -154,7 +164,7 @@ export default function AdminVerifications() {
               <p>{t("Nothing to review yet.")}</p>
             ) : open.status === "PENDING" ? (
               <>
-                <label htmlFor="vd-reason">{t("")}</label>
+                <label htmlFor="vd-reason">{t("Decision reason")}</label>
                 <textarea
                   id="vd-reason"
                   rows="3"
@@ -195,6 +205,17 @@ export default function AdminVerifications() {
             )}
           </aside>
         </div>
+        <section className="ad-card">
+          <h2>{t("Submission history")}</h2>
+          {(open.submissions || []).filter(s => s.id !== open.currentSubmissionId).map(submission => (
+            <details key={submission.id}>
+              <summary>{when(submission.submittedAt, lang, true)} · {submission.evidence?.length || 0} {t("Documents")}</summary>
+              <p>{t("Historical submission — decisions apply only to the current submission.")}</p>
+              <div className="vr-docs">{(submission.evidence || []).map(ev => <EvidenceCard key={ev.id} ev={ev} lang={lang} />)}</div>
+            </details>
+          ))}
+          {(open.submissions || []).filter(s => s.id !== open.currentSubmissionId).length === 0 && <p>{t("No previous submissions.")}</p>}
+        </section>
       </div>
     );
   }

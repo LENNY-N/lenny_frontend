@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchProtectedBlob } from "../api/client.js";
 import { useT } from "../utils/language.js";
 import { when } from "../utils/jobText.js";
+import Icon from "./Icon.jsx";
 import { Viewer } from "./FileViewer.jsx";
 // File size in KB or MB.
 const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
@@ -36,6 +37,7 @@ export default function EvidenceCard({ ev, lang }) {
       if (made) URL.revokeObjectURL(made);
     };
   }, [ev.downloadPath]);
+  const side = /front/i.test(ev.identifier || "") ? "Front side" : /back/i.test(ev.identifier || "") ? "Back side" : null;
   return (
     <figure className="ev">
       <div className="ev-view">
@@ -46,7 +48,7 @@ export default function EvidenceCard({ ev, lang }) {
             <img src={url} alt={label(ev.type)} />
           </button>
         )}
-        {url && isPdf && <iframe src={url} title={label(ev.type)} />}
+        {url && isPdf && <button type="button" className="ev-pdf-open" onClick={() => setBig(true)}><Icon name="clipboardList" size={34}/><span>{t("Open PDF")}</span></button>}
         {url && !isImage && !isPdf && (
           <a className="fjd-btn" href={url} download={ev.originalFilename}>
             {t("Download file")}
@@ -55,8 +57,8 @@ export default function EvidenceCard({ ev, lang }) {
       </div>
       {big && <Viewer url={url} type={ev.contentType} name={label(ev.type)} onClose={() => setBig(false)} />}
       <figcaption>
-        <b>{label(ev.type)}</b>
-        <span>{ev.originalFilename}</span>
+        <b>{t(label(ev.type))}{side && <small className="ev-side">{t(side)}</small>}</b>
+        <span title={ev.originalFilename}>{ev.originalFilename}</span>
         <small>
           {kb(ev.sizeBytes || 0)} · {when(ev.uploadedAt, lang, true)}
         </small>

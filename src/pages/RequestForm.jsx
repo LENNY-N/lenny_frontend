@@ -113,7 +113,7 @@ export default function RequestForm({ providerId }) {
     setSug(null);
     try {
       const r = await suggestCategory(form.description.trim());
-      const hit = r.status === "suggested" && options.find((o) => o.id === r.suggestedCategoryId);
+      const hit = options.find((o) => o.id === r.suggestedCategoryId);
       setSug(hit ? { id: hit.id, label: hit.label } : { none: true });
     } catch (e) {
       setSug({ error: requestError(e, t) });

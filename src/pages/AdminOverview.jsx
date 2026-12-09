@@ -4,6 +4,7 @@ import { useT, useLanguage } from "../utils/language.js";
 import { getDashboard } from "../api/admin.js";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+import { readable } from "../components/AdminUI.jsx";
 import useRefresh from "../utils/useRefresh.js";
 // A small card that lists numbers by status.
 const Counts = ({ title, data, to }) => (
@@ -12,7 +13,7 @@ const Counts = ({ title, data, to }) => (
     <ul>
       {Object.entries(data || {}).map(([k, v]) => (
         <li key={k}>
-          {k.replace(/_/g, " ").toLowerCase()}: <b>{v}</b>
+          {readable(k)}: <b>{v}</b>
         </li>
       ))}
       {Object.keys(data || {}).length === 0 && <li>-</li>}
@@ -60,14 +61,21 @@ export default function AdminOverview() {
     );
   return (
     <div className="ad-page">
+      <section className="au-priorities" aria-label={t("Needs attention")}>
+        <div><p className="au-eyebrow">{t("Needs attention")}</p><h2>{t("Start with your review queues")}</h2></div>
+        <div className="au-priority-grid">
+          <Link to="/admin/verifications"><span>{t("Pending verifications")}</span><strong>{m.verificationCounts?.PENDING ?? "—"}</strong><small>{t("Review submissions")} →</small></Link>
+          <Link to="/admin/reports"><span>{t("Open reports")}</span><strong>{m.openReports ?? "—"}</strong><small>{t("Investigate reports")} →</small></Link>
+          <Link to="/admin/support"><span>{t("Open support cases")}</span><strong>{m.openSupportCases ?? "—"}</strong><small>{t("Help your users")} →</small></Link>
+        </div>
+      </section>
+      <h2 className="au-section-title">{t("Marketplace overview")}</h2>
       <div className="ad-stats">
-        {stat("Customers", m.totalCustomers, "/admin/verifications?type=CUSTOMER&status=ALL")}
-        {stat("Providers", m.totalProviders, "/admin/verifications?type=PROVIDER&status=ALL")}
+        {stat("Customers", m.totalCustomers)}
+        {stat("Providers", m.totalProviders)}
         {stat("Active categories", m.activeCategories, "/admin/settings")}
         {stat("Completed services", m.completedServices)}
         {stat("Cancellations", m.cancellationCount)}
-        {stat("Open reports", m.openReports, "/admin/reports")}
-        {stat("Open support cases", m.openSupportCases, "/admin/support")}
         {m.averageProviderRating != null && stat("Average provider rating", Number(m.averageProviderRating).toFixed(1))}
       </div>
       <div className="ad-grid">
@@ -81,7 +89,7 @@ export default function AdminOverview() {
         <ul>
           {(m.recentActivity || []).map((e) => (
             <li key={e.id}>
-              {when(e.occurredAt, lang, true)} · {e.eventType} · {e.subjectType}
+              {when(e.occurredAt, lang, true)} · {readable(e.eventType)} · {readable(e.subjectType)}
             </li>
           ))}
           {(m.recentActivity || []).length === 0 && <li className="empty">{t("No activity yet.")}</li>}

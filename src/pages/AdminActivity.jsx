@@ -3,6 +3,7 @@ import { useT, useLanguage } from "../utils/language.js";
 import { listAuditEvents } from "../api/admin.js";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
+import { AccountLink, readable } from "../components/AdminUI.jsx";
 import useRefresh from "../utils/useRefresh.js";
 // Admin activity log. The newest events come first.
 export default function AdminActivity() {
@@ -47,18 +48,18 @@ export default function AdminActivity() {
         </p>
       )}
       {data.loaded && data.items.length === 0 && !error && <p className="empty">{t("No activity yet.")}</p>}
-      <table className="ad-table">
+      <div className="ad-card ad-scroll"><table className="ad-table"><thead><tr><th>{t("Date")}</th><th>{t("Action")}</th><th>{t("Subject")}</th><th>{t("Account")}</th></tr></thead>
         <tbody>
           {data.items.map((e) => (
             <tr key={e.id}>
               <td>{when(e.occurredAt, lang, true)}</td>
-              <td>{e.eventType}</td>
-              <td>{e.subjectType}</td>
-              <td>{e.actorAccountId || "-"}</td>
+              <td>{readable(e.eventType)}</td>
+              <td>{readable(e.subjectType)}</td>
+              <td><AccountLink id={e.actorAccountId}/></td>
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       {data.hasNext && (
         <button type="button" className="fjd-btn" onClick={() => more(false)} disabled={busy}>
           {t("Load more")}

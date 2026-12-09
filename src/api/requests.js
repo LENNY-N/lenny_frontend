@@ -53,9 +53,9 @@ export const STATUS_TEXT = {
   PROVIDER_SELECTED: "Provider selected",
   CANCELLED: "Cancelled",
 };
-// Asks the local model for a category from the job description. The customer confirms the answer.
+// Asks the backend for an advisory category from the job description. The customer confirms the answer.
 export const suggestCategory = (description) =>
-  api("/customers/me/category-suggestions/local", { method: "POST", body: { description } });
+  api("/customers/me/category-suggestions", { method: "POST", body: { description } });
 // Customer asks to move a confirmed booking to a new start time. The end moves with it.
 export const proposeReschedule = (id, scheduledStart, reason) =>
   api(`/customers/me/bookings/${id}/reschedule`, { method: "POST", body: { scheduledStart, reason: reason || null } });

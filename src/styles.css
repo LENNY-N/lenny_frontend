@@ -14854,3 +14854,82 @@ button.am__item:disabled { opacity: 0.6; cursor: default; }
 .au-account-types svg { flex-shrink:0; }
 .au-account-types .au-type-service_provider { background:#edf4ff; border-color:#dce6f6; color:#42658e; }
 .au-account-types .au-type-customer { background:#edf6f0; border-color:#dceade; color:#3b7051; }
+
+.au-section-heading { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+.au-section-heading > div { flex:1; min-width:0; }
+.au-section-heading h2 { margin:0 0 5px; }
+.au-section-heading p { margin:0; color:#63756f; font-size:12px; line-height:1.6; }
+.au-section-icon { display:grid; place-items:center; width:40px; height:40px; border:1px solid #dfebe3; border-radius:10px; background:#f2f7f3; color:#3d7456; flex-shrink:0; }
+.au-identity-record { border:1px solid #e0e8e4; border-radius:9px; padding:18px; margin-top:12px; }
+.au-identity-title { display:flex; align-items:center; gap:10px; color:#395e48; font-size:13px; flex-wrap:wrap; }
+.au-identity-title strong { color:#243b2e; margin-right:4px; }
+.au-identity-record .au-badge--approved { background:#e8f4ec; color:#247044; }
+.au-identity-bottom { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; margin-top:18px; }
+.au-identity-dates { display:flex; gap:32px; flex-wrap:wrap; }
+.au-identity-dates > span { display:grid; gap:6px; color:#748077; font-size:11px; }
+.au-identity-dates b { font-weight:500; color:#405b4b; font-size:12px; }
+.au-evidence-link { border:1px solid #d5e3da; border-radius:7px; padding:9px 12px; font-size:12px; color:#216544; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:14px; }
+.au-access-action { border-top:1px solid #e5ebe7; padding-top:20px; }
+.au-access-explanation h3 { margin:0 0 7px; font-size:14px; }
+.au-access-explanation p { margin:0; max-width:650px; color:#63756f; line-height:1.7; font-size:13px; }
+.au-access-action .mg-actions { margin:18px 0 0; }
+.admin-workspace .au-danger-button { background:#fff6f3; border-color:#ebc8bf; color:#a24434; }
+.admin-workspace .au-danger-button:hover:not(:disabled) { background:#fbe9e3; border-color:#d99b8a; }
+.au-state-change { display:flex; gap:12px; align-items:center; }
+.au-access-action .au-confirm { max-width:650px; margin-top:18px; }
+.au-access-action .au-confirm p { margin:8px 0; }
+@media(max-width:600px) { .au-section-heading { flex-wrap:wrap; } .au-section-heading > .au-badge { margin-left:52px; } .au-identity-bottom { align-items:stretch; } .au-evidence-link { justify-content:space-between; width:100%; } }
+
+.au-verification-detail { max-width:1200px; }
+.au-verification-nav { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:20px; }
+.au-verification-nav a { font-size:13px; color:#37644e; text-decoration:none; padding:9px 0; }
+.au-verification-detail .vr-back { margin:0; }
+.admin-workspace .au-verification-detail .vr-sum { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+.au-verification-detail .vr-sum > div { min-width:0; }
+.au-verification-detail .vr-sum b { font-size:13px; line-height:1.6; }
+.au-verification-detail .vr-sum small { display:block; font-size:11px; color:#63756f; margin-bottom:7px; }
+.au-verification-detail .au-applicant-heading { grid-column:1/-1; display:flex; gap:12px; align-items:center; border-bottom:1px solid #e5ebe7; padding-bottom:18px; }
+.au-applicant-heading p { font-size:11px; color:#63756f; margin:0 0 5px; }
+.au-applicant-heading h2 { margin:0; }
+.au-verification-detail .ad-status { padding:5px 9px; border-radius:6px; font-size:11px; line-height:1.5; }
+.au-verification-detail .ad-status i { display:none; }
+.au-verification-detail .ad-status--mint { background:#e8f4ec; color:#247044; }
+.au-verification-detail .ad-status--peach { background:#fff3da; color:#946216; }
+.au-verification-detail .ad-status--red { background:#fcecea; color:#a0423d; }
+.admin-workspace .au-verification-detail .vr-cols { display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:20px; align-items:start; margin-bottom:20px; }
+.au-evidence-heading { display:flex; gap:16px; align-items:center; justify-content:space-between; }
+.au-evidence-heading h2 { margin:0; }
+.au-evidence-heading > span { font-size:11px; color:#63756f; }
+.au-verification-detail .vr-docs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
+.au-verification-detail .ev { margin:0; border:1px solid #e0e8e4; border-radius:9px; background:#fff; overflow:hidden; min-width:0; }
+.au-verification-detail .ev-view { height:200px; min-height:0; padding:10px; background:#f3f6f3; display:flex; align-items:center; justify-content:center; }
+.admin-workspace .au-verification-detail .ev-open { padding:0; border:0; width:100%; height:100%; background:transparent; }
+.au-verification-detail .ev-view img { width:100%; height:100%; object-fit:contain; }
+.au-verification-detail .ev figcaption { display:flex; flex-direction:column; gap:7px; padding:14px; }
+.au-verification-detail .ev figcaption b { display:flex; align-items:center; flex-wrap:wrap; gap:7px; font-size:12px; }
+.au-verification-detail .ev figcaption > span { font-size:11px; color:#63756f; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.au-verification-detail .ev figcaption small { font-size:10px; color:#7a877f; line-height:1.6; }
+.au-verification-detail .ev-side { background:#edf3ee; border-radius:4px; padding:2px 5px; font-weight:500; }
+.ev-pdf-open { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; width:100%; height:100%; }
+.au-verification-detail .vr-side { position:static; margin:0; }
+.au-verification-detail .vr-side .au-section-heading { gap:10px; margin-bottom:16px; }
+.au-verification-detail .vr-side h2 { margin:0; }
+.au-verification-detail .vr-side > p { color:#63756f; font-size:13px; line-height:1.8; }
+.au-verification-detail .vr-side textarea { width:100%; margin:8px 0 14px; min-height:110px; }
+.au-verification-detail .vr-side label { font-size:12px; }
+.au-verification-detail .vr-actions { display:flex; gap:10px; flex-wrap:wrap; }
+.au-verification-detail .vr-side > h2 { margin-top:24px; font-size:14px; }
+.admin-workspace .au-verification-detail .vr-history { list-style:none; padding:0; margin:12px 0 0; }
+.admin-workspace .au-verification-detail .vr-history li { display:block; padding:15px 0; }
+.au-decision-event { display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
+.au-decision-event time { color:#7a877f; font-size:11px; }
+.au-decision-event p { margin:0; font-size:13px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+.au-verification-detail details { border-top:1px solid #e5ebe7; padding:14px 0; }
+.au-verification-detail summary { cursor:pointer; font-size:13px; }
+.au-verification-detail details .vr-docs { margin-top:14px; }
+@media(max-width:1100px) { .admin-workspace .au-verification-detail .vr-cols { grid-template-columns:1fr; } }
+@media(max-width:600px) { .admin-workspace .au-verification-detail .vr-sum { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; } .au-verification-detail .vr-sum > div:has(.au-account) { grid-column:1/-1; } .au-verification-detail .vr-docs { grid-template-columns:1fr; } .au-verification-detail .ev-view { height:220px; } }
+
+.au-verification-detail .vr-sum > div { align-items:flex-start; }
+.au-verification-detail .vr-sum > .au-applicant-heading { flex-direction:row; justify-content:flex-start; align-items:center; }
+.au-verification-detail .vr-sum .ad-status { align-self:flex-start; width:fit-content; }

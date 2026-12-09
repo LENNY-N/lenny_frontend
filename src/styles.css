@@ -14942,3 +14942,34 @@ button.am__item:disabled { opacity: 0.6; cursor: default; }
 
 .au-accounts-table .au-verification-summary { flex-direction:row; align-items:center; gap:7px; }
 .au-verification-summary > svg { flex-shrink:0; color:#607568; }
+
+/* Category management keeps child services visibly grouped with their parent. */
+.au-category-form { display:grid; gap:20px; }
+.au-category-form > button { justify-self:start; }
+.au-category-fields { display:grid; gap:16px; }
+.au-category-fields .admin-field { display:grid; gap:7px; }
+.au-category-fields textarea { min-height:80px; resize:vertical; }
+.au-category-children { display:grid; gap:16px; border:1px solid var(--au-line); border-radius:8px; padding:16px; min-width:0; }
+.au-category-children > button { justify-self:start; }
+.au-category-child { border:0; border-top:1px solid var(--au-line); padding:16px 0 0; min-width:0; }
+.au-category-child > button { margin-top:12px; }
+.admin-workspace .au-category-catalog { display:grid; gap:20px; }
+.admin-workspace .au-category-catalog > li { padding:20px; border:1px solid var(--au-line); border-radius:12px; background:#fff; }
+.au-category-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+.au-category-row > div:first-child { display:grid; gap:5px; min-width:0; overflow-wrap:anywhere; }
+.au-category-row small { color:var(--au-muted); }
+.au-category-row .mg-actions { margin:0; }
+.admin-workspace .au-subcategories { list-style:none; margin:16px 0 0; padding:0 0 0 20px; border-inline-start:2px solid var(--au-line); }
+.admin-workspace .au-subcategories > li { padding:16px 0; }
+.admin-workspace .au-subcategories > li + li { border-top:1px solid var(--au-line); }
+.au-delete-account > p { max-width:65ch; margin-bottom:18px; line-height:1.6; }
+.au-delete-account form { display:grid; gap:12px; }
+.au-delete-account input { width:min(100%,360px); }
+.au-delete-account .au-confirm code { overflow-wrap:anywhere; }
+@media (max-width:760px) {
+  .admin-workspace .au-category-form input,.admin-workspace .au-category-form select,
+  .admin-workspace .au-category-form textarea,.admin-workspace .au-category-catalog input,
+  .admin-workspace .au-delete-account input { font-size:16px; }
+  .admin-workspace .au-category-catalog > li { padding:16px; }
+  .admin-workspace .au-subcategories { padding-inline-start:12px; }
+}

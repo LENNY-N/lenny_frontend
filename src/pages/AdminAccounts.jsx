@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from "reac
 import { useT } from "../utils/language.js";
 import useAuth from "../utils/auth.js";
 import { requestError } from "../utils/requestErrors.js";
-import { listAdminAccounts, getAdminAccount, changeAccountStatus } from "../api/management.js";
+import { listAdminAccounts, getAdminAccount, changeAccountStatus, deleteAdminAccount } from "../api/management.js";
 import Icon from "../components/Icon.jsx";
 import { Badge, Empty, Pager, readable } from "../components/AdminUI.jsx";
 import { Status } from "../components/ManagementShared.jsx";
@@ -21,6 +21,7 @@ export default function AdminAccounts() {
 }
 function AccountDirectory() {
   const t = useT(); const [params, setParams] = useSearchParams(); const nav = useNavigate();
+  const location = useLocation();
   const [search, setSearch] = useState(params.get("search") || "");
   const [data, setData] = useState(null); const [error, setError] = useState(""); const [reload, setReload] = useState(0);
   const page = Math.max(0, Number.parseInt(params.get("page"), 10) || 0);
@@ -41,7 +42,7 @@ function AccountDirectory() {
       <div className="mg-actions"><input id="account-search" type="search" maxLength={200} value={search} onChange={e=>setSearch(e.target.value)} placeholder={t("Name, email, phone, or account ID")}/><button className="au-primary">{t("Search")}</button></div>
     </form>
     <div className="au-directory-filters">{Object.entries(FILTERS).map(([key,values])=><label key={key}>{t({role:"Registered role",status:"Account access",verificationType:"Identity type",verificationStatus:"Identity review"}[key])}<select value={params.get(key)||""} onChange={e=>update(key,e.target.value)}><option value="">{t("All")}</option>{values.map(v=><option key={v} value={v}>{t(readable(v))}</option>)}</select></label>)}<button onClick={()=>{setSearch("");setParams({});}}>{t("Clear filters")}</button></div><p className="au-tools-hint">{t("Account access controls sign-in. Identity review shows whether submitted documents were approved.")}</p></section>
-    <Status error={error}/>{error&&<button onClick={()=>setReload(n=>n+1)}>{t("Retry")}</button>}
+    <Status error={error} notice={location.state?.accountDeleted ? t("Account deleted.") : ""}/>{error&&<button onClick={()=>setReload(n=>n+1)}>{t("Retry")}</button>}
     <div className="admin-card au-list-card"><div className="au-list-head"><h2>{t("Accounts")}{data?` (${data.totalItems})`:""}</h2><button disabled={!data} onClick={()=>setReload(n=>n+1)}>{t("Refresh")}</button></div>
     {!data&&!error&&<p className="au-loading" role="status">{t("Loading…")}</p>}{data?.items.length===0&&<Empty title="No accounts match your filters." description="Try another name, contact, or filter."/>}
     {data?.items.length>0&&<div className="admin-scroll"><table className="admin-table au-accounts-table"><thead><tr>{["Person & contact","Account access","Identity review","Joined","Account type"].map(x=><th key={x}>{t(x)}</th>)}</tr></thead><tbody>{data.items.map(a=><tr key={a.id} className="au-account-row" tabIndex={0}
@@ -58,12 +59,37 @@ function AccountDirectory() {
 }
 function AccountDetail({id}) {
   const t=useT(); const location=useLocation(); const [me]=useAuth();
+  const navigate = useNavigate();
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [deleteText, setDeleteText] = useState("");
   const [detail,setDetail]=useState(null);const [error,setError]=useState("");const [notice,setNotice]=useState("");const [revision,setRevision]=useState(0);
   const [status,setStatus]=useState("SUSPENDED");const [confirm,setConfirm]=useState(false);const [busy,setBusy]=useState(false);const lock=useRef(false);
   useEffect(()=>{let live=true;setError("");getAdminAccount(id).then(r=>{if(live){setDetail(r);setStatus(r.account.status==="SUSPENDED"?"ACTIVE":"SUSPENDED");}}).catch(e=>live&&setError(requestError(e,t)));return()=>{live=false;};},[id,revision]);
   async function save(e){e.preventDefault();if(lock.current)return;if(!confirm){setConfirm(true);return;}lock.current=true;setBusy(true);setError("");try{await changeAccountStatus(id,status);setConfirm(false);setNotice(t("Saved."));setRevision(n=>n+1);}catch(e){setError(requestError(e,t));}finally{lock.current=false;setBusy(false);}}
   const back="/admin/accounts"+location.search;
   const account=detail?.account;
+  const canDelete = account && me?.id !== id && !account.roles.includes("ADMIN") &&
+    account.roles.some(role => role === "CUSTOMER" || role === "SERVICE_PROVIDER");
+  async function removeAccount(event) {
+    event.preventDefault();
+    if (lock.current || !canDelete || deleteText !== "DELETE") return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await deleteAdminAccount(id);
+      const query = new URLSearchParams(location.search);
+      query.delete("page");
+      navigate("/admin/accounts" + (query.size ? "?" + query : ""), {
+        replace: true, state: { accountDeleted: true },
+      });
+    } catch (exception) {
+      setError(requestError(exception, t));
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   const field = (label, value) => <div className="au-info-field" key={label}><dt>{t(label)}</dt><dd>{value ?? <span className="au-not-provided">{t("Not provided")}</span>}</dd></div>;
   const date = value => value ? new Date(value.includes("T") ? value : value+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) : null;
   return <div className="admin-page au-account-detail"><Link className="au-back-link" to={back}>← {t("Back to accounts")}</Link><Status error={error} notice={notice}/>{error&&<button onClick={()=>setRevision(n=>n+1)}>{t("Retry")}</button>}
@@ -96,5 +122,29 @@ function AccountDetail({id}) {
   {confirm&&<div className="au-confirm" role="alert"><strong>{t("Confirm account status change")}</strong><p>{account.fullName||account.email||account.phone||id}</p><div className="au-state-change"><Badge value={account.status}/><span aria-hidden="true">→</span><Badge value={status}/></div></div>}
   <div className="mg-actions"><button className={status==="SUSPENDED"?"au-danger-button":"au-primary"} disabled={busy}>{t(busy?"Saving…":confirm?"Confirm":status==="SUSPENDED"?"Review suspension":"Review reactivation")}</button>{confirm&&<button type="button" disabled={busy} onClick={()=>setConfirm(false)}>{t("Cancel")}</button>}</div>
   </form>}</section>
+  {canDelete && <section className="admin-card au-delete-account">
+    <h2>{t("Delete account")}</h2>
+    <p>{t("Permanently remove this customer or provider account, its profiles, and sign-in access. Shared booking history is retained with anonymous account references.")}</p>
+    {deleteConfirm ? <form onSubmit={removeAccount}>
+      <div className="au-confirm" role="alert">
+        <strong>{t("Confirm account deletion")}</strong>
+        <p>{account.fullName || account.email || account.phone || id}</p>
+        <code>{id}</code>
+        <p>{t("This action cannot be undone.")}</p>
+      </div>
+      <label htmlFor="confirm-account-deletion">{t("Type DELETE to confirm.")}</label>
+      <input id="confirm-account-deletion" autoFocus autoComplete="off" value={deleteText} disabled={busy}
+        onChange={event => setDeleteText(event.target.value)} />
+      <div className="mg-actions">
+        <button type="submit" className="au-danger-button" disabled={busy || deleteText !== "DELETE"}>
+          {t(busy ? "Deleting…" : "Permanently delete account")}
+        </button>
+        <button type="button" disabled={busy} onClick={() => { setDeleteConfirm(false); setDeleteText(""); }}>{t("Cancel")}</button>
+      </div>
+    </form> : <button type="button" className="au-danger-button" disabled={busy}
+      onClick={() => { setDeleteConfirm(true); setConfirm(false); setError(""); setNotice(""); }}>
+      {t("Delete account")}
+    </button>}
+  </section>}
   </>}</div>;
 }

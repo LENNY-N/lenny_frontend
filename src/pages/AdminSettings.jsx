@@ -1,210 +1,192 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "../utils/language.js";
 import { listAdminCategories, createCategory, updateCategory } from "../api/admin.js";
 import { requestError } from "../utils/requestErrors.js";
-// Empty form for a new category.
-const EMPTY = { nameEn: "", nameAm: "", parentId: "", description: "" };
-// Admin page to manage the service categories and subcategories.
+import { Status } from "../components/ManagementShared.jsx";
+
+const EMPTY = { nameEn: "", nameAm: "", description: "" };
+const namesValid = category => category.nameEn.trim().length >= 2 && category.nameAm.trim().length >= 2;
+const payload = category => ({
+  nameEn: category.nameEn.trim(),
+  nameAm: category.nameAm.trim(),
+  description: category.description.trim() || null,
+  active: true,
+});
+
+function CategoryFields({ prefix, value, onChange, disabled }) {
+  const t = useT();
+  return <div className="au-category-fields">
+    <div className="admin-field">
+      <label htmlFor={prefix + "-en"}>{t("Name (English)")}</label>
+      <input id={prefix + "-en"} required minLength={2} maxLength={120} value={value.nameEn}
+        disabled={disabled} onChange={event => onChange({ ...value, nameEn: event.target.value })} />
+    </div>
+    <div className="admin-field">
+      <label htmlFor={prefix + "-am"}>{t("Name (Amharic)")}</label>
+      <input id={prefix + "-am"} required minLength={2} maxLength={120} value={value.nameAm}
+        disabled={disabled} onChange={event => onChange({ ...value, nameAm: event.target.value })} />
+    </div>
+    <div className="admin-field">
+      <label htmlFor={prefix + "-description"}>{t("Description")} ({t("Optional")})</label>
+      <textarea id={prefix + "-description"} maxLength={1000} value={value.description}
+        disabled={disabled} onChange={event => onChange({ ...value, description: event.target.value })} />
+    </div>
+  </div>;
+}
+
 export default function AdminSettings() {
   const t = useT();
-  const [cats, setCats] = useState(null);
-  const [f, setF] = useState(EMPTY);
+  const [categories, setCategories] = useState(null);
+  const [kind, setKind] = useState("category");
+  const [parentId, setParentId] = useState("");
+  const [form, setForm] = useState(EMPTY);
+  const [children, setChildren] = useState([]);
+  const [edit, setEdit] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [edit, setEdit] = useState(null);
-  const load = useCallback(
-    () =>
-      listAdminCategories()
-        .then(setCats)
-        .catch((e) => {
-          setCats([]);
-          setError(requestError(e, t));
-        }),
-    [],
-  );
-  useEffect(() => {
-    load();
-  }, [load]);
-  // Creates a category (or a subcategory when a parent is chosen). English and Amharic names are needed.
-  async function add(e) {
-    e.preventDefault();
-    if (f.nameEn.trim().length < 2 || f.nameAm.trim().length < 2) {
-      setError(t("Enter the name in English and Amharic."));
-      return;
+  const lock = useRef(false);
+  const formRef = useRef(null);
+  const nextChild = useRef(0);
+
+  async function load() {
+    try {
+      setCategories(await listAdminCategories());
+    } catch (exception) {
+      setError(requestError(exception, t));
     }
+  }
+  useEffect(() => { load(); }, []);
+
+  async function mutate(action, success) {
+    if (lock.current) return;
+    lock.current = true;
     setBusy(true);
     setError("");
+    setNotice("");
     try {
-      await createCategory({
-        nameEn: f.nameEn.trim(),
-        nameAm: f.nameAm.trim(),
-        active: true,
-        parentId: f.parentId || null,
-        description: f.description.trim() || null,
-      });
-      setF(EMPTY);
-      setNotice(t("Category added."));
-      load();
-    } catch (ex) {
-      setError(requestError(ex, t));
+      await action();
+      setNotice(t(success));
+      await load();
+    } catch (exception) {
+      setError(requestError(exception, t));
     } finally {
+      lock.current = false;
       setBusy(false);
     }
   }
-  // Turns a category on or off.
-  async function toggle(c) {
-    setError("");
-    try {
-      await updateCategory(c.id, { active: !c.active });
-      load();
-    } catch (ex) {
-      setError(requestError(ex, t));
-    }
-  }
-  // Saves the new names and description.
-  async function saveEdit(e) {
-    e.preventDefault();
-    if (edit.nameEn.trim().length < 2 || edit.nameAm.trim().length < 2) {
+
+  function add(event) {
+    event.preventDefault();
+    if (!namesValid(form) || (kind === "category" && children.some(child => !namesValid(child)))) {
       setError(t("Enter the name in English and Amharic."));
       return;
     }
-    setBusy(true);
+    if (kind === "subcategory" && !categories?.some(category => category.id === parentId)) {
+      setError(t("Choose a parent category."));
+      return;
+    }
+    mutate(async () => {
+      await createCategory({
+        ...payload(form),
+        parentId: kind === "subcategory" ? parentId : null,
+        subcategories: kind === "category" ? children.map(payload) : [],
+      });
+      setForm(EMPTY);
+      setChildren([]);
+    }, kind === "subcategory" ? "Subcategory added." : "Category added.");
+  }
+
+  function startSubcategory(category) {
+    setKind("subcategory");
+    setParentId(category.id);
     setError("");
-    try {
+    setNotice("");
+    formRef.current?.scrollIntoView({ block: "start" });
+    document.getElementById("new-category-en")?.focus();
+  }
+
+  function saveEdit(event) {
+    event.preventDefault();
+    if (!namesValid(edit)) {
+      setError(t("Enter the name in English and Amharic."));
+      return;
+    }
+    mutate(async () => {
       await updateCategory(edit.id, {
-        nameEn: edit.nameEn.trim(),
-        nameAm: edit.nameAm.trim(),
-        description: edit.description.trim(),
+        nameEn: edit.nameEn.trim(), nameAm: edit.nameAm.trim(), description: edit.description.trim(),
       });
       setEdit(null);
-      setNotice(t("Category updated."));
-      load();
-    } catch (ex) {
-      setError(requestError(ex, t));
-    } finally {
-      setBusy(false);
-    }
+    }, "Category updated.");
   }
-  // One category row. Subcategories are drawn inside it with more indent.
-  const row = (c, depth) =>
-    edit && edit.id === c.id ? (
-      <li key={c.id} style={{ marginLeft: depth * 20 }} className="admin-cats__edit">
-        <form onSubmit={saveEdit} noValidate>
-          <div className="admin-field">
-            <label htmlFor="ce-en">{t("Name (English)")}</label>
-            <input
-              id="ce-en"
-              maxLength="120"
-              value={edit.nameEn}
-              onChange={(e) => setEdit({ ...edit, nameEn: e.target.value })}
-            />
-          </div>
-          <div className="admin-field">
-            <label htmlFor="ce-am">{t("Name (Amharic)")}</label>
-            <input
-              id="ce-am"
-              maxLength="120"
-              value={edit.nameAm}
-              onChange={(e) => setEdit({ ...edit, nameAm: e.target.value })}
-            />
-          </div>
-          <div className="admin-field">
-            <label htmlFor="ce-desc">
-              {t("Description")} ({t("Optional")})
-            </label>
-            <input
-              id="ce-desc"
-              maxLength="1000"
-              value={edit.description}
-              onChange={(e) => setEdit({ ...edit, description: e.target.value })}
-            />
-          </div>
-          <div className="admin-cats__btns">
-            <button type="submit" className="fjd-btn" disabled={busy}>
-              {t("Save")}
-            </button>
-            <button type="button" className="fjd-btn admin-cats__cancel" onClick={() => setEdit(null)}>
-              {t("Cancel")}
-            </button>
-          </div>
-        </form>
-      </li>
-    ) : (
-      <li key={c.id} style={{ marginLeft: depth * 20 }}>
-        <b>{c.name.en}</b> · {c.name.am} · {c.active ? t("Active") : t("Inactive")}{" "}
-        <button
-          type="button"
-          className="fjd-link admin-cats__edit-btn"
-          onClick={() => {
-            setError("");
-            setNotice("");
-            setEdit({ id: c.id, nameEn: c.name.en || "", nameAm: c.name.am || "", description: c.description || "" });
-          }}
-        >
-          {t("Edit")}
-        </button>
-        <button type="button" className="fjd-link" onClick={() => toggle(c)}>
-          {c.active ? t("Deactivate") : t("Activate")}
-        </button>
-      </li>
-    );
-  return (
-    <div className="admin-page">
-      <h2 className="admin-title">{t("Add a service category")}</h2>
-      {error && (
-        <p className="pj-error" role="alert">
-          {error}
-        </p>
-      )}
-      {notice && <p role="status">{notice}</p>}
-      <form className="admin-card admin-form" onSubmit={add} noValidate>
-        <div className="admin-field">
-          <label htmlFor="ct-en">{t("Name (English)")}</label>
-          <input id="ct-en" maxLength="120" value={f.nameEn} onChange={(e) => setF({ ...f, nameEn: e.target.value })} />
+
+  function row(category, isChild) {
+    return <li key={category.id} className={isChild ? "au-subcategory" : "au-root-category"}>
+      {edit?.id === category.id ? <form onSubmit={saveEdit}>
+        <CategoryFields prefix="edit-category" value={edit} onChange={setEdit} disabled={busy} />
+        <div className="mg-actions">
+          <button type="submit" className="au-primary" disabled={busy}>{t(busy ? "Saving…" : "Save")}</button>
+          <button type="button" disabled={busy} onClick={() => setEdit(null)}>{t("Cancel")}</button>
         </div>
-        <div className="admin-field">
-          <label htmlFor="ct-am">{t("Name (Amharic)")}</label>
-          <input id="ct-am" maxLength="120" value={f.nameAm} onChange={(e) => setF({ ...f, nameAm: e.target.value })} />
+      </form> : <div className="au-category-row">
+        <div><strong>{category.name.en}</strong><span lang="am">{category.name.am}</span>
+          <small>{t(category.active ? "Active" : "Inactive")}</small></div>
+        <div className="mg-actions">
+          {!isChild && <button type="button" disabled={busy} onClick={() => startSubcategory(category)}>{t("Add subcategory")}</button>}
+          <button type="button" disabled={busy} onClick={() => {
+            setEdit({ id: category.id, nameEn: category.name.en, nameAm: category.name.am, description: category.description || "" });
+            setError(""); setNotice("");
+          }}>{t("Edit")}</button>
+          <button type="button" disabled={busy} onClick={() => mutate(
+            () => updateCategory(category.id, { active: !category.active }), "Category updated.",
+          )}>{t(category.active ? "Deactivate" : "Activate")}</button>
         </div>
-        <div className="admin-field">
-          <label htmlFor="ct-parent">{t("Parent category")}</label>
-          <select id="ct-parent" value={f.parentId} onChange={(e) => setF({ ...f, parentId: e.target.value })}>
-            <option value="">{t("None (top level)")}</option>
-            {(cats || []).map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name.en}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="admin-field">
-          <label htmlFor="ct-desc">
-            {t("Description")} ({t("Optional")})
-          </label>
-          <input
-            id="ct-desc"
-            maxLength="1000"
-            value={f.description}
-            onChange={(e) => setF({ ...f, description: e.target.value })}
-          />
-        </div>
-        <button type="submit" className="fjd-btn admin-form__btn" disabled={busy}>
-          {t("Add category")}
-        </button>
-      </form>
-      {cats === null && <p>{t("Loading…")}</p>}
-      {cats && cats.length === 0 && <p className="empty">{t("No categories yet. Add the first one above.")}</p>}
-      <ul className="admin-cats">
-        {(cats || []).map((c) => (
-          <li key={c.id} className="admin-cats__group">
-            <ul>
-              {row(c, 0)}
-              {(c.subcategories || []).map((s) => row(s, 1))}
-            </ul>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+      </div>}
+      {!isChild && <ul className="au-subcategories" aria-label={t("Subcategories")}>
+        {category.subcategories.map(child => row(child, true))}
+        {category.subcategories.length === 0 && <li className="au-not-provided">{t("No subcategories yet.")}</li>}
+      </ul>}
+    </li>;
+  }
+
+  return <div className="admin-page">
+    <Status error={error} notice={notice} />
+    {error && <button type="button" disabled={busy} onClick={() => { setError(""); load(); }}>{t("Refresh")}</button>}
+    <form ref={formRef} className="admin-card au-category-form" onSubmit={add}>
+      <h2>{t("Add a service category")}</h2>
+      <div className="admin-field">
+        <label htmlFor="category-kind">{t("Add")}</label>
+        <select id="category-kind" disabled={busy} value={kind} onChange={event => { setKind(event.target.value); setError(""); }}>
+          <option value="category">{t("Category")}</option>
+          <option value="subcategory">{t("Subcategory")}</option>
+        </select>
+      </div>
+      {kind === "subcategory" && <div className="admin-field">
+        <label htmlFor="category-parent">{t("Parent category")}</label>
+        <select id="category-parent" required disabled={busy} value={parentId} onChange={event => setParentId(event.target.value)}>
+          <option value="">{t("Choose a parent category.")}</option>
+          {(categories || []).map(category => <option key={category.id} value={category.id}>
+            {category.name.en} · {category.name.am}{category.active ? "" : " (" + t("Inactive") + ")"}
+          </option>)}
+        </select>
+      </div>}
+      <CategoryFields prefix="new-category" value={form} onChange={setForm} disabled={busy} />
+      {kind === "category" && <fieldset className="au-category-children" disabled={busy}>
+        <legend>{t("Subcategories")} ({t("Optional")})</legend>
+        {children.map((child, index) => <fieldset key={child.key} className="au-category-child">
+          <legend>{t("Subcategory")} {index + 1}</legend>
+          <CategoryFields prefix={"child-" + child.key} value={child} onChange={value => setChildren(items => items.map(item => item.key === child.key ? value : item))} disabled={busy} />
+          <button type="button" onClick={() => setChildren(items => items.filter(item => item.key !== child.key))}>{t("Remove subcategory")}</button>
+        </fieldset>)}
+        <button type="button" disabled={busy || children.length >= 50} onClick={() => setChildren(items => [...items, { ...EMPTY, key: nextChild.current++ }])}>{t("Add subcategory")}</button>
+      </fieldset>}
+      <button type="submit" className="au-primary" disabled={busy || categories === null}>
+        {t(busy ? "Saving…" : kind === "subcategory" ? "Add subcategory" : "Add category")}
+      </button>
+    </form>
+    <h2>{t("Service categories")}</h2>
+    {categories === null && !error && <p role="status">{t("Loading…")}</p>}
+    {categories?.length === 0 && <p>{t("No categories yet. Add the first one above.")}</p>}
+    <ul className="admin-cats au-category-catalog">{(categories || []).map(category => row(category, false))}</ul>
+  </div>;
 }

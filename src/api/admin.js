@@ -1,4 +1,5 @@
 import { api } from "./client.js";
+import { categoryHierarchy } from "../utils/categoryHierarchy.js";
 // Turns an object into a query string like "status=PENDING". Empty values are skipped.
 const q = (o) => {
   const p = new URLSearchParams();
@@ -15,7 +16,7 @@ export const getVerification = (id) => api(`/admin/verifications/${id}`);
 export const decideVerification = (id, decision, reason, submissionId) =>
   api(`/admin/verifications/${id}/decision`, { method: "POST", body: { decision, reason, submissionId } });
 // All categories, including the inactive ones.
-export const listAdminCategories = () => api("/admin/categories");
+export const listAdminCategories = () => api("/admin/categories").then(categoryHierarchy);
 // Adds a category or a subcategory.
 export const createCategory = (body) => api("/admin/categories", { method: "POST", body });
 // Renames or turns a category on or off.

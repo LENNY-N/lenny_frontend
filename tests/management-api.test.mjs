@@ -5,16 +5,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "vite";
-let dir, management, requests;
+let dir, management, requests, admin;
 const originalFetch = globalThis.fetch;
 const store = () => { const values = new Map(); return { getItem: k => values.get(k) ?? null, setItem: (k,v) => values.set(k,v), removeItem: k => values.delete(k) }; };
 before(async () => {
   globalThis.localStorage = store(); globalThis.sessionStorage = store();
   localStorage.setItem("lenny-tokens", JSON.stringify({accessToken:"access",refreshToken:"refresh"}));
   dir = await mkdtemp(join(tmpdir(), "lenny-api-test-"));
-  await build({ configFile:false, logLevel:"silent", define:{"import.meta.env.VITE_API_URL":JSON.stringify("https://api.example")}, build:{ssr:true,outDir:dir,rollupOptions:{input:{management:"src/api/management.js",requests:"src/api/requests.js"},output:{entryFileNames:"[name].mjs"}}} });
+  await build({ configFile:false, logLevel:"silent", define:{"import.meta.env.VITE_API_URL":JSON.stringify("https://api.example")}, build:{ssr:true,outDir:dir,rollupOptions:{input:{management:"src/api/management.js",requests:"src/api/requests.js",admin:"src/api/admin.js"},output:{entryFileNames:"[name].mjs"}}} });
   management = await import(pathToFileURL(join(dir,"management.mjs")));
   requests = await import(pathToFileURL(join(dir,"requests.mjs")));
+  admin = await import(pathToFileURL(join(dir,"admin.mjs")));
 });
 after(async () => { globalThis.fetch=originalFetch; delete globalThis.localStorage; delete globalThis.sessionStorage; if(dir) await rm(dir,{recursive:true,force:true}); });
 function reply(data, status=200) {
@@ -70,4 +71,32 @@ test("account directory encodes filters and preserves pagination", async()=>{
 test("missing account detail propagates not-found errors",async()=>{
  reply({code:"identity.account_not_found",detail:"Account missing"},404);
  await assert.rejects(management.getAdminAccount("missing"),e=>e.status===404);
+});
+
+test("admin deletion sends the selected account ID and handles a bodyless success", async () => {
+  const calls = reply(null, 204);
+  assert.equal(await management.deleteAdminAccount("account/id"), null);
+  assert.equal(calls[0].url, "https://api.example/api/v1/admin/accounts/account%2Fid");
+  assert.equal(calls[0].options.method, "DELETE");
+  assert.equal(calls[0].options.headers.Authorization, "Bearer access");
+  reply({ code: "identity.account_deletion_forbidden", detail: "Cannot delete this account" }, 403);
+  await assert.rejects(management.deleteAdminAccount("admin"), error => error.status === 403);
+});
+
+test("category creation sends children together and category listing reconstructs their parent", async () => {
+  const category = { nameEn: "Parent", nameAm: "ዋና", parentId: null, subcategories: [
+    { nameEn: "Child", nameAm: "ንዑስ", active: true },
+  ] };
+  const calls = reply({ id: "root" });
+  await admin.createCategory(category);
+  assert.equal(calls[0].url, "https://api.example/api/v1/admin/categories");
+  assert.equal(calls[0].options.method, "POST");
+  assert.deepEqual(calls[0].body, category);
+  reply([
+    { id: "child", parentId: "root", name: { en: "Child", am: "ንዑስ" } },
+    { id: "root", parentId: null, name: { en: "Parent", am: "ዋና" } },
+  ]);
+  const tree = await admin.listAdminCategories();
+  assert.equal(tree.length, 1);
+  assert.equal(tree[0].subcategories[0].id, "child");
 });

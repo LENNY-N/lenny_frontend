@@ -77,7 +77,11 @@ let refreshing = null;
 // Uses the refresh token to get a new access token. If that fails the user is logged out.
 function refresh() {
   const tokens = getTokens();
-  if (!tokens || !tokens.refreshToken) return Promise.resolve(false);
+  if (!tokens?.refreshToken) {
+    setTokens(null);
+    onExpired();
+    return Promise.resolve(false);
+  }
   if (!refreshing) {
     refreshing = send("/auth/refresh", {
       method: "POST",
@@ -109,7 +113,23 @@ export async function api(path, { method = "GET", body, auth = true } = {}) {
     });
   } catch (err) {
     if (auth && err.status === 401 && err.code === "security.authentication_required" && (await refresh())) {
-      return send(path, { method, body, token: getTokens().accessToken });
+      const renewed = getTokens();
+      if (!renewed) throw err;
+      try {
+        return await send(path, { method, body, token: renewed.accessToken });
+      } catch (retryError) {
+        const current = getTokens();
+        if (
+          retryError.status === 401 &&
+          retryError.code === "security.authentication_required" &&
+          current?.accessToken === renewed.accessToken &&
+          current?.refreshToken === renewed.refreshToken
+        ) {
+          setTokens(null);
+          onExpired();
+        }
+        throw retryError;
+      }
     }
     throw err;
   }

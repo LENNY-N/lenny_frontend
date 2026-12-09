@@ -6708,7 +6708,7 @@ button:focus-visible {
   background: #e8f0ff;
   color: #004341;
 }
-.ad {
+.admin-workspace {
   display: grid;
   grid-template-columns: 248px 1fr;
   min-height: 100vh;
@@ -8649,7 +8649,7 @@ button:focus-visible {
   .ms-box {
     grid-template-columns: 260px minmax(0, 1fr);
   }
-  .ad {
+  .admin-workspace {
     grid-template-columns: minmax(0, 1fr);
   }
   .ad-side {
@@ -10505,7 +10505,7 @@ svg {
   .ms-box {
     grid-template-columns: 260px minmax(0, 1fr);
   }
-  .ad {
+  .admin-workspace {
     grid-template-columns: minmax(0, 1fr);
   }
   .ad-side {
@@ -11506,8 +11506,8 @@ a.ad-stat[href]:not([href="#"]):hover {
   color: #004341;
 }
 
-html:has(.ad),
-body:has(.ad) {
+html:has(.admin-workspace),
+body:has(.admin-workspace) {
   overflow-x: clip;
 }
 
@@ -12911,7 +12911,7 @@ body:has(.ad) {
   }
 }
 @media (max-width: 1024px) {
-  .ad {
+  .admin-workspace {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
   }

@@ -48,7 +48,7 @@ export default function AdminLayout() {
   const unread = useUnread();
   const [mobile, setMobile] = useState(false);
   return (
-    <div className={"ad admin-workspace" + (mobile ? " au-menu-open" : "")}>
+    <div className={"admin-workspace" + (mobile ? " au-menu-open" : "")}>
       <a className="skip-link" href="#main">
         {t("Skip to main content")}
       </a>

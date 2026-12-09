@@ -2,6 +2,29 @@ import { AM_ADMIN } from "./am_admin.js";
 import { AM_API } from "./am_api.js";
 import { AM_PROVIDER } from "./am_provider.js";
 export const AM = {
+  "Back navigation": "የመመለሻ መንገድ",
+  "Identity application": "የማንነት ማመልከቻ",
+  "Current submission": "የአሁኑ ማመልከቻ",
+  "Select a document to view it at full size.": "በሙሉ መጠን ለማየት ሰነድ ይምረጡ።",
+  "Review decision": "የግምገማ ውሳኔ",
+  "Front side": "የፊት ገጽ",
+  "Back side": "የኋላ ገጽ",
+  "Open PDF": "PDF ክፈት",
+
+  "Identity verification": "የማንነት ማረጋገጫ",
+  "Document review is separate from account access.": "የሰነድ ግምገማ ከመለያ መዳረሻ የተለየ ነው።",
+  "No identity documents submitted yet.": "እስካሁን የማንነት ሰነዶች አልተላኩም።",
+  "Reviewed": "የተገመገመበት",
+  "Not reviewed yet": "ገና አልተገመገመም",
+  "View documents & history": "ሰነዶችና ታሪክ እይ",
+  "Control whether this person can sign in.": "ይህ ሰው መግባት መቻሉን ይቆጣጠሩ።",
+  "Suspend this account": "ይህን መለያ አግድ",
+  "Reactivate this account": "ይህን መለያ እንደገና አንቃ",
+  "This person will be signed out and unable to sign in until reactivated.": "ይህ ሰው ከመለያው ይወጣል፣ እንደገና እስኪነቃ ድረስ መግባት አይችልም።",
+  "This person will be able to sign in again. Identity verification stays unchanged.": "ይህ ሰው እንደገና መግባት ይችላል። የማንነት ማረጋገጫ አይቀየርም።",
+  "Review suspension": "እገዳውን ይገምግሙ",
+  "Review reactivation": "ዳግም ማንቃቱን ይገምግሙ",
+
   "Account type": "የመለያ አይነት",
   "Not provided": "አልተሰጠም",
   "Contact details": "የመገኛ ዝርዝሮች",

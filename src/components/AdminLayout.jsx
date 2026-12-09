@@ -24,8 +24,8 @@ const MENU = [
   { to: "/admin/reports", label: "Reports", icon: "flag" },
   { to: "/admin/support", label: "Support", icon: "headset" },
   { to: "/admin/feedback", label: "Review moderation", icon: "flag" },
-  { to: "/admin/accounts", label: "Accounts", icon: "gear" },
-  { to: "/admin/settings", label: "Service categories", icon: "gear" },
+  { to: "/admin/accounts", label: "Accounts", icon: "users" },
+  { to: "/admin/settings", label: "Service categories", icon: "tag" },
 ];
 // Page title for each admin address.
 const TITLES = {

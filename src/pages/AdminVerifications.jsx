@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useT, useLanguage } from "../utils/language.js";
 import { listVerifications, getVerification, decideVerification } from "../api/admin.js";
 import { AccountLink, Pager } from "../components/AdminUI.jsx";
+import Icon from "../components/Icon.jsx";
 import EvidenceCard from "../components/EvidenceCard.jsx";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
@@ -119,17 +120,19 @@ export default function AdminVerifications() {
   if (open) {
     const latest = currentAttempt;
     return (
-      <div className="ad-page">
+      <div className="ad-page au-verification-detail">
+        <nav className="au-verification-nav" aria-label={t("Back navigation")}>
         {accountReturn && <Link to={accountReturn}>← {t("Back to account")}</Link>}
         <button type="button" className="vr-back" onClick={() => setOpen(null)}>
           ← {t("Back to list")}
-        </button>
+        </button></nav>
         {error && (
           <p className="pj-error" role="alert">
             {error}
           </p>
         )}
         <section className="ad-card vr-sum">
+          <div className="au-applicant-heading"><span className="au-section-icon"><Icon name={open.subjectType === "PROVIDER" ? "briefcase" : "user"} size={22}/></span><div><p>{t("Identity application")}</p><h2>{open.applicant?.fullName || t(TYPE_TEXT[open.subjectType] || open.subjectType)}</h2></div></div>
           <div>
             <small>{t("Applicant type")}</small>
             <b>{t(TYPE_TEXT[open.subjectType] || open.subjectType)}</b>
@@ -152,14 +155,14 @@ export default function AdminVerifications() {
           </div>
         </section>
         <div className="vr-cols">
-          <div className="vr-docs">
+          <section className="ad-card au-current-evidence"><div className="au-evidence-heading"><h2>{t("Current submission")}</h2><span>{evidence.length} {t("Documents")}</span></div><p className="au-tools-hint">{t("Select a document to view it at full size.")}</p><div className="vr-docs">
             {evidence.length === 0 && <p>{t("No documents were uploaded.")}</p>}
             {evidence.map((ev) => (
               <EvidenceCard key={ev.id} ev={ev} lang={lang} />
             ))}
-          </div>
+          </div></section>
           <aside className="ad-card vr-side">
-            <h2>{t("Decision")}</h2>
+            <div className="au-section-heading"><Icon name="shieldCheck" size={20}/><h2>{t("Review decision")}</h2></div>
             {open.status === "PENDING" && !open.currentSubmissionId ? (
               <p>{t("Nothing to review yet.")}</p>
             ) : open.status === "PENDING" ? (
@@ -195,9 +198,7 @@ export default function AdminVerifications() {
                 <ul className="vr-history">
                   {open.decisions.map((d, i) => (
                     <li key={i}>
-                      {when(d.decidedAt, lang, true)} · {pill(d.resultingStatus)}
-                      <br />
-                      {d.reason}
+                      <div className="au-decision-event">{pill(d.resultingStatus)}<time>{when(d.decidedAt, lang, true)}</time><p>{d.reason}</p></div>
                     </li>
                   ))}
                 </ul>

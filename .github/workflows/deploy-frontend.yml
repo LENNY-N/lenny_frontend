@@ -1,0 +1,89 @@
+name: Deploy Frontend
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-frontend-${{ github.event_name == 'pull_request' && github.event.pull_request.number || vars.SSH_HOST }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SSH_HOST_SELECTOR: ${{ vars.SSH_HOST }}
+      DEV_HOST: ${{ vars.DEV }}
+      PROD_HOST: ${{ vars.PROD }}
+      SSH_USERNAME: ${{ vars.SSH_USERNAME }}
+      SSH_PORT: ${{ vars.SSH_PORT }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Build frontend
+        env:
+          VITE_API_URL: https://lenny.tera.et
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+          test -s dist/index.html
+          test -d dist/assets
+      - name: Validate deployment settings
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$SSH_HOST_SELECTOR" in
+            DEV) host="$DEV_HOST" ;;
+            PROD) host="$PROD_HOST" ;;
+            *) echo 'SSH_HOST must be DEV or PROD'; exit 1 ;;
+          esac
+          [[ "$host" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]]
+          [[ "$SSH_USERNAME" =~ ^[A-Za-z_][A-Za-z0-9_-]*$ ]]
+          [[ "$SSH_PORT" =~ ^[0-9]{1,5}$ ]] && ((10#$SSH_PORT > 0 && 10#$SSH_PORT < 65536))
+          echo "SSH_HOST=$host" >> "$GITHUB_ENV"
+      - uses: webfactory/ssh-agent@v0.10.0
+        if: github.event_name != 'pull_request'
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+      - name: Configure host verification
+        if: github.event_name != 'pull_request'
+        env:
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$SSH_KNOWN_HOSTS"
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+          printf 'Host *\n  StrictHostKeyChecking yes\n  BatchMode yes\n' > "$HOME/.ssh/config"
+          chmod 600 "$HOME/.ssh/config"
+      - name: Deploy dist to Nginx root
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          ssh -p "$SSH_PORT" "$SSH_USERNAME@$SSH_HOST" \
+            "mkdir -p /var/www/lenny-frontend && test -w /var/www/lenny-frontend"
+          rsync -rltz --checksum --delete --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
+            -e "ssh -p $SSH_PORT" dist/ \
+            "$SSH_USERNAME@$SSH_HOST:/var/www/lenny-frontend/"
+      - name: Check deployed index
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          ssh -p "$SSH_PORT" "$SSH_USERNAME@$SSH_HOST" \
+            "cat /var/www/lenny-frontend/index.html" > "$RUNNER_TEMP/deployed-index.html"
+          cmp dist/index.html "$RUNNER_TEMP/deployed-index.html"

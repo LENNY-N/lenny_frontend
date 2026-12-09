@@ -146,7 +146,7 @@ export default function MyJobs() {
                   <p>{titleText(j, 160)}</p>
                 </div>
                 <Link to={`/jobs/${j.id}`} className="mj-btn mj-btn--soft mjc__go">
-                  {t("View details")}
+                  {t("View details")} <span aria-hidden="true">→</span>
                 </Link>
               </article>
             ))}

@@ -30,6 +30,7 @@ import RatingStars from "../components/RatingStars.jsx";
 import ProviderRating from "../components/ProviderRating.jsx";
 import { getRated, setRated } from "../utils/rated.js";
 import useReceivedReviews from "../utils/useReceivedReviews.js";
+import useFileViewer from "../components/FileViewer.jsx";
 // Makes a date-time for the backend with the Ethiopia offset (+03:00), so the time is the same for everyone.
 const toIso = (local) => (local ? `${local.length === 16 ? local + ":00" : local}+03:00` : "");
 // Fills the accept form with the date and time the customer asked for.
@@ -49,6 +50,7 @@ export default function JobDetails() {
   const [props, setProps] = useState([]);
   const [booking, setBooking] = useState(null);
   const [error, setError] = useState("");
+  const [viewer, openFile] = useFileViewer();
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
   const [fee, setFee] = useState(false);
@@ -147,6 +149,7 @@ export default function JobDetails() {
   const pending = props.filter((p) => (p.proposal || p).status === "PENDING");
   return (
     <div className="jd">
+      {viewer}
       <div className="jd-wrap">
         <nav className="jd-crumbs" aria-label={t("Breadcrumb")}>
           <Link to="/home">{t("Home")}</Link>
@@ -198,17 +201,29 @@ export default function JobDetails() {
               {req.specialInstructions && (
                 <>
                   <p className="jd-label">{t("Special access instructions")}</p>
-                  <p>{req.specialInstructions}</p>
+                  <p className="jd-note">{req.specialInstructions}</p>
                 </>
               )}
               {(req.attachments || []).length > 0 && (
                 <>
                   <p className="jd-label">{t("Photos / Attachments")}</p>
-                  <ul>
+                  <div className="jd-files">
                     {req.attachments.map((a) => (
-                      <li key={a.id}>{a.originalFilename}</li>
+                      <button
+                        key={a.id}
+                        type="button"
+                        className="jd-file"
+                        onClick={() =>
+                          openFile(a.downloadPath, a.originalFilename).catch(() => setError(t("Could not open the file.")))
+                        }
+                      >
+                        <svg className="jd-file__ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" />
+                        </svg>
+                        <span className="jd-file__name">{a.originalFilename}</span>
+                      </button>
                     ))}
-                  </ul>
+                  </div>
                 </>
               )}
             </section>
@@ -290,16 +305,18 @@ export default function JobDetails() {
               </section>
             )}
             {req.type === "DIRECT_INVITATION" && req.status !== "PROVIDER_SELECTED" && req.status !== "CANCELLED" && (
-              <section className="jd-card">
+              <section className="jd-card jd-invcard">
                 <h2 className="jd-h2s">{t("Invitation")}</h2>
-                <p>{requestStatus(req, t)}</p>
-                {req.providerId && <ProviderRating providerId={req.providerId} />}
-                {req.providerId && (
-                  <Link to={`/providers/${req.providerId}`} className="jd-btn jd-btn--light">
-                    {t("View profile")}
-                  </Link>
-                )}
-                {pending.length > 0 && <p>{t("The provider sent a proposal.")}</p>}
+                <div className="jd-inv">
+                  <p className="jd-inv__status">{requestStatus(req, t)}</p>
+                  {req.providerId && <ProviderRating providerId={req.providerId} />}
+                  {req.providerId && (
+                    <Link to={`/providers/${req.providerId}`} className="jd-btn jd-btn--light">
+                      {t("View profile")}
+                    </Link>
+                  )}
+                </div>
+                {pending.length > 0 && <p className="jd-invcard__lead">{t("The provider sent a proposal.")}</p>}
                 {props.length > 0 &&
                   props.map((cp) => {
                     const p = cp.proposal || cp;
@@ -325,7 +342,7 @@ export default function JobDetails() {
                           <div className="jd-prov__actions">
                             <button
                               type="button"
-                              className="jd-btn jd-btn--blue"
+                              className="jd-btn jd-btn--blue jd-btn--primary"
                               onClick={() => {
                                 setAccepting(cp);
                                 setSlot(defaultSlot(req));
@@ -351,27 +368,39 @@ export default function JobDetails() {
             {booking && (
               <section className="jd-card">
                 <h2 className="jd-h2s">{t("Booking")}</h2>
-                <p>
+                <div className="jd-bk">
                   <span className={"jd-bk-status jd-bk-status--" + String(booking.status).toLowerCase()}>
                     {t(BOOKING_TEXT[booking.status] || booking.status)}
                   </span>
-                </p>
-                {(booking.sessions || []).length > 1 ? (
-                  <Sessions booking={booking} />
-                ) : (
-                  <p>
-                    {when(booking.scheduledStart, lang, true)} – {when(booking.scheduledEnd, lang, true)}
-                  </p>
+                  {(booking.sessions || []).length > 1 ? (
+                    <Sessions booking={booking} />
+                  ) : (
+                    <div className="jd-bk__when">
+                      <div>
+                        <small>{t("Starts")}</small>
+                        <b>{when(booking.scheduledStart, lang, true)}</b>
+                      </div>
+                      <div>
+                        <small>{t("Ends")}</small>
+                        <b>{when(booking.scheduledEnd, lang, true)}</b>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                {(booking.statusHistory || []).length > 0 && (
+                  <>
+                    <p className="jd-label jd-bk__h">{t("History")}</p>
+                    <ul className="jd-history">
+                      {(booking.statusHistory || []).map((h, i) => (
+                        <li key={i}>
+                          <b>{t(BOOKING_TEXT[h.toStatus] || h.toStatus)}</b>
+                          <span>{when(h.occurredAt, lang, true)}</span>
+                          {h.reason ? <em>{historyReason(h.reason, t)}</em> : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
                 )}
-                <ul className="jd-history">
-                  {(booking.statusHistory || []).map((h, i) => (
-                    <li key={i}>
-                      <span>{when(h.occurredAt, lang, true)}</span>
-                      <b>{t(BOOKING_TEXT[h.toStatus] || h.toStatus)}</b>
-                      {h.reason ? <em>{historyReason(h.reason, t)}</em> : null}
-                    </li>
-                  ))}
-                </ul>
               </section>
             )}
           </div>

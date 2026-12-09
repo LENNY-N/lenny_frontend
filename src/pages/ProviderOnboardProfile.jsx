@@ -6,6 +6,8 @@ import { OnbProgress } from "../components/OnboardingLayout.jsx";
 import { SUBCITIES, subCityLabel } from "../data/subcities.js";
 import { useT, useLanguage } from "../utils/language.js";
 import { basisOptions } from "../data/onboardingProvider.js";
+import DemographicsFields from "../components/DemographicsFields.jsx";
+import { checkBirthDate, checkGender } from "../utils/demographics.js";
 import SkillPicker, { skillSuggestions } from "../components/SkillPicker.jsx";
 import { getCategories, categoryOptions, saveProviderProfile, saveProviderCategories } from "../api/profiles.js";
 import { updateSessionName } from "../utils/auth.js";
@@ -20,7 +22,7 @@ export default function ProviderOnboardProfile() {
   const [lang] = useLanguage();
   const [cats, setCats] = useState(null);
   const [loadError, setLoadError] = useState("");
-  const [f, setF] = useState({ name: "", category: "", years: "", bio: "", portfolio: "", title: "", summary: "" });
+  const [f, setF] = useState({ name: "", category: "", years: "", bio: "", portfolio: "", title: "", summary: "", dob: "", gender: "" });
   const [skills, setSkills] = useState([]);
   const [areas, setAreas] = useState([]);
   const [services, setServices] = useState([{ id: 1, item: "", rate: "", basis: "Per Job" }]);
@@ -61,6 +63,10 @@ export default function ProviderOnboardProfile() {
     const years = Number(f.years);
     if (f.name.trim().length < 2 || f.name.trim().length > 160)
       err.name = "Enter your full name (2 to 160 characters).";
+    const dobErr = checkBirthDate(f.dob);
+    if (dobErr) err.dob = dobErr;
+    const genderErr = checkGender(f.gender);
+    if (genderErr) err.gender = genderErr;
     if (!f.category) err.category = "Choose a service category.";
     if (f.years === "" || !Number.isInteger(years) || years < 0 || years > 80)
       err.years = "Enter a whole number from 0 to 80.";
@@ -89,6 +95,8 @@ export default function ProviderOnboardProfile() {
         professionalDescription: f.bio.trim(),
         serviceArea,
         skills,
+        dateOfBirth: f.dob,
+        gender: f.gender,
       };
       if (f.title.trim()) body.professionalTitle = f.title.trim();
       if (f.summary.trim()) body.qualificationSummary = f.summary.trim();
@@ -171,6 +179,14 @@ export default function ProviderOnboardProfile() {
             onChange={(e) => set("name", e.target.value)}
           />
         </Field>
+        <DemographicsFields
+          className="op-two dm-row"
+          dob={f.dob}
+          gender={f.gender}
+          onDob={(v) => set("dob", v)}
+          onGender={(v) => set("gender", v)}
+          errors={errors}
+        />
         <div className="op-two">
           <Field label="Professional title" error={errors.title}>
             <input type="text" maxLength="160" value={f.title} onChange={(e) => set("title", e.target.value)} />

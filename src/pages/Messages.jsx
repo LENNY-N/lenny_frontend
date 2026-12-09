@@ -6,6 +6,7 @@ import {
   listConversations,
   listMessages,
   sendMessage,
+  closeConversation,
   markConversationRead,
   createReport,
   blockAccount,
@@ -39,6 +40,11 @@ export default function Messages() {
   const [notice, setNotice] = useState("");
   const [sending, setSending] = useState(false);
   const [report, setReport] = useState(null);
+  // One id per message. If sending fails, the same id and text are tried again, so nothing is sent twice.
+  const attempt = useRef({ id: "", text: "" });
+  const [closing, setClosing] = useState(false);
+  // On a phone only the list or the chat fits, so this says which one is open.
+  const [showChat, setShowChat] = useState(Boolean(params.get("c")));
   const [names, setNames] = useState({});
   const bottom = useRef(null);
   const loadList = useCallback(
@@ -96,9 +102,13 @@ export default function Messages() {
     if (!activeId) return void 0;
     setError("");
     loadMsgs(activeId);
-    const timer = setInterval(() => loadMsgs(activeId), 1e4);
+    // The list is reloaded too, so a block or a closed chat shows up without a refresh.
+    const timer = setInterval(() => {
+      loadMsgs(activeId);
+      loadList();
+    }, 1e4);
     return () => clearInterval(timer);
-  }, [activeId, loadMsgs]);
+  }, [activeId, loadMsgs, loadList]);
   useEffect(() => {
     if (bottom.current && bottom.current.scrollIntoView) bottom.current.scrollIntoView({ block: "end" });
   }, [msgs.length]);
@@ -114,14 +124,38 @@ export default function Messages() {
     if (!text || sending) return;
     setSending(true);
     setError("");
+    if (attempt.current.text !== text || !attempt.current.id) {
+      attempt.current = { id: crypto.randomUUID(), text };
+    }
     try {
-      await sendMessage(activeId, text);
+      await sendMessage(activeId, text, attempt.current.id);
+      attempt.current = { id: "", text: "" };
       setDraft("");
       await loadMsgs(activeId);
     } catch (ex) {
+      // These answers are final, so the next try gets a new id.
+      if (ex && ["CONTACT_INFO_NOT_ALLOWED", "INTERACTION_BLOCKED", "CONVERSATION_CLOSED"].includes(ex.code))
+        attempt.current = { id: "", text: "" };
       setError(requestError(ex, t));
+      if (ex && (ex.code === "INTERACTION_BLOCKED" || ex.code === "CONVERSATION_CLOSED")) loadList();
     } finally {
       setSending(false);
+    }
+  }
+  // Closes the chat. The first tap asks to confirm.
+  async function close() {
+    if (!closing) {
+      setClosing(true);
+      return;
+    }
+    try {
+      await closeConversation(activeId);
+      setClosing(false);
+      setNotice(t("Conversation closed."));
+      await loadList();
+    } catch (ex) {
+      setClosing(false);
+      setError(requestError(ex, t));
     }
   }
   // Sends a report and can block the person at the same time.
@@ -153,7 +187,7 @@ export default function Messages() {
     }
   }
   return (
-    <div className="ms ms--list">
+    <div className={"ms " + (showChat ? "ms--chat" : "ms--list")}>
       <header className="ms-head">
         <h1>{t("Messages")}</h1>
         <p>
@@ -174,7 +208,11 @@ export default function Messages() {
             )}
             {(convos || []).map((c) => (
               <li key={c.id}>
-                <button type="button" className={c.id === activeId ? "is-on" : ""} onClick={() => setActiveId(c.id)}>
+                <button type="button" className={c.id === activeId ? "is-on" : ""} onClick={() => {
+                    setActiveId(c.id);
+                    setShowChat(true);
+                  }}
+                >
                   <span className="ms-list__txt">
                     <b>{nameOf(c)}</b>
                     <small>
@@ -193,9 +231,14 @@ export default function Messages() {
           ) : (
             <>
               <div className="ms-chat__head">
+                <button type="button" className="ms-back" onClick={() => setShowChat(false)}>
+                  ← {t("Back")}
+                </button>
                 <div>
                   <b>{roleName}</b>
-                  <small>{active.state === "CLOSED" ? t("Closed") : t("Active")}</small>
+                  <small>
+                    {active.state === "CLOSED" ? t("Closed") : active.isBlocked ? t("Blocked") : t("Active")}
+                  </small>
                 </div>
                 <button
                   type="button"
@@ -204,6 +247,11 @@ export default function Messages() {
                 >
                   {t("Report or block")}
                 </button>
+                {active.state !== "CLOSED" && (
+                  <button type="button" className="ms-job" onClick={close} onBlur={() => setClosing(false)}>
+                    {closing ? t("Tap again to close") : t("Close conversation")}
+                  </button>
+                )}
                 <Link
                   to={isProvider ? "/provider/jobs" : active.requestId ? `/jobs/${active.requestId}` : "/jobs"}
                   className="ms-job"
@@ -236,6 +284,10 @@ export default function Messages() {
                 <p className="ms-safe" role="status">
                   {t("This conversation is closed.")}
                 </p>
+              ) : active.isBlocked ? (
+                <p className="ms-safe" role="status">
+                  {t("You can't send messages in this conversation because one of you has blocked the other.")}
+                </p>
               ) : (
                 <form className="ms-form" onSubmit={send}>
                   <input
@@ -245,8 +297,12 @@ export default function Messages() {
                     placeholder={t("Type a message")}
                     aria-label={t("Message")}
                   />
-                  <button type="submit" disabled={!draft.trim() || sending} aria-label={t("Send")}>
-                    {t("Send")}
+                  <button type="submit" className="ms-send" disabled={!draft.trim() || sending} aria-label={t("Send")}>
+                    <span>{t("Send")}</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M22 2L11 13" />
+                      <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+                    </svg>
                   </button>
                 </form>
               )}

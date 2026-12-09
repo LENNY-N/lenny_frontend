@@ -1,3 +1,5 @@
+import DemographicsFields from "../components/DemographicsFields.jsx";
+import { checkBirthDate, checkGender } from "../utils/demographics.js";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
@@ -72,6 +74,8 @@ export default function ProviderProfileEdit() {
   const [pricing, setPricing] = useState("");
   const [portfolio, setPortfolio] = useState("");
   const [name, setName] = useState("");
+  const [dob, setDob] = useState("");
+  const [gender, setGender] = useState("");
   const photo = useOwnPhoto();
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -113,6 +117,8 @@ export default function ProviderProfileEdit() {
         setPricing(p.pricingSummary || "");
         setPortfolio(p.portfolioSummary || "");
         setName(p.fullName || "");
+        setDob(p.dateOfBirth || "");
+        setGender(p.gender || "");
         if (p.fullName) updateSessionName(p.fullName);
         setTitle(p.professionalTitle || "");
         setSummary(p.qualificationSummary || "");
@@ -182,6 +188,8 @@ export default function ProviderProfileEdit() {
         professionalDescription: bio.trim(),
         serviceArea: areas.join(", "),
         skills,
+        dateOfBirth: dob,
+        gender,
         qualifications: qualBody(quals),
         previousWork: workBody(rows),
       };
@@ -208,6 +216,10 @@ export default function ProviderProfileEdit() {
     if (pricing.trim().length < 2) n.pricing = "Describe your services and rates.";
     if (pricing.length > 1e3) n.pricing = "Use 1000 characters or fewer.";
     if (name.trim().length < 2 || name.trim().length > 160) n.name = "Enter your full name (2 to 160 characters).";
+    const dobErr = checkBirthDate(dob);
+    if (dobErr) n.dob = dobErr;
+    const genderErr = checkGender(gender);
+    if (genderErr) n.gender = genderErr;
     if (title.trim() && (title.trim().length < 2 || title.trim().length > 160)) n.title = "Use 2 to 160 characters.";
     if (summary.trim() && (summary.trim().length < 2 || summary.trim().length > 240))
       n.summary = "Use 2 to 240 characters.";
@@ -357,6 +369,14 @@ export default function ProviderProfileEdit() {
                   onChange={(e) => setName(e.target.value)}
                 />
               </Field>
+              <DemographicsFields
+                dob={dob}
+                gender={gender}
+                onDob={setDob}
+                onGender={setGender}
+                errors={errors}
+                className="ppe-grid dm-row"
+              />
               <Field label="Professional title" error={errors.title}>
                 <input
                   type="text"

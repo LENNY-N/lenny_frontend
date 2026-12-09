@@ -10,6 +10,8 @@ import { SUBCITIES, subCityOption } from "../data/subcities.js";
 import { useT, useLanguage } from "../utils/language.js";
 import useAuth, { updateSessionName } from "../utils/auth.js";
 import { toE164 } from "../utils/phone.js";
+import DemographicsFields from "../components/DemographicsFields.jsx";
+import { checkBirthDate, checkGender } from "../utils/demographics.js";
 import { getDistricts, getCustomerProfile, saveCustomerProfile } from "../api/profiles.js";
 // One-step onboarding for a new customer: name and area.
 export default function CustomerOnboarding() {
@@ -19,7 +21,7 @@ export default function CustomerOnboarding() {
   const [account] = useAuth();
   const [districts, setDistricts] = useState(null);
   const [loadError, setLoadError] = useState("");
-  const [form, setForm] = useState({ name: "", phone: "", area: "" });
+  const [form, setForm] = useState({ name: "", phone: "", area: "", dob: "", gender: "" });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   useEffect(() => {
@@ -35,6 +37,8 @@ export default function CustomerOnboarding() {
             name: p.fullName || "",
             phone: p.phone || "",
             area: p.serviceAreaId || "",
+            dob: p.dateOfBirth || "",
+            gender: p.gender || "",
           }),
       )
       .catch(() => {});
@@ -57,6 +61,10 @@ export default function CustomerOnboarding() {
     const phone = toE164(form.phone);
     if (phone === null) err.phone = "Enter a valid phone number, like 91 234 5678.";
     if (!form.area) err.area = "Choose your sub-city.";
+    const dobErr = checkBirthDate(form.dob);
+    if (dobErr) err.dob = dobErr;
+    const genderErr = checkGender(form.gender);
+    if (genderErr) err.gender = genderErr;
     setErrors(err);
     if (Object.keys(err).length > 0) return;
     setSaving(true);
@@ -67,6 +75,8 @@ export default function CustomerOnboarding() {
         phone: phone || null,
         preferredLanguage: lang === "am" ? "AM" : "EN",
         serviceAreaId: form.area,
+        dateOfBirth: form.dob,
+        gender: form.gender,
       });
       updateSessionName(name);
       navigate("/home");
@@ -136,6 +146,14 @@ export default function CustomerOnboarding() {
                 </span>
               </Field>
             </div>
+            <DemographicsFields
+              className="co-grid dm-row"
+              dob={form.dob}
+              gender={form.gender}
+              onDob={(v) => setForm({ ...form, dob: v })}
+              onGender={(v) => setForm({ ...form, gender: v })}
+              errors={errors}
+            />
             <Field label={t("co.subcity")} error={errors.area}>
               <span className="co-input">
                 <Icon name="pin" size={16} />

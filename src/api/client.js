@@ -1,5 +1,5 @@
-// Backend address. It comes from VITE_API_URL in .env.local, and falls back to localhost:8082.
-export const BASE = String(import.meta.env.VITE_API_URL || "http://localhost:8082").replace(/\/+$/, "");
+// Backend address. It comes from VITE_API_URL in .env.local, and falls back to the live server.
+export const BASE = String(import.meta.env.VITE_API_URL || "https://lenny.tera.et").replace(/\/+$/, "");
 // Name of the key where the login tokens are saved in the browser.
 const TOKENS_KEY = "lenny-tokens";
 // Our own error type, so the screens can read the status and the error code from the backend.

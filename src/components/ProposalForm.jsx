@@ -132,6 +132,7 @@ export default function ProposalForm({ requestId, onChange, existing, categoryId
             {errors.form}
           </p>
         )}
+        <div className="pjp-actions">
         {sent.id && (
           <button
             type="button"
@@ -154,6 +155,7 @@ export default function ProposalForm({ requestId, onChange, existing, categoryId
         <button type="button" className="pjp-withdraw" onClick={withdraw} disabled={busy}>
           {t("Withdraw proposal")}
         </button>
+        </div>
       </section>
     );
   }

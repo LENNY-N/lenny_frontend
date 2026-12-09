@@ -18,6 +18,8 @@ const sessionUser = () => {
 // Admin menu items.
 const MENU = [
   { to: "/admin", end: true, label: "Overview", icon: "grid" },
+  { to: "/admin/accounts", label: "Account status", icon: "gear" },
+  { to: "/admin/feedback", label: "Review moderation", icon: "flag" },
   { to: "/admin/verifications", label: "Verifications", icon: "shieldCheck" },
   { to: "/admin/support", label: "Support", icon: "headset" },
   { to: "/admin/reports", label: "Reports", icon: "flag" },
@@ -27,6 +29,8 @@ const MENU = [
 // Page title for each admin address.
 const TITLES = {
   "/admin": "Admin Dashboard",
+  "/admin/accounts": "Account status",
+  "/admin/feedback": "Review moderation",
   "/admin/verifications": "Verifications",
   "/admin/support": "Support & Disputes",
   "/admin/reports": "Reports",

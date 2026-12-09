@@ -27,6 +27,8 @@ import ProviderOnboardVerify from "./pages/ProviderOnboardVerify.jsx";
 import ProviderOnboardAvailability from "./pages/ProviderOnboardAvailability.jsx";
 import ProviderOnboardDone from "./pages/ProviderOnboardDone.jsx";
 import AdminLayout from "./components/AdminLayout.jsx";
+import AdminAccounts from "./pages/AdminAccounts.jsx";
+import AdminFeedback from "./pages/AdminFeedback.jsx";
 import AdminOverview from "./pages/AdminOverview.jsx";
 import AdminVerifications from "./pages/AdminVerifications.jsx";
 import AdminSupport from "./pages/AdminSupport.jsx";
@@ -111,6 +113,8 @@ export default function App() {
       <Route element={<RequireAuth roles={["admin"]} />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminOverview />} />
+          <Route path="/admin/accounts" element={<AdminAccounts />} />
+          <Route path="/admin/feedback" element={<AdminFeedback />} />
           <Route path="/admin/verifications" element={<AdminVerifications />} />
           <Route path="/admin/settings" element={<AdminSettings />} />
           <Route path="/admin/activity" element={<AdminActivity />} />

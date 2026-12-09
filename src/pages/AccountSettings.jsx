@@ -6,6 +6,8 @@ import { getPreferences, savePreferences } from "../api/account.js";
 import { getCustomerVerification, getProviderVerification, isSubmitted } from "../api/profiles.js";
 import { useOwnPhoto, uploadPhoto, removePhoto, photoError, MAX_PHOTO_BYTES, PHOTO_TYPES } from "../api/photo.js";
 import { requestError } from "../utils/requestErrors.js";
+import AccountConnections from "../components/AccountConnections.jsx";
+import BlockedUsers from "../components/BlockedUsers.jsx";
 import ChangePassword from "../components/ChangePassword.jsx";
 // Notification switches shown in settings.
 const SWITCHES = [
@@ -200,6 +202,8 @@ export default function AccountSettings() {
         </>
       )}
       {!prefs && !error && <p>{t("Loading…")}</p>}
+      <AccountConnections />
+      <BlockedUsers />
       <ChangePassword />
       <section className="as-logout">
         <p>{t("Sign out of LENNY on this device.")}</p>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import MyReports from "../components/MyReports.jsx";
 import Icon from "../components/Icon.jsx";
 import { useT, useLanguage } from "../utils/language.js";
 import { listSupportCases, createSupportCase } from "../api/account.js";
@@ -97,6 +98,7 @@ export default function HelpSupport() {
             {notice}
           </p>
         )}
+        <MyReports />
         <section className="hs-search">
           <label>
             <Icon name="search" size={18} />

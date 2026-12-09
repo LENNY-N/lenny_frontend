@@ -13568,3 +13568,15 @@ button.am__item:disabled { opacity: 0.6; cursor: default; }
 .pr-link:hover {
   text-decoration: underline;
 }
+
+/* Account and moderation controls. */
+.mg { overflow-wrap: anywhere; }
+.mg h2, .mg h3 { margin: 1rem 0; }
+.mg article { padding: 1rem 0; border-bottom: 1px solid #e5e7eb; }
+.mg form { display: grid; gap: 1rem; margin: 1rem 0; max-width: 42rem; }
+.mg label { display: grid; gap: .4rem; }
+.mg input, .mg select, .mg textarea { width: 100%; padding: .7rem; border: 1px solid #9ca3af; border-radius: .4rem; font: inherit; }
+.mg button { padding: .65rem 1rem; border: 1px solid #9ca3af; border-radius: .4rem; cursor: pointer; background: #fff; color: #111827; }
+.mg button:disabled { opacity: .5; cursor: default; }
+.mg-actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
+.mg code { font-size: .85em; }

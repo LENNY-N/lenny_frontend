@@ -34,9 +34,11 @@ jobs:
       - name: Build frontend
         env:
           VITE_API_URL: https://lenny.tera.et
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
         run: |
           set -euo pipefail
           npm ci
+          npm test
           npm run build
           test -s dist/index.html
           test -d dist/assets

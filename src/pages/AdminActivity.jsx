@@ -43,14 +43,14 @@ export default function AdminActivity() {
     if (!busy && data.page <= 0) more(true, true);
   });
   return (
-    <div className="ad-page">
+    <div className="admin-page">
       {error && (
         <p className="pj-error" role="alert">
           {error}
         </p>
       )}
       {data.loaded && data.items.length === 0 && !error && <p className="empty">{t("No activity yet.")}</p>}
-      <div className="ad-card ad-scroll"><table className="ad-table"><thead><tr><th>{t("Date")}</th><th>{t("Action")}</th><th>{t("Subject")}</th><th>{t("Account")}</th></tr></thead>
+      <div className="admin-card admin-scroll"><table className="admin-table"><thead><tr><th>{t("Date")}</th><th>{t("Action")}</th><th>{t("Subject")}</th><th>{t("Account")}</th></tr></thead>
         <tbody>
           {data.items.map((e) => (
             <tr key={e.id} {...tableNavigation(()=>setSelected(e))}>
@@ -62,7 +62,7 @@ export default function AdminActivity() {
           ))}
         </tbody>
       </table></div>
-      {selected && <section className="ad-card au-activity-detail" aria-label={t("Activity details")}>
+      {selected && <section className="admin-card au-activity-detail" aria-label={t("Activity details")}>
         <div className="au-list-head"><h2>{t("Activity details")}</h2><button onClick={()=>setSelected(null)}>{t("Close")}</button></div>
         <dl className="au-profile-grid">{[["Record ID",selected.id],["Date",when(selected.occurredAt,lang,true)],["Action",readable(selected.eventType)],["Subject",readable(selected.subjectType)],["Subject ID",selected.subjectId]].map(([label,value])=><div key={label}><dt>{t(label)}</dt><dd>{value||"—"}</dd></div>)}<div><dt>{t("Account")}</dt><dd><AccountLink id={selected.actorAccountId}/></dd></div></dl>
       </section>}

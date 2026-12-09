@@ -8,7 +8,7 @@ import { readable } from "../components/AdminUI.jsx";
 import useRefresh from "../utils/useRefresh.js";
 // A small card that lists numbers by status.
 const Counts = ({ title, data, to }) => (
-  <section className="ad-card">
+  <section className="admin-card">
     <h2>{to ? <Link to={to}>{title} ›</Link> : title}</h2>
     <ul>
       {Object.entries(data || {}).map(([k, v]) => (
@@ -48,19 +48,19 @@ export default function AdminOverview() {
   // One number card. If it has a link, it opens the matching admin page.
   const stat = (label, v, to) =>
     to ? (
-      <Link to={to} className="ad-stat ad-stat--link" key={label}>
+      <Link to={to} className="admin-stat admin-stat--link" key={label}>
         <span>{t(label)}</span>
         <b>{v}</b>
         <i aria-hidden="true">›</i>
       </Link>
     ) : (
-      <div className="ad-stat" key={label}>
+      <div className="admin-stat" key={label}>
         <span>{t(label)}</span>
         <b>{v}</b>
       </div>
     );
   return (
-    <div className="ad-page">
+    <div className="admin-page">
       <section className="au-priorities" aria-label={t("Needs attention")}>
         <div><p className="au-eyebrow">{t("Needs attention")}</p><h2>{t("Start with your review queues")}</h2></div>
         <div className="au-priority-grid">
@@ -70,7 +70,7 @@ export default function AdminOverview() {
         </div>
       </section>
       <h2 className="au-section-title">{t("Marketplace overview")}</h2>
-      <div className="ad-stats">
+      <div className="admin-stats">
         {stat("Customers", m.totalCustomers)}
         {stat("Providers", m.totalProviders)}
         {stat("Active categories", m.activeCategories, "/admin/settings")}
@@ -78,13 +78,13 @@ export default function AdminOverview() {
         {stat("Cancellations", m.cancellationCount)}
         {m.averageProviderRating != null && stat("Average provider rating", Number(m.averageProviderRating).toFixed(1))}
       </div>
-      <div className="ad-grid">
+      <div className="admin-grid">
         <Counts title={t("Verifications")} data={m.verificationCounts} to="/admin/verifications" />
         <Counts title={t("Requests")} data={m.requestCounts} />
         <Counts title={t("Bookings")} data={m.bookingCounts} />
         <Counts title={t("Posting fees")} data={m.postingFeeCounts} />
       </div>
-      <section className="ad-card">
+      <section className="admin-card">
         <h2>{t("Recent activity")}</h2>
         <ul>
           {(m.recentActivity || []).map((e) => (

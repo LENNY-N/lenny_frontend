@@ -72,7 +72,7 @@ export default function ApplicantCard({ applicant }) {
   const p = a.providerProfile;
   const gender = GENDERS.find((g) => g.value === a.gender);
   return (
-    <section className="ad-card ap">
+    <section className="admin-card ap">
       <h2>{t("Applicant")}</h2>
       <div className="ap-grid">
         <Row label="Full name">{a.fullName}</Row>

@@ -102,7 +102,7 @@ export default function AdminVerifications() {
   }
   // Small coloured label with the status.
   const pill = (st) => (
-    <span className={"ad-status ad-status--" + (STATUS_CLASS[st] || "grey")}>
+    <span className={"admin-status admin-status--" + (STATUS_CLASS[st] || "grey")}>
       <i />
       {t(st === "PENDING" ? "Pending" : st === "APPROVED" ? "Approved" : st === "REJECTED" ? "Rejected" : st)}
     </span>
@@ -115,7 +115,7 @@ export default function AdminVerifications() {
   if (open) {
     const latest = currentAttempt;
     return (
-      <div className="ad-page au-verification-detail">
+      <div className="admin-page au-verification-detail">
         <nav className="au-verification-nav" aria-label={t("Back navigation")}>
         {accountReturn && <Link to={accountReturn}>← {t("Back to account")}</Link>}
         <button type="button" className="vr-back" onClick={closeDetail}>
@@ -126,7 +126,7 @@ export default function AdminVerifications() {
             {error}
           </p>
         )}
-        <section className="ad-card vr-sum">
+        <section className="admin-card vr-sum">
           <div className="au-applicant-heading"><span className="au-section-icon"><Icon name={open.subjectType === "PROVIDER" ? "briefcase" : "user"} size={22}/></span><div><p>{t("Identity application")}</p><h2>{open.applicant?.fullName || t(TYPE_TEXT[open.subjectType] || open.subjectType)}</h2></div></div>
           <div>
             <small>{t("Applicant type")}</small>
@@ -150,13 +150,13 @@ export default function AdminVerifications() {
           </div>
         </section>
         <div className="vr-cols">
-          <section className="ad-card au-current-evidence"><div className="au-evidence-heading"><h2>{t("Current submission")}</h2><span>{evidence.length} {t("Documents")}</span></div><p className="au-tools-hint">{t("Select a document to view it at full size.")}</p><div className="vr-docs">
+          <section className="admin-card au-current-evidence"><div className="au-evidence-heading"><h2>{t("Current submission")}</h2><span>{evidence.length} {t("Documents")}</span></div><p className="au-tools-hint">{t("Select a document to view it at full size.")}</p><div className="vr-docs">
             {evidence.length === 0 && <p>{t("No documents were uploaded.")}</p>}
             {evidence.map((ev) => (
               <EvidenceCard key={ev.id} ev={ev} lang={lang} />
             ))}
           </div></section>
-          <aside className="ad-card vr-side">
+          <aside className="admin-card vr-side">
             <div className="au-section-heading"><Icon name="shieldCheck" size={20}/><h2>{t("Review decision")}</h2></div>
             {open.status === "PENDING" && !open.currentSubmissionId ? (
               <p>{t("Nothing to review yet.")}</p>
@@ -201,7 +201,7 @@ export default function AdminVerifications() {
             )}
           </aside>
         </div>
-        <section className="ad-card">
+        <section className="admin-card">
           <h2>{t("Submission history")}</h2>
           {(open.submissions || []).filter(s => s.id !== open.currentSubmissionId).map(submission => (
             <details key={submission.id}>
@@ -216,7 +216,7 @@ export default function AdminVerifications() {
     );
   }
   return (
-    <div className="ad-page">
+    <div className="admin-page">
       <div className="mj-tabs" role="tablist">
         {STATUSES.map((s) => (
           <button
@@ -254,9 +254,9 @@ export default function AdminVerifications() {
       {rows && rows.length === 0 && <p className="empty">{t("Nothing to review here.")}</p>}
       <Pager page={page} setPage={setPage} hasNext={hasNext} busy={rows===null || busy}/>
       {rows && rows.length > 0 && (
-        <div className="ad-card">
-          <div className="ad-scroll">
-            <table className="ad-table">
+        <div className="admin-card">
+          <div className="admin-scroll">
+            <table className="admin-table">
               <thead>
                 <tr>
                   <th>{t("Applicant type")}</th>

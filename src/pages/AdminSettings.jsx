@@ -89,9 +89,9 @@ export default function AdminSettings() {
   // One category row. Subcategories are drawn inside it with more indent.
   const row = (c, depth) =>
     edit && edit.id === c.id ? (
-      <li key={c.id} style={{ marginLeft: depth * 20 }} className="ad-cats__edit">
+      <li key={c.id} style={{ marginLeft: depth * 20 }} className="admin-cats__edit">
         <form onSubmit={saveEdit} noValidate>
-          <div className="ad-field">
+          <div className="admin-field">
             <label htmlFor="ce-en">{t("Name (English)")}</label>
             <input
               id="ce-en"
@@ -100,7 +100,7 @@ export default function AdminSettings() {
               onChange={(e) => setEdit({ ...edit, nameEn: e.target.value })}
             />
           </div>
-          <div className="ad-field">
+          <div className="admin-field">
             <label htmlFor="ce-am">{t("Name (Amharic)")}</label>
             <input
               id="ce-am"
@@ -109,7 +109,7 @@ export default function AdminSettings() {
               onChange={(e) => setEdit({ ...edit, nameAm: e.target.value })}
             />
           </div>
-          <div className="ad-field">
+          <div className="admin-field">
             <label htmlFor="ce-desc">
               {t("Description")} ({t("Optional")})
             </label>
@@ -120,11 +120,11 @@ export default function AdminSettings() {
               onChange={(e) => setEdit({ ...edit, description: e.target.value })}
             />
           </div>
-          <div className="ad-cats__btns">
+          <div className="admin-cats__btns">
             <button type="submit" className="fjd-btn" disabled={busy}>
               {t("Save")}
             </button>
-            <button type="button" className="fjd-btn ad-cats__cancel" onClick={() => setEdit(null)}>
+            <button type="button" className="fjd-btn admin-cats__cancel" onClick={() => setEdit(null)}>
               {t("Cancel")}
             </button>
           </div>
@@ -135,7 +135,7 @@ export default function AdminSettings() {
         <b>{c.name.en}</b> · {c.name.am} · {c.active ? t("Active") : t("Inactive")}{" "}
         <button
           type="button"
-          className="fjd-link ad-cats__edit-btn"
+          className="fjd-link admin-cats__edit-btn"
           onClick={() => {
             setError("");
             setNotice("");
@@ -150,24 +150,24 @@ export default function AdminSettings() {
       </li>
     );
   return (
-    <div className="ad-page">
-      <h2 className="ad-title">{t("Add a service category")}</h2>
+    <div className="admin-page">
+      <h2 className="admin-title">{t("Add a service category")}</h2>
       {error && (
         <p className="pj-error" role="alert">
           {error}
         </p>
       )}
       {notice && <p role="status">{notice}</p>}
-      <form className="ad-card ad-form" onSubmit={add} noValidate>
-        <div className="ad-field">
+      <form className="admin-card admin-form" onSubmit={add} noValidate>
+        <div className="admin-field">
           <label htmlFor="ct-en">{t("Name (English)")}</label>
           <input id="ct-en" maxLength="120" value={f.nameEn} onChange={(e) => setF({ ...f, nameEn: e.target.value })} />
         </div>
-        <div className="ad-field">
+        <div className="admin-field">
           <label htmlFor="ct-am">{t("Name (Amharic)")}</label>
           <input id="ct-am" maxLength="120" value={f.nameAm} onChange={(e) => setF({ ...f, nameAm: e.target.value })} />
         </div>
-        <div className="ad-field">
+        <div className="admin-field">
           <label htmlFor="ct-parent">{t("Parent category")}</label>
           <select id="ct-parent" value={f.parentId} onChange={(e) => setF({ ...f, parentId: e.target.value })}>
             <option value="">{t("None (top level)")}</option>
@@ -178,7 +178,7 @@ export default function AdminSettings() {
             ))}
           </select>
         </div>
-        <div className="ad-field">
+        <div className="admin-field">
           <label htmlFor="ct-desc">
             {t("Description")} ({t("Optional")})
           </label>
@@ -189,15 +189,15 @@ export default function AdminSettings() {
             onChange={(e) => setF({ ...f, description: e.target.value })}
           />
         </div>
-        <button type="submit" className="fjd-btn ad-form__btn" disabled={busy}>
+        <button type="submit" className="fjd-btn admin-form__btn" disabled={busy}>
           {t("Add category")}
         </button>
       </form>
       {cats === null && <p>{t("Loading…")}</p>}
       {cats && cats.length === 0 && <p className="empty">{t("No categories yet. Add the first one above.")}</p>}
-      <ul className="ad-cats">
+      <ul className="admin-cats">
         {(cats || []).map((c) => (
-          <li key={c.id} className="ad-cats__group">
+          <li key={c.id} className="admin-cats__group">
             <ul>
               {row(c, 0)}
               {(c.subcategories || []).map((s) => row(s, 1))}

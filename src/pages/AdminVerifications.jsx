@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useT, useLanguage } from "../utils/language.js";
 import { listVerifications, getVerification, decideVerification } from "../api/admin.js";
+import ApplicantCard from "../components/ApplicantCard.jsx";
 import EvidenceCard from "../components/EvidenceCard.jsx";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
@@ -130,7 +131,9 @@ export default function AdminVerifications() {
           </div>
           <div>
             <small>{t("Account ID")}</small>
-            <b>{open.subjectUserId}</b>
+            <b className="vr-id" title={open.subjectUserId}>
+              {String(open.subjectUserId || "").slice(0, 8)}…
+            </b>
           </div>
           <div>
             <small>{t("Documents")}</small>
@@ -138,11 +141,15 @@ export default function AdminVerifications() {
           </div>
         </section>
         <div className="vr-cols">
-          <div className="vr-docs">
-            {evidence.length === 0 && <p>{t("No documents were uploaded.")}</p>}
-            {evidence.map((ev) => (
-              <EvidenceCard key={ev.id} ev={ev} lang={lang} />
-            ))}
+          <div className="vr-main">
+            <ApplicantCard applicant={open.applicant} />
+            <h2 className="vr-docs-h">{t("Documents")}</h2>
+            <div className="vr-docs">
+              {evidence.length === 0 && <p>{t("No documents were uploaded.")}</p>}
+              {evidence.map((ev) => (
+                <EvidenceCard key={ev.id} ev={ev} lang={lang} />
+              ))}
+            </div>
           </div>
           <aside className="ad-card vr-side">
             <h2>{t("Decision")}</h2>
@@ -181,9 +188,11 @@ export default function AdminVerifications() {
                 <ul className="vr-history">
                   {open.decisions.map((d, i) => (
                     <li key={i}>
-                      {when(d.decidedAt, lang, true)} · {pill(d.resultingStatus)}
-                      <br />
-                      {d.reason}
+                      <div className="vr-h__top">
+                        {pill(d.resultingStatus)}
+                        <span>{when(d.decidedAt, lang, true)}</span>
+                      </div>
+                      <p>{d.reason}</p>
                     </li>
                   ))}
                 </ul>

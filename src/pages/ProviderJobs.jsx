@@ -171,7 +171,11 @@ export default function ProviderJobs() {
           {error}
         </p>
       )}
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p role="status" className="pj-notice">
+          {notice}
+        </p>
+      )}
       {tab === "invitations" && (
         <div>
           {inv === null && <p>{t("Loading…")}</p>}
@@ -181,7 +185,7 @@ export default function ProviderJobs() {
               <div className="pjc-top">
                 <span className="fjd-chip">{label(i.categoryId)}</span>
                 <span className={"pjc-status pjc-status--" + String(i.invitationStatus).toLowerCase()}>
-                  {t(INVITE_TEXT[i.invitationStatus] || i.invitationStatus)}
+                  {t(i.invitationStatus === "PENDING" ? "Awaiting your response" : INVITE_TEXT[i.invitationStatus] || i.invitationStatus)}
                 </span>
                 {i.createdAt && (
                   <span className="pjc-received">
@@ -212,12 +216,15 @@ export default function ProviderJobs() {
                     <button
                       key={f.id}
                       type="button"
-                      className="fjd-link"
+                      className="jd-file"
                       onClick={() =>
                         openFile(f.downloadPath, f.originalFilename).catch(() => setError(t("Could not open the file.")))
                       }
                     >
-                      {f.originalFilename}
+                      <svg className="jd-file__ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" />
+                      </svg>
+                      <span className="jd-file__name">{f.originalFilename}</span>
                     </button>
                   ))}
                 </div>
@@ -241,7 +248,7 @@ export default function ProviderJobs() {
                   </button>
                   <button
                     type="button"
-                    className="fjd-link"
+                    className="pjc-decline"
                     disabled={busy === "d" + i.invitationId}
                     onClick={() =>
                       run(

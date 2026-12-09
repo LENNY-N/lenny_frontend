@@ -1,30 +1,26 @@
-# LENNY Web
-
-Front end of **LENNY**, a skilled-services marketplace for Addis Ababa.
-React 18, Vite 5 and React Router 6, in plain JavaScript and CSS. English and Amharic.
-
-## Requirements
-
-- Node.js 18 or newer
-
-
-## Scripts
+## Run
 
 ```
-npm run dev        development server
-npm run build      production build in dist/
-npm run preview    serve the production build
+npm install
+cp .env.example .env.local
+npm run dev
 ```
 
-## Structure
+Open http://localhost:5173. The app uses the live server set in `.env.local` (`VITE_API_URL`). Restart `npm run dev` after changing it.
+
+Google sign-in needs `VITE_GOOGLE_CLIENT_ID` in `.env.local`.
+
+## Build
 
 ```
-src/
-  api/          calls to the backend
-  pages/        one file per screen
-  components/   layouts and shared UI
-  data/         static content and the Amharic dictionary
-  utils/        auth, language, helpers
-  assets/       images and icons
-  styles.css    all styles
+npm run build
+npm run preview
 ```
+
+## Admin account
+
+Admins can't sign up from the app. To test the admin pages:
+
+1. Create a normal account.
+2. Ask the backend team to add the `ADMIN` role to it
+3. Log out and log in again.

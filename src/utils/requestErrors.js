@@ -20,6 +20,11 @@ const TEXT = {
     "Check your documents and try again.",
   UPLOAD_TOO_LARGE: "File is too large. Max 5 MB.",
   UNSUPPORTED_UPLOAD_TYPE: "Use a JPG or PNG file.",
+  CONTACT_INFO_NOT_ALLOWED:
+    "Phone numbers, emails and links can be shared after the booking is confirmed.",
+  INTERACTION_BLOCKED: "You can't send messages in this conversation because one of you has blocked the other.",
+  CONVERSATION_CLOSED: "This conversation is closed.",
+  MESSAGE_IDEMPOTENCY_CONFLICT: "That message was already sent with different text. Edit it and send again.",
   PAYMENT_PROVIDER_UNAVAILABLE: "Online payment is unavailable. Your job is saved as a draft.",
 };
 // Messages for when the bank transfer check fails.

@@ -91,10 +91,10 @@ export default function CustomerHome() {
               <div className="cust-job__badges">
                 <span className="cust-chip">{requestStatus(j, t)}</span>
               </div>
-              <p>{titleText(j, 100)}</p>
+              <h3 className="cust-job__title">{titleText(j, 100)}</h3>
               <p className="cust-job__loc">{joinMeta(j.generalArea, when(j.preferredDate, lang), budgetText(j))}</p>
-              <Link to={`/jobs/${j.id}`} className="cust-link">
-                {t("View details")}
+              <Link to={`/jobs/${j.id}`} className="cust-job__more">
+                {t("View details")} <span aria-hidden="true">→</span>
               </Link>
             </article>
           ))}

@@ -14,7 +14,11 @@ export const openConversation = (body) => api("/me/conversations", { method: "PO
 export const listMessages = (id, page = 0, size = 100) =>
   api(`/me/conversations/${id}/messages?page=${page}&size=${size}`);
 // Sends a message.
-export const sendMessage = (id, body) => api(`/me/conversations/${id}/messages`, { method: "POST", body: { body } });
+// The same clientMessageId and text can be sent again after a timeout. The backend then returns the first message.
+export const sendMessage = (id, body, clientMessageId) =>
+  api(`/me/conversations/${id}/messages`, { method: "POST", body: clientMessageId ? { body, clientMessageId } : { body } });
+// Closes a chat for both people. Doing it twice is fine.
+export const closeConversation = (id) => api(`/me/conversations/${id}/close`, { method: "POST" });
 // Marks the messages in a chat as read.
 export const markConversationRead = (id) => api(`/me/conversations/${id}/read`, { method: "POST" });
 // Reports a user.

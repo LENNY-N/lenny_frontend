@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import logo from "../assets/logo.png";
 import Icon from "./Icon.jsx";
@@ -18,13 +19,13 @@ const sessionUser = () => {
 // Admin menu items.
 const MENU = [
   { to: "/admin", end: true, label: "Overview", icon: "grid" },
-  { to: "/admin/accounts", label: "Account status", icon: "gear" },
-  { to: "/admin/feedback", label: "Review moderation", icon: "flag" },
-  { to: "/admin/verifications", label: "Verifications", icon: "shieldCheck" },
-  { to: "/admin/support", label: "Support", icon: "headset" },
-  { to: "/admin/reports", label: "Reports", icon: "flag" },
   { to: "/admin/activity", label: "Activity Log", icon: "clipboardList" },
-  { to: "/admin/settings", label: "Settings", icon: "gear" },
+  { to: "/admin/verifications", label: "Verifications", icon: "shieldCheck" },
+  { to: "/admin/reports", label: "Reports", icon: "flag" },
+  { to: "/admin/support", label: "Support", icon: "headset" },
+  { to: "/admin/feedback", label: "Review moderation", icon: "flag" },
+  { to: "/admin/accounts", label: "Account status", icon: "gear" },
+  { to: "/admin/settings", label: "Service categories", icon: "gear" },
 ];
 // Page title for each admin address.
 const TITLES = {
@@ -44,28 +45,31 @@ export default function AdminLayout() {
   const { pathname } = useLocation();
   const me = sessionUser();
   const unread = useUnread();
+  const [mobile, setMobile] = useState(false);
   return (
-    <div className="ad">
+    <div className={"ad admin-workspace" + (mobile ? " au-menu-open" : "")}>
       <a className="skip-link" href="#main">
         {t("Skip to main content")}
       </a>
-      <aside className="ad-side">
+      <aside className="ad-side" id="admin-navigation">
         <Link to="/admin" className="ad-brand">
           <img src={logo} alt="" width="32" height="32" />
           <b>{t("LENNY")}</b>
           <small>{t("Admin")}</small>
         </Link>
         <nav className="ad-nav" aria-label={t("Admin")}>
-          {MENU.map((n) => (
+          {MENU.map((n, i) => (
+            <div key={n.to}>
+            {[0, 2, 6].includes(i) && <p className="au-nav-label">{t(i === 0 ? "Workspace" : i === 2 ? "Review queues" : "Administration")}</p>}
             <NavLink
-              key={n.to}
+              onClick={() => setMobile(false)}
               to={n.to}
               end={n.end}
               className={({ isActive }) => "ad-nav__link" + (isActive ? " is-on" : "")}
             >
               <Icon name={n.icon} size={19} />
               <span>{t(n.label)}</span>
-            </NavLink>
+            </NavLink></div>
           ))}
         </nav>
         <div className="ad-side__foot">
@@ -84,6 +88,7 @@ export default function AdminLayout() {
       </aside>
       <div className="ad-body">
         <header className="ad-top">
+          <button className="au-menu-toggle" aria-controls="admin-navigation" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}>{t(mobile ? "Close menu" : "Menu")}</button>
           <p className="ad-crumb">
             {t("Platform")} <Icon name="chevronRight" size={12} /> <b>{t(TITLES[pathname]) || t("Admin")}</b>
           </p>
@@ -99,6 +104,7 @@ export default function AdminLayout() {
           </div>
         </header>
         <main id="main" className="ad-main">
+          <div className="au-page-heading"><p>{t("LENNY administration")}</p><h1>{t(TITLES[pathname] || "Admin")}</h1><span>{t({"/admin":"Your marketplace at a glance. Start with the items that need attention.","/admin/verifications":"Review identity evidence and decide on the current submission.","/admin/reports":"Investigate reported behavior and record your decision.","/admin/support":"Help customers and providers resolve their requests.","/admin/feedback":"Keep marketplace reviews useful and trustworthy.","/admin/accounts":"Update access for a known account.","/admin/activity":"Follow actions across the platform.","/admin/settings":"Organize the services available in your marketplace."}[pathname] || "")}</span></div>
           <Outlet />
         </main>
       </div>

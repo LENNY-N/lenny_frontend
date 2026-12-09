@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useT, useLanguage } from "../utils/language.js";
 import { listVerifications, getVerification, decideVerification } from "../api/admin.js";
+import { AccountLink, Pager } from "../components/AdminUI.jsx";
 import EvidenceCard from "../components/EvidenceCard.jsx";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
@@ -27,9 +28,12 @@ export default function AdminVerifications() {
   // Changes the filter and goes back to the list.
   const setFilter = (next) => {
     const q = { status, type, ...next };
+    setPage(0);
     setParams(Object.fromEntries(Object.entries(q).filter(([, v]) => v)));
   };
   const [rows, setRows] = useState(null);
+  const [page,setPage]=useState(0);
+  const [hasNext,setHasNext]=useState(false);
   const [open, setOpen] = useState(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
@@ -39,15 +43,15 @@ export default function AdminVerifications() {
   const load = useCallback(
     (quiet) => {
       if (quiet !== true) setRows(null);
-      listVerifications({ status: status === "ALL" ? "" : status, subjectType: type, size: 50 })
-        .then((p) => setRows(p.items))
+      listVerifications({ status: status === "ALL" ? "" : status, subjectType: type, page, size: 20 })
+        .then((p) => {setRows(p.items);setHasNext(p.hasNext);})
         .catch((e) => {
           if (quiet === true) return;
           setRows([]);
           setError(requestError(e, t));
         });
     },
-    [status, type],
+    [status, type, page],
   );
   useEffect(() => {
     load();
@@ -130,7 +134,7 @@ export default function AdminVerifications() {
           </div>
           <div>
             <small>{t("Account ID")}</small>
-            <b>{open.subjectUserId}</b>
+            <AccountLink id={open.subjectUserId}/>
           </div>
           <div>
             <small>{t("Documents")}</small>
@@ -231,6 +235,7 @@ export default function AdminVerifications() {
       {notice && <p role="status">{notice}</p>}
       {rows === null && <p>{t("Loading…")}</p>}
       {rows && rows.length === 0 && <p className="empty">{t("Nothing to review here.")}</p>}
+      <Pager page={page} setPage={setPage} hasNext={hasNext} busy={rows===null || busy}/>
       {rows && rows.length > 0 && (
         <div className="ad-card">
           <div className="ad-scroll">
@@ -246,7 +251,7 @@ export default function AdminVerifications() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.id} onClick={() => show(r.id)}>
+                  <tr key={r.id}>
                     <td>{t(TYPE_TEXT[r.subjectType] || r.subjectType)}</td>
                     <td>{String(r.subjectUserId).slice(0, 8)}…</td>
                     <td>{when(r.submittedAt || r.updatedAt, lang, true)}</td>

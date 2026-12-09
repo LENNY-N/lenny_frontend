@@ -151,7 +151,7 @@ export default function AdminSettings() {
     );
   return (
     <div className="ad-page">
-      <h2 className="ad-title">{t("Service categories")}</h2>
+      <h2 className="ad-title">{t("Add a service category")}</h2>
       {error && (
         <p className="pj-error" role="alert">
           {error}

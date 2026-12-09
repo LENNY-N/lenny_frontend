@@ -13580,3 +13580,96 @@ button.am__item:disabled { opacity: 0.6; cursor: default; }
 .mg button:disabled { opacity: .5; cursor: default; }
 .mg-actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
 .mg code { font-size: .85em; }
+
+/* Administration workspace */
+.admin-workspace { display:block; --au-ink:#172b28; --au-muted:#63756f; --au-line:#e0e8e4; --au-green:#126b50; background:#f5f7f5; color:var(--au-ink); min-height:100vh; }
+.admin-workspace * { box-sizing:border-box; }
+.admin-workspace .ad-side { display:flex; flex-direction:column; align-items:stretch; position:fixed; top:0; left:0; height:100vh; z-index:20; width:248px; background:#fff; border-right:1px solid var(--au-line); padding:28px 16px 20px; }
+.admin-workspace .ad-brand { padding:0 10px 22px; }
+.admin-workspace .ad-brand small { background:#edf5f0; color:var(--au-green); }
+.admin-workspace .ad-body { margin-left:248px; min-width:0; }
+.admin-workspace .ad-nav { display:flex; flex-direction:column; gap:4px; overflow:visible; }
+.au-nav-label { padding:16px 12px 7px; margin:0; font-size:10px; letter-spacing:.13em; font-weight:700; text-transform:uppercase; color:var(--au-muted); }
+.admin-workspace .ad-nav__link { padding:11px 12px; border-radius:8px; color:#53665e; font-weight:500; font-size:13px; }
+.admin-workspace .ad-nav__link.is-on { background:#eaf4ed; color:#145e43; font-weight:700; }
+.admin-workspace .ad-side__foot { border-top:1px solid var(--au-line); padding:20px 10px 0; }
+.admin-workspace .ad-top { position:sticky; top:0; background:#fff; padding:0 36px; height:76px; border-bottom:1px solid var(--au-line); }
+.admin-workspace .ad-main { padding:32px 36px 64px; max-width:1600px; margin:auto; }
+.au-page-heading { margin-bottom:28px; }
+.au-page-heading > p,.au-eyebrow { color:var(--au-green); font-size:11px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; margin:0 0 8px; }
+.au-page-heading h1 { font-size:30px; letter-spacing:-.035em; line-height:1.2; margin:0 0 10px; }
+.au-page-heading > span { color:var(--au-muted); font-size:14px; line-height:1.6; }
+.admin-workspace .ad-page { display:block; }
+.admin-workspace .ad-card,.admin-workspace .as-card { border:1px solid var(--au-line); border-radius:12px; background:#fff; box-shadow:0 2px 4px #122d1e03; margin-bottom:20px; padding:24px; }
+.admin-workspace h2 { font-size:17px; margin:0 0 16px; line-height:1.4; }
+.admin-workspace h3 { font-size:15px; }
+.admin-workspace button,.admin-workspace .fjd-btn { border:1px solid #d3dfd7; background:#fff; color:#244d3b; border-radius:7px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; line-height:1.4; }
+.admin-workspace button:hover:not(:disabled) { background:#edf5f0; border-color:#90b19d; }
+.admin-workspace button:disabled { opacity:.45; cursor:default; }
+.admin-workspace :is(button,a,input,select,textarea):focus-visible { outline:3px solid #84bda0; outline-offset:3px; }
+.admin-workspace .au-primary { background:var(--au-green); border-color:var(--au-green); color:#fff; }
+.admin-workspace .au-primary:hover:not(:disabled) { background:#0e553e; color:#fff; }
+.au-priorities { margin-bottom:32px; padding:24px; background:#edf3ee; border:1px solid #dce7df; border-radius:12px; }
+.au-priority-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.au-priority-grid a { background:#fff; border:1px solid var(--au-line); border-radius:10px; padding:20px; display:flex; flex-direction:column; gap:12px; text-decoration:none; color:var(--au-ink); }
+.au-priority-grid a:hover { border-color:#7fa58c; }
+.au-priority-grid strong { font-size:34px; line-height:1; }
+.au-priority-grid span { font-size:13px; font-weight:600; }
+.au-priority-grid small { color:var(--au-green); font-size:12px; }
+.au-section-title { margin:0 0 16px!important; }
+.admin-workspace .ad-stats { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:24px; }
+.admin-workspace .ad-stat { background:#fff; border:1px solid var(--au-line); padding:20px; border-radius:10px; }
+.admin-workspace .ad-stat b { font-size:27px; }
+.admin-workspace .ad-stat span { color:var(--au-muted); font-size:12px; }
+.admin-workspace .ad-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.admin-workspace .ad-card li { padding:9px 0; border-bottom:1px solid #f0f3f0; color:#56665e; }
+.au-filters,.admin-workspace .mj-tabs { display:flex; flex-wrap:wrap; gap:6px; padding:5px; margin-bottom:20px; background:#e9eeea; border:0; border-radius:9px; width:fit-content; }
+.au-filters button,.admin-workspace .mj-tabs button { background:transparent; border-color:transparent; }
+.au-filters button.is-on,.admin-workspace .mj-tabs button.is-on { background:#fff; color:#126b50; box-shadow:0 1px 4px #172b2810; }
+.admin-workspace .au-list-card { padding:0; overflow:hidden; }
+.au-list-head { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 24px; border-bottom:1px solid var(--au-line); }
+.au-list-head h2 { margin:0; }
+.admin-workspace .ad-scroll { overflow-x:auto; max-width:100%; }
+.admin-workspace .ad-table { width:100%; border-collapse:collapse; min-width:600px; font-size:13px; }
+.admin-workspace .ad-table th { color:var(--au-muted); font-weight:600; background:#f8faf8; padding:13px 20px; text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+.admin-workspace .ad-table td { padding:18px 20px; border-bottom:1px solid #edf1ed; vertical-align:middle; }
+.admin-workspace .ad-table tr:hover td { background:#fafcf9; }
+.au-preview { color:var(--au-muted); margin:7px 0; max-width:380px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.au-badge { display:inline-flex; padding:5px 9px; border-radius:6px; background:#edf0f4; color:#526071; font-size:11px; font-weight:700; white-space:nowrap; }
+.au-badge--open,.au-badge--pending { background:#fff3da; color:#946216; }
+.au-badge--in_review { background:#eaf0ff; color:#42659c; }
+.au-badge--resolved,.au-badge--active,.au-badge--visible { background:#e8f4ec; color:#247044; }
+.au-badge--suspended,.au-badge--hidden { background:#fcecea; color:#a0423d; }
+.au-pagination { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 24px; font-size:12px; color:var(--au-muted); }
+.au-pagination > div { display:flex; gap:8px; }
+.au-empty { text-align:center; padding:50px 24px; color:var(--au-muted); }
+.au-empty > span { display:inline-grid; place-items:center; width:40px; height:40px; border-radius:50%; background:#edf5ef; color:var(--au-green); }
+.au-empty h3 { color:var(--au-ink); margin:14px 0 8px; }
+.au-empty p { font-size:13px; }
+.au-loading { padding:32px; color:var(--au-muted); }
+.admin-workspace .au-detail { padding:0; overflow:hidden; }
+.au-detail-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,.8fr); }
+.au-detail-grid > div { padding:24px; }
+.au-description { white-space:pre-wrap; line-height:1.8; margin:20px 0; overflow-wrap:anywhere; }
+.au-detail dl { display:grid; gap:8px; font-size:13px; }
+.au-detail dt { color:var(--au-muted); margin-top:12px; }
+.au-detail dd { margin:0; overflow-wrap:anywhere; }
+.au-account { display:flex; flex-direction:column; gap:5px; max-width:100%; color:var(--au-ink); text-decoration:none; overflow-wrap:anywhere; }
+.au-account code { font-size:11px; }
+.au-account span { color:var(--au-green); font-size:11px; }
+.au-action-form { padding:24px; border-left:1px solid var(--au-line); background:#fafcf9; display:flex; flex-direction:column; gap:16px; }
+.au-action-form label { display:flex; flex-direction:column; gap:8px; font-size:13px; font-weight:600; }
+.admin-workspace input,.admin-workspace select,.admin-workspace textarea { padding:11px 12px; border:1px solid #cad7ce; border-radius:7px; font:inherit; background:#fff; color:var(--au-ink); max-width:100%; }
+.au-action-form textarea { resize:vertical; min-height:100px; }
+.au-action-form small { color:var(--au-muted); line-height:1.6; }
+.au-confirm { border:1px solid #e9d2a7; background:#fff8ea; padding:14px; border-radius:7px; font-size:12px; overflow-wrap:anywhere; }
+.admin-workspace .pj-error { padding:14px; border:1px solid #f0cfca; background:#fff4f1; border-radius:8px; }
+.admin-workspace [role="status"] { line-height:1.6; }
+.admin-workspace .au-account-form { max-width:680px; }
+.au-menu-toggle { display:none; }
+.admin-workspace .ad-cats { padding:0; list-style:none; }
+.admin-workspace .ad-cats__group { background:#fff; border:1px solid var(--au-line); border-radius:10px; padding:10px 20px; margin-bottom:12px; }
+.admin-workspace .ad-cats__group ul { padding:0; list-style:none; }
+.admin-workspace .ad-cats__group li { padding:16px 0; line-height:1.8; }
+@media(max-width:1100px) { .admin-workspace .ad-side { width:210px; } .admin-workspace .ad-body { margin-left:210px; } .admin-workspace .ad-main { padding:24px; } .au-priority-grid { gap:10px; } .au-detail-grid { grid-template-columns:1fr; } .au-action-form { border-left:0; border-top:1px solid var(--au-line); } }
+@media(max-width:760px) { .admin-workspace .ad-side { display:none; position:fixed; top:72px; bottom:0; width:260px; z-index:40; overflow:auto; box-shadow:10px 0 25px #172b2820; } .admin-workspace.au-menu-open .ad-side { display:flex; flex-direction:column; } .admin-workspace .ad-body { margin-left:0; width:100%; } .admin-workspace .ad-top { height:72px; padding:0 16px; gap:12px; } .au-menu-toggle { display:block; } .admin-workspace .ad-crumb { display:none; } .admin-workspace .ad-top__right { margin-left:auto; } .admin-workspace .ad-main { padding:24px 16px 48px; } .au-page-heading h1 { font-size:25px; } .au-priority-grid,.admin-workspace .ad-grid { grid-template-columns:1fr; } .au-priority-grid a { display:grid; grid-template-columns:1fr auto; align-items:center; } .au-priority-grid small { grid-column:1/-1; } .au-priority-grid strong { grid-row:1; grid-column:2; } .admin-workspace .ad-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .au-priorities { padding:18px; } .au-list-head { padding:18px; } .admin-workspace .ad-card { padding:18px; } .admin-workspace .au-list-card,.admin-workspace .au-detail { padding:0; } .au-detail-grid > div,.au-action-form { padding:18px; } }

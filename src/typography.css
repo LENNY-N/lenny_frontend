@@ -1,0 +1,106 @@
+/* Reading-led typography. Faces are bundled locally, including Amharic coverage. */
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("./assets/fonts/source-sans-3-latin-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("./assets/fonts/newsreader-latin-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Noto Sans Ethiopic";
+  src: url("./assets/fonts/noto-sans-ethiopic-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+030E, U+1200-1399, U+2D80-2DDE, U+AB01-AB2E, U+1E7E0-1E7E6, U+1E7E8-1E7EB, U+1E7ED-1E7EE, U+1E7F0-1E7FE;
+}
+
+:root {
+  --font-display: "Newsreader", "Noto Sans Ethiopic", Georgia, serif;
+  --font-reading: "Newsreader", "Noto Sans Ethiopic", Georgia, serif;
+}
+body { font-size: 1rem; line-height: 1.6; font-optical-sizing: auto; }
+input, select, textarea, button { font-family: var(--font); }
+input, select, textarea { font-size: 1rem; }
+p { text-wrap: pretty; }
+
+/* Brand headlines carry the editorial voice. Working screens keep the sans. */
+.home-page .hero h1,
+.home-page .section__head h2,
+.home-page .providers h2,
+.ax--refined .ax-card h1,
+.ax--refined .ax-brandbox__mid h2,
+.sv-hero h1,
+.sv-how h2,
+.cust-home .cust-welcome h1,
+.provider-home .ph-head h1,
+.lc-head h1,
+.recovery-page h1 {
+  font-family: var(--font-display);
+  font-weight: 450;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.home-page .hero h1 { max-width: 15ch; font-size: clamp(44px, 4.8vw, 66px); line-height: 1.06; }
+.home-page .hero__lead { max-width: 48ch; font-size: 18px; line-height: 1.65; }
+.home-page .section__head h2 { font-size: clamp(32px, 3.2vw, 42px); line-height: 1.16; }
+.home-page .providers h2 { font-size: clamp(30px, 3vw, 40px); line-height: 1.15; }
+.home-page .section__head p,
+.home-page .way p,
+.home-page .trust__item p,
+.home-page .providers p { font-size: 16px; line-height: 1.7; }
+.home-page .way h3 { font-size: 23px; line-height: 1.25; letter-spacing: -.015em; }
+.home-page .cat__name { font-size: 17px; }
+.home-page .hero__note, .home-page .hero__explore,
+.home-page .benefits li { font-size: 14px; line-height: 1.6; }
+.home-page .hero__caption-label { font-size: 14px; }
+.home-page .hero__overlay-title { font-size: 13px; }
+.nav__link, .header__mobile-nav .nav__link { font-size: 15px; }
+.footer .footer__brand p, .footer p { font-size: 15px; line-height: 1.7; }
+
+.ax--refined .ax-card h1 { font-size: clamp(36px, 3.5vw, 44px); line-height: 1.12; }
+.ax--refined .ax-brandbox__mid h2 { font-size: clamp(38px, 3.5vw, 48px); line-height: 1.08; }
+.ax--refined .ax-intro, .ax--refined .ax-brandbox__mid > p { font-size: 16px; line-height: 1.65; }
+.ax--refined .ax-field label, .ax--refined .ax-check,
+.ax--refined .ax-link, .ax--refined .ax-account-switch { font-size: 15px; }
+.ax--refined .ax-input input { font-size: 16px; }
+.ax--refined .ax-submit, .ax--refined .ax-google { font-size: 16px; }
+.ax--refined .ax-roles b { font-size: 15px; }
+.ax--refined .ax-roles small { font-size: 13px; }
+
+.cust-home .cust-welcome h1, .provider-home .ph-head h1 { font-size: 38px; line-height: 1.2; }
+.cust-home .cust-action p, .home-empty p { font-size: 16px; line-height: 1.65; }
+.cust-home .cust-cat__left, .cust-home .cust-btn, .provider-home .ph-home-action { font-size: 15px; }
+.cust-home .cust-job__loc, .provider-home .phx-stat__text small { font-size: 14px; }
+.admin-workspace .admin-table { font-size: 14px; line-height: 1.55; }
+.admin-workspace .admin-stat b, .au-priority-grid strong,
+.provider-home .phx-stat__text b { font-variant-numeric: lining-nums tabular-nums; }
+.lc-head h1 { font-size: clamp(34px, 4vw, 46px); line-height: 1.15; }
+.lc-doc section > p, .lc-doc .lc-intro { max-width: 70ch; font-family: var(--font-reading); font-size: 19px; line-height: 1.7; letter-spacing: 0; }
+
+/* Ethiopic has a taller writing rhythm; Latin display tracking does not fit it. */
+html:lang(am) { --font-display: var(--font); }
+html:lang(am) :is(.home-page .hero h1, .home-page .section__head h2, .home-page .providers h2, .ax--refined .ax-card h1, .ax--refined .ax-brandbox__mid h2, .sv-hero h1, .sv-how h2, .cust-home .cust-welcome h1, .provider-home .ph-head h1, .lc-head h1, .recovery-page h1) { letter-spacing: normal; line-height: 1.4; font-weight: 600; }
+html:lang(am) :is(.hero__lead,.section__head p,.ax-intro) { line-height: 1.85; }
+html:lang(am) .lc-doc p { font-family: var(--font); line-height: 1.85; }
+
+@media (max-width: 640px) {
+  /* The legacy mobile sheet forces all h1 sizes; keep this brand role explicit. */
+  .home-page .hero h1 { font-size: clamp(40px, 10.5vw, 52px) !important; line-height: 1.08 !important; }
+  .home-page .hero__lead { font-size: 17px; }
+  .home-page .hero__note { font-size: 13px; }
+  .home-page .hero__caption-label { font-size: 13px; }
+  .home-page .hero__overlay-title { font-size: 12px; }
+  .home-page .cat__name { font-size: 16px; }
+  .cust-home .cust-welcome h1, .provider-home .ph-head h1 { font-size: 34px; }
+  html:lang(am) .home-page .hero h1 { font-size: clamp(32px, 8.5vw, 42px) !important; line-height: 1.4 !important; }
+}

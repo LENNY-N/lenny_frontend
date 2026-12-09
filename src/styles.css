@@ -8,7 +8,7 @@
   --line: var(--theme-line);
   --line-2: var(--theme-line);
   --surface: var(--theme-page);
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Source Sans 3", "Noto Sans Ethiopic", "Segoe UI", sans-serif;
   --shadow-sm: 0 1px 1px color-mix(in srgb, var(--theme-ink) 5%, transparent);
 }
 

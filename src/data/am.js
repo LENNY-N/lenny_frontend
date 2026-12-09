@@ -1454,7 +1454,7 @@ export const AM = {
   "8+ characters, a number and a symbol": "8+ ቁምፊዎች፣ ቁጥር እና ምልክት",
   "Hide password": "የይለፍ ቃል ደብቅ",
   "Show password": "የይለፍ ቃል አሳይ",
-  "Keep me signed in on this device": "በዚህ መሣሪያ ላይ ገብቼ ልቆይ",
+  "Keep me signed in on this browser": "በዚህ አሳሽ ላይ ገብቼ ልቆይ",
   "I agree to the": "እስማማለሁ፦",
   and: "እና",
   "as Provider": "እንደ አቅራቢ",

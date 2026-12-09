@@ -13687,3 +13687,104 @@ button.am__item:disabled { opacity: 0.6; cursor: default; }
 .au-verification-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:20px 0; border-top:1px solid #e0e8e4; }
 .au-open-account { white-space:nowrap; color:#126b50; }
 @media(max-width:600px) { .au-profile-grid { grid-template-columns:1fr; } }
+
+/* Clear hierarchy for the account directory. */
+.admin-workspace .au-directory-tools { padding:24px; }
+.au-directory-tools h2 { margin-bottom:6px; }
+.au-tools-hint { color:#63756f; font-size:12px; line-height:1.7; margin:6px 0 18px; max-width:760px; }
+.au-directory-tools .au-search-form { margin:20px 0; }
+.au-directory-tools .au-directory-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; gap:16px; margin-bottom:12px; }
+.au-directory-tools .au-directory-filters label { min-width:0; font-weight:600; gap:9px; }
+.au-directory-tools .au-tools-hint:last-child { margin-bottom:0; }
+.admin-workspace .au-accounts-table { min-width:960px; table-layout:fixed; }
+.au-accounts-table th:nth-child(1) { width:32%; }
+.au-accounts-table th:nth-child(2) { width:17%; }
+.au-accounts-table th:nth-child(3) { width:23%; }
+.au-accounts-table th:nth-child(4) { width:12%; }
+.au-accounts-table th:nth-child(5) { width:16%; }
+.admin-workspace .au-accounts-table td { padding:24px 20px; }
+.au-person { display:flex; gap:14px; align-items:flex-start; }
+.au-person > div { min-width:0; }
+.au-person-avatar { display:grid; place-items:center; flex:0 0 38px; height:38px; border-radius:12px; background:#eef4ef; color:#2d6950; font-weight:700; }
+.au-person-name { display:block; font-weight:700; color:#203b30; text-decoration:none; font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
+.au-person-name:hover { text-decoration:underline; }
+.au-person-contact { display:grid; gap:5px; margin-top:7px; font-size:12px; color:#64756d; line-height:1.5; overflow-wrap:anywhere; }
+.au-person-incomplete { display:block; color:#7c7157; margin-top:7px; font-size:11px; }
+.au-access-cell { display:grid; gap:11px; justify-items:start; }
+.au-role-list { display:flex; flex-wrap:wrap; gap:5px 10px; font-size:11px; color:#64756d; line-height:1.6; }
+.au-role-list span+span:before { content:"·"; margin-right:10px; }
+.au-accounts-table .au-verification-summary { display:flex; flex-direction:column; align-items:flex-start; gap:6px; margin:0 0 12px; }
+.au-accounts-table .au-verification-summary:last-child { margin-bottom:0; }
+.au-accounts-table .au-verification-summary small { color:#64756d; font-size:11px; }
+.au-joined { color:#64756d; font-size:12px; line-height:1.6; }
+.au-accounts-table .au-open-account { display:inline-flex; padding:9px 12px; border:1px solid #d9e5dd; border-radius:7px; font-size:12px; font-weight:600; background:#fff; }
+.au-accounts-table .au-badge--approved { background:#e8f4ec; color:#247044; }
+.au-accounts-table .au-badge--not_submitted { background:#f1f3f4; color:#687278; }
+.au-accounts-table .au-badge--rejected { background:#fcecea; color:#a0423d; }
+@media(max-width:1200px) { .au-directory-tools .au-directory-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } .au-directory-filters > button { justify-self:start; } }
+@media(max-width:760px) {
+ .admin-workspace .au-directory-tools { padding:18px; }
+ .au-directory-tools .au-directory-filters { gap:14px; }
+ .admin-workspace .au-accounts-table { display:block; min-width:0; table-layout:auto; }
+ .au-accounts-table thead { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); }
+ .au-accounts-table tbody { display:block; }
+ .admin-workspace .au-accounts-table tr { display:grid; grid-template-columns:1fr 1fr; gap:20px 14px; padding:22px 18px; border-bottom:1px solid #e0e8e4; }
+ .admin-workspace .au-accounts-table td { display:block; padding:0; border:0; min-width:0; }
+ .au-accounts-table .au-person-cell,.au-accounts-table .au-account-action { grid-column:1/-1; }
+ .au-accounts-table td[data-label]:before { content:attr(data-label); display:block; font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:#64756d; margin-bottom:10px; }
+ .au-accounts-table .au-account-action { border-top:1px solid #edf1ed; padding-top:14px; }
+ .au-accounts-table .au-open-account { justify-content:center; width:100%; }
+}
+
+.admin-workspace .au-accounts-table .au-account-action { padding-left:12px; padding-right:12px; }
+
+/* Structured account detail sections. */
+.au-account-detail { max-width:1160px; }
+.au-back-link { display:inline-block; margin:0 0 20px; font-size:13px; color:#37644e; text-decoration:none; }
+.admin-workspace .au-person-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; }
+.au-person-header .au-person { align-items:center; }
+.au-person-header .au-person-avatar { flex-basis:52px; height:52px; font-size:22px; }
+.au-person-header h2 { margin:0 0 6px; font-size:21px; }
+.au-account-reference { width:100%; margin:0; padding-top:16px; border-top:1px solid #edf1ed; font-size:11px; color:#63756f; display:flex; flex-wrap:wrap; gap:10px; }
+.au-account-reference code { overflow-wrap:anywhere; }
+.au-detail-overview { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.au-info-list { margin:0; }
+.au-info-list .au-info-field { display:grid; grid-template-columns:130px minmax(0,1fr); gap:12px; padding:14px 0; border-bottom:1px solid #edf1ed; align-items:start; }
+.au-info-list .au-info-field:last-child { border:0; padding-bottom:0; }
+.au-info-field dt { font-size:12px; color:#63756f; line-height:1.7; }
+.au-info-field dd { margin:0; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+.au-contact-value { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.au-contact-check { display:inline-block; background:#f1f3f2; color:#64716a; font-size:10px; border-radius:5px; padding:3px 7px; white-space:nowrap; }
+.au-contact-check.is-verified { background:#e8f4ec; color:#247044; }
+.au-not-provided { color:#87938c; font-size:12px; }
+.au-profile-heading { display:flex; gap:16px; align-items:center; justify-content:space-between; margin-bottom:20px; }
+.au-profile-heading h2 { margin:0; }
+.au-profile-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin:0 0 24px; }
+.au-profile-facts dt { margin-bottom:5px; }
+.au-profile-section { border-top:1px solid #edf1ed; padding-top:20px; margin-top:20px; }
+.au-profile-section h3 { margin:0 0 12px; font-size:13px; font-weight:700; }
+.au-profile-section p { font-size:13px; line-height:1.8; color:#4c6156; margin:0 0 12px; white-space:pre-wrap; overflow-wrap:anywhere; max-width:800px; }
+.au-skill-tags { display:flex; gap:8px; flex-wrap:wrap; }
+.au-skill-tags span { padding:6px 10px; background:#f0f5f1; color:#436351; border:1px solid #e0e9e2; font-size:12px; border-radius:6px; }
+.admin-workspace .au-qualifications { list-style:none; margin:0; padding:0; }
+.admin-workspace .au-qualifications li { display:flex; flex-direction:column; gap:6px; font-size:13px; }
+.au-qualifications span { font-size:12px; color:#63756f; }
+.au-work-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.au-work-grid article { border:1px solid #e0e8e4; border-radius:8px; padding:18px; }
+.au-work-grid h4 { font-size:13px; margin:0 0 8px; }
+.au-work-grid a { font-size:12px; color:#126b50; font-weight:600; }
+.au-account-detail .au-action-form { border:0; background:#fff; padding:0; max-width:600px; }
+@media(max-width:1050px) { .au-detail-overview { grid-template-columns:1fr; gap:0; } }
+@media(max-width:600px) { .au-profile-facts { grid-template-columns:repeat(2,minmax(0,1fr)); } .au-info-list .au-info-field { grid-template-columns:100px minmax(0,1fr); } .au-work-grid { grid-template-columns:1fr; } .au-person-header h2 { font-size:18px; } }
+
+.au-accounts-table .au-account-row { cursor:pointer; }
+.admin-workspace .au-accounts-table .au-account-row:hover td { background:#f0f7f2; }
+.au-account-row:focus-visible { outline:3px solid #84bda0; outline-offset:-3px; }
+.au-account-types { display:flex; flex-wrap:wrap; gap:7px; }
+.au-account-types span { border:1px solid #dce7df; border-radius:5px; padding:4px 8px; background:#f5f8f5; color:#45614f; font-size:11px; }
+.au-accounts-table .au-verification-summary { margin-bottom:7px; }
+
+.au-account-types > span { display:inline-flex; align-items:center; gap:6px; line-height:1.5; }
+.au-account-types svg { flex-shrink:0; }
+.au-account-types .au-type-service_provider { background:#edf4ff; border-color:#dce6f6; color:#42658e; }
+.au-account-types .au-type-customer { background:#edf6f0; border-color:#dceade; color:#3b7051; }

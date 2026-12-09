@@ -2,6 +2,25 @@ import { AM_ADMIN } from "./am_admin.js";
 import { AM_API } from "./am_api.js";
 import { AM_PROVIDER } from "./am_provider.js";
 export const AM = {
+  "Account type": "የመለያ አይነት",
+  "Not provided": "አልተሰጠም",
+  "Contact details": "የመገኛ ዝርዝሮች",
+  "Personal information": "የግል መረጃ",
+  "About this provider": "ስለዚህ ባለሙያ",
+  "No qualifications added.": "የተጨመሩ ብቃቶች የሉም።",
+  "No work samples added.": "የተጨመሩ የሥራ ናሙናዎች የሉም።",
+
+  "Find people": "ሰዎችን ይፈልጉ",
+  "Search by name or contact details, then narrow the results below.": "በስም ወይም በአድራሻ ይፈልጉ፣ ከዚያ ከታች ውጤቶቹን ያጣሩ።",
+  "Registered role": "የተመዘገበ ሚና",
+  "Account access": "የመለያ መዳረሻ",
+  "Identity type": "የማንነት አይነት",
+  "Identity review": "የማንነት ግምገማ",
+  "Person & contact": "ሰውና አድራሻ",
+  "Provider identity": "የባለሙያ ማንነት",
+  "Customer identity": "የደንበኛ ማንነት",
+  "Account access controls sign-in. Identity review shows whether submitted documents were approved.": "የመለያ መዳረሻ መግባትን ይቆጣጠራል። የማንነት ግምገማ የተላኩ ሰነዶች መጽደቃቸውን ያሳያል።",
+
   "Submission history": "የማመልከቻ ታሪክ",
   "Historical submission — decisions apply only to the current submission.": "ያለፈ ማመልከቻ፤ ውሳኔዎች በአሁኑ ማመልከቻ ላይ ብቻ ይተገበራሉ።",
   "No previous submissions.": "ያለፉ ማመልከቻዎች የሉም።",

@@ -1,4 +1,5 @@
 import { api } from "./client.js";
+import { confirmProviderEvidence } from "../utils/providerEvidence.js";
 // Sub-cities list for the area dropdowns. No login needed.
 export const getDistricts = () => api("/districts", { auth: false });
 // Service categories for the dropdowns. No login needed.
@@ -37,8 +38,8 @@ function submitVerification(path, items) {
   return api(path, { method: "POST", body: form });
 }
 // Provider sends documents for verification.
-export const submitProviderVerification = (items) =>
-  submitVerification("/providers/me/verification/submissions", items);
+export const submitProviderVerification = async (items) =>
+  confirmProviderEvidence(await submitVerification("/providers/me/verification/submissions", items), items);
 // Customer sends documents for verification.
 export const submitCustomerVerification = (items) =>
   submitVerification("/customers/me/verification/submissions", items);

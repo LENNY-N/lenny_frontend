@@ -45,3 +45,11 @@ Run `npm test` for API contract integration checks, including pagination, modera
 ### Admin account directory
 
 /admin/accounts uses the admin-only backend directory for server-side name/contact/UUID search, role/status/verification filters and 20-row pages. /admin/accounts/:accountId shows account and associated profile information. The directory includes real deactivated accounts but excludes anonymous history placeholders. Filters remain in the URL when opening and returning from details. Account details link to existing verification evidence/history and offer suspend/reactivate confirmations. Deploy the backend directory endpoints before releasing this frontend.
+
+### Provider verification documents
+
+Provider signup accepts optional CVs, multiple certificates/qualifications, references and other supporting documents as PDF, JPG or PNG (5 MiB per file). The existing verification submission accepts at most ten files including identity front/back and selfie. Portfolio projects use the separate previous-work flow. Admin verification shows supporting files in the current submission, with older submissions kept in history. Downloads require the applicant's or an administrator's authorization.
+
+The client checks the server's current-submission receipt before continuing. Failed or incomplete uploads keep the selected files for retry. Supporting files missing from older submissions must be submitted again through the existing rejection/resubmission workflow; they cannot be reconstructed from a portfolio.
+
+With Node 22.12 or newer, run `npm ci`, `npm test`, `npx playwright install chromium`, then `npm run test:e2e`. Browser tests build the production bundle and CSP, exercise provider uploads and the admin document/PDF view, and use mocked API responses without contacting production. Real PostgreSQL, protected-storage and access-control coverage lives in the backend's `ProfilesVerificationPostgresIntegrationTest`. A preinstalled Chromium can be selected locally with `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.

@@ -10,41 +10,43 @@
   justify-content: space-between;
   gap: 16px;
   padding: 18px 24px;
-  background: #fff;
+  background: var(--theme-panel);
   border-radius: 12px;
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
 }
 .wk-master b {
   display: block;
   font-size: 16px;
-  color: #121c28;
+  color: var(--theme-ink);
 }
 .wk-master small {
   font-size: 13px;
-  color: #3f4948;
+  color: var(--theme-muted);
 }
 .wk-switch {
   position: relative;
   width: 48px;
   height: 28px;
   border-radius: 14px;
-  background: #bfc8c7;
+  border: 1px solid var(--theme-faint);
+  background: var(--theme-inset);
   flex: none;
   transition: background 0.15s;
 }
 .wk-switch::after {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 2px;
+  left: 2px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--theme-on-action);
   transition: transform 0.15s;
 }
 .wk-switch[aria-checked="true"] {
-  background: #004341;
+  border-color: var(--theme-accent-ink);
+  background: var(--theme-action);
 }
 .wk-switch[aria-checked="true"]::after {
   transform: translateX(20px);
@@ -55,12 +57,12 @@
   gap: 16px;
   align-items: start;
   padding: 16px 24px;
-  background: #fff;
+  background: var(--theme-panel);
   border-radius: 12px;
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
 }
 .wk-day--off .wk-day__name {
-  color: #3f4948;
+  color: var(--theme-muted);
   font-weight: 500;
 }
 .wk-day__name {
@@ -68,7 +70,7 @@
   align-items: center;
   gap: 12px;
   font-weight: 600;
-  color: #121c28;
+  color: var(--theme-ink);
   padding-top: 6px;
 }
 .wk-ranges {
@@ -84,16 +86,28 @@
 }
 .wk-range select {
   padding: 9px 10px;
-  border: 1px solid #bfc8c7;
+  border: 1px solid var(--theme-faint);
   border-radius: 8px;
-  background: #fff;
+  background: var(--theme-page);
+  color: var(--theme-ink);
   font: inherit;
+}
+.wk-range > span {
+  color: var(--theme-muted);
+}
+.wk-range option {
+  background: var(--theme-panel);
+  color: var(--theme-ink);
+}
+.wk :is(button, select):focus-visible {
+  outline: 2px solid var(--theme-accent-ink);
+  outline-offset: 3px;
 }
 .wk-del {
   padding: 8px 12px;
   border-radius: 8px;
-  background: #fde8e8;
-  color: #b42318;
+  background: var(--theme-danger-soft);
+  color: var(--theme-danger-ink);
   font-size: 13px;
   font-weight: 600;
 }
@@ -101,8 +115,8 @@
   align-self: flex-start;
   padding: 8px 14px;
   border-radius: 8px;
-  background: #e6f2f0;
-  color: #004341;
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-ink);
   font-size: 13px;
   font-weight: 600;
 }
@@ -112,11 +126,11 @@
 }
 .wk-none {
   padding-top: 8px;
-  color: #3f4948;
+  color: var(--theme-muted);
   font-size: 14px;
 }
 .wk-err {
-  color: #b42318;
+  color: var(--theme-danger-ink);
   font-size: 13px;
 }
 .wk-actions {
@@ -126,7 +140,7 @@
   padding-top: 8px;
 }
 .wk-saved {
-  color: #004341;
+  color: var(--theme-accent-ink);
   font-size: 14px;
   font-weight: 600;
 }

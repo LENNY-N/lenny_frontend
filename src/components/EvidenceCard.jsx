@@ -4,10 +4,12 @@ import { useT } from "../utils/language.js";
 import { when } from "../utils/jobText.js";
 import Icon from "./Icon.jsx";
 import { Viewer } from "./FileViewer.jsx";
+import { SUPPORTING_TYPES, supportingTypeLabel } from "../utils/providerEvidence.js";
 // File size in KB or MB.
 const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
 // Makes the document type readable.
 const label = (s) =>
+  SUPPORTING_TYPES.includes(s) ? supportingTypeLabel(s) :
   String(s || "")
     .replace(/_/g, " ")
     .toLowerCase()

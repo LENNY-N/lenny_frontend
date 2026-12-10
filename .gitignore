@@ -20,3 +20,7 @@ npm-debug.log*
 # archives
 *.zip
 
+# Browser test artifacts
+/test-results/
+/playwright-report/
+

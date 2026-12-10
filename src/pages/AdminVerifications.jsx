@@ -6,6 +6,7 @@ import { AccountLink, Pager } from "../components/AdminUI.jsx";
 import { tableNavigation } from "../utils/tableNavigation.js";
 import Icon from "../components/Icon.jsx";
 import EvidenceCard from "../components/EvidenceCard.jsx";
+import { verificationDocuments } from "../utils/providerEvidence.js";
 import { requestError } from "../utils/requestErrors.js";
 import { when } from "../utils/jobText.js";
 import useRefresh from "../utils/useRefresh.js";
@@ -111,7 +112,7 @@ export default function AdminVerifications() {
   const currentAttempt = open
     ? (open.submissions || []).find((s) => s.id === open.currentSubmissionId) || null
     : null;
-  const evidence = currentAttempt ? currentAttempt.evidence || [] : [];
+  const evidence = verificationDocuments(currentAttempt?.evidence || []);
   if (open) {
     const latest = currentAttempt;
     return (
@@ -205,9 +206,9 @@ export default function AdminVerifications() {
           <h2>{t("Submission history")}</h2>
           {(open.submissions || []).filter(s => s.id !== open.currentSubmissionId).map(submission => (
             <details key={submission.id}>
-              <summary>{when(submission.submittedAt, lang, true)} · {submission.evidence?.length || 0} {t("Documents")}</summary>
+              <summary>{when(submission.submittedAt, lang, true)} · {verificationDocuments(submission.evidence).length} {t("Documents")}</summary>
               <p>{t("Historical submission — decisions apply only to the current submission.")}</p>
-              <div className="vr-docs">{(submission.evidence || []).map(ev => <EvidenceCard key={ev.id} ev={ev} lang={lang} />)}</div>
+              <div className="vr-docs">{verificationDocuments(submission.evidence).map(ev => <EvidenceCard key={ev.id} ev={ev} lang={lang} />)}</div>
             </details>
           ))}
           {(open.submissions || []).filter(s => s.id !== open.currentSubmissionId).length === 0 && <p>{t("No previous submissions.")}</p>}

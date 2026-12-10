@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { setVerification } from "./verification.js";
 import { resetOwnPhoto } from "../api/photo.js";
 import { api, setTokens, getTokens, onSessionExpired, ApiError } from "../api/client.js";
+import { markLoggedOut, clearLogoutMarker } from "./loginPrivacy.js";
 // Key where we keep the logged in user (name, role, email) in the browser.
 const SESSION_KEY = "lenny-session";
 // Components that need to update when the user logs in or out.
@@ -161,11 +162,15 @@ function getSession() {
 function setSession(user) {
   const prev = readJson(SESSION_KEY, null);
   if (!user || !prev || prev.id !== user.id) resetOwnPhoto();
-  if (user) writeJson(SESSION_KEY, user);
+  if (user) {
+    writeJson(SESSION_KEY, user);
+    clearLogoutMarker();
+  }
   else {
     try {
       localStorage.removeItem(SESSION_KEY);
     } catch (e) {}
+    markLoggedOut();
   }
   listeners.forEach((fn) => fn(user));
 }
@@ -373,6 +378,7 @@ if (typeof window !== "undefined") window.addEventListener("storage", event => {
   if (event.key === SESSION_KEY || event.key === "lenny-tokens" || event.key === null) {
     resetOwnPhoto();
     const user = getSession();
+    if (!user) markLoggedOut();
     listeners.forEach(fn => fn(user));
   }
 });

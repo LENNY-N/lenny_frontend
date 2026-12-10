@@ -1,7 +1,7 @@
 import EmailCode from "../components/EmailCode.jsx";
 import PhoneAuth from "../components/PhoneAuth.jsx";
 import GoogleButton from "../components/GoogleButton.jsx";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import logo from "../assets/logo.png";
@@ -14,6 +14,7 @@ import { useT } from "../utils/language.js";
 import { login as doLogin, register, googleSignIn, homeFor, passwordProblem, isValidId } from "../utils/auth.js";
 import { toE164 } from "../utils/phone.js";
 import { safeReturnPath } from "../utils/urls.js";
+import { LOGOUT_EVENT, wasLoggedOut } from "../utils/loginPrivacy.js";
 // Google client ID from .env.local. Without it the Google button says it is not available.
 const GOOGLE_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 // Texts for login and for sign-up.
@@ -59,6 +60,32 @@ export default function Auth() {
   const [busy, setBusy] = useState(false);
   const [viaPhone, setViaPhone] = useState(false);
   const [keep, setKeep] = useState(true);
+  const formRef = useRef(null);
+  const [editing, setEditing] = useState({ identifier: false, password: false });
+  // Start sign-in fields blank even when the previous logout predates this version.
+  const blankLogin = mode === "login";
+  useLayoutEffect(() => {
+    const clear = () => {
+      if (!wasLoggedOut()) return;
+      setIdentifier("");
+      setPassword("");
+      setPhone("");
+      setShowPassword(false);
+      setUnverified("");
+      setViaPhone(false);
+      setErrors({});
+      setEditing({ identifier: false, password: false });
+      // Clear native form restoration as well as React state when returning from browser history.
+      formRef.current?.querySelectorAll("[data-login-credential]").forEach(input => { input.value = ""; });
+    };
+    clear();
+    window.addEventListener(LOGOUT_EVENT, clear);
+    window.addEventListener("pageshow", clear);
+    return () => {
+      window.removeEventListener(LOGOUT_EVENT, clear);
+      window.removeEventListener("pageshow", clear);
+    };
+  }, []);
   const askPhone = mode === "signup" && role === "provider";
   const showRoles = mode === "signup";
   const t = useT();
@@ -193,7 +220,7 @@ export default function Auth() {
                 }
               />
             ) : (
-              <form onSubmit={handleSubmit} noValidate className="ax-form">
+              <form ref={formRef} onSubmit={handleSubmit} noValidate className="ax-form" autoComplete={blankLogin ? "off" : "on"}>
                 <div className="ax-field">
                   <label htmlFor="ax-id">{t("Email address")}</label>
                   <div className="ax-input">
@@ -202,8 +229,14 @@ export default function Auth() {
                       type="text"
                       placeholder="name@example.com"
                       value={identifier}
-                      onChange={(e) => setIdentifier(e.target.value)}
-                      autoComplete="username"
+                      data-login-credential
+                      readOnly={blankLogin && !editing.identifier}
+                      onFocus={() => setEditing(fields => ({ ...fields, identifier: true }))}
+                      onChange={(e) => {
+                        if (blankLogin && !editing.identifier) { e.target.value = ""; return; }
+                        setIdentifier(e.target.value);
+                      }}
+                      autoComplete={blankLogin ? "off" : "username"}
                       inputMode="email"
                       autoCapitalize="none"
                       spellCheck={false}
@@ -245,8 +278,14 @@ export default function Auth() {
                       type={showPassword ? "text" : "password"}
                       placeholder={mode === "signup" ? t("At least 8 characters") : t("Enter your password")}
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                      data-login-credential
+                      readOnly={blankLogin && !editing.password}
+                      onFocus={() => setEditing(fields => ({ ...fields, password: true }))}
+                      onChange={(e) => {
+                        if (blankLogin && !editing.password) { e.target.value = ""; return; }
+                        setPassword(e.target.value);
+                      }}
+                      autoComplete={mode === "signup" ? "new-password" : blankLogin ? "off" : "current-password"}
                       aria-invalid={Boolean(errors.password)}
                       aria-describedby={errors.password ? "ax-password-error" : undefined}
                     />

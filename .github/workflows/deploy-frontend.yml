@@ -34,9 +34,13 @@ jobs:
       - name: Build frontend
         env:
           VITE_API_URL: https://lenny.tera.et
-          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID || vars.VITE_GOOGLE_CLIENT_ID }}
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != 'pull_request' && ! "$VITE_GOOGLE_CLIENT_ID" =~ ^[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$ ]]; then
+            echo '::error::Set VITE_GOOGLE_CLIENT_ID to the Google Web application OAuth client ID before deploying.'
+            exit 1
+          fi
           npm ci
           npm audit --audit-level=moderate
           npm test

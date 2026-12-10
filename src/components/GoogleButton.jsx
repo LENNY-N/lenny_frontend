@@ -25,7 +25,7 @@ function loadGoogle() {
   return loading;
 }
 // The official Google button. It gives us an ID token, and the parent sends it to the backend.
-export default function GoogleButton({ clientId, signup, onToken, onError }) {
+export default function GoogleButton({ clientId, onToken, onError }) {
   const t = useT();
   const [lang] = useLanguage();
   const { theme } = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getThemeSnapshot);
@@ -52,11 +52,11 @@ export default function GoogleButton({ clientId, signup, onToken, onError }) {
         box.current.innerHTML = "";
         window.google.accounts.id.renderButton(box.current, {
           type: "standard",
-          theme: theme === "dark" ? "filled_black" : "outline",
+          theme: theme === "dark" ? "outline_dark" : "outline",
           size: "large",
           shape: "rectangular",
           logo_alignment: "center",
-          text: signup ? "signup_with" : "signin_with",
+          text: "continue_with",
           locale: lang === "am" ? "am" : "en",
           width: Math.min(400, box.current.offsetWidth || 360),
         });
@@ -65,6 +65,6 @@ export default function GoogleButton({ clientId, signup, onToken, onError }) {
     return () => {
       gone = true;
     };
-  }, [clientId, signup, lang, theme, attempt]);
+  }, [clientId, lang, theme, attempt]);
   return <>{failed && <button type="button" className="ax-google" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>{t("Retry Google sign-in")}</button>}<div ref={box} className="ax-gbtn" /></>;
 }

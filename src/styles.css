@@ -13406,6 +13406,9 @@ button.am__item:disabled { opacity: 0.6; cursor: default; }
   display: flex;
   justify-content: center;
   min-height: 44px;
+  /* Google themes its own iframe. Prevent the page's dark color scheme from
+     painting the iframe's transparent margin white in Chromium. */
+  color-scheme: light;
 }
 
 /* 12-hour time fields: a date and a time side by side */

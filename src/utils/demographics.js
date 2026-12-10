@@ -21,7 +21,8 @@ export function today() {
 export function checkBirthDate(value) {
   if (!value) return "Enter your date of birth.";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return "Enter a valid date of birth.";
-  const d = new Date(value + "T00:00:00");
+  // Validate a calendar date without shifting local midnight to the previous UTC day.
+  const d = new Date(value + "T00:00:00Z");
   if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value) return "Enter a valid date of birth.";
   if (value < "1900-01-01") return "Enter a valid date of birth.";
   if (value >= today()) return "Date of birth must be in the past.";

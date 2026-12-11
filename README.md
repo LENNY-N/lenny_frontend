@@ -15,6 +15,7 @@ npm run dev        development server
 npm run build      production build in dist/
 npm run preview    serve the production build
 npm test           regression and API contract checks
+npm run test:e2e   admin access browser tests (run npm run build first)
 ```
 
 Production builds include a Content Security Policy with a SHA-256 hash for the theme bootstrap, an allowlist for the API and Google sign-in, and a strict cross-origin referrer policy. HSTS, frame-ancestors and MIME-sniffing protection require HTTP headers at the reverse proxy; HTML metadata cannot supply those headers. The deployment publishes assets first and atomically replaces the index, retaining previous hashed assets for open tabs.
@@ -45,3 +46,13 @@ Run `npm test` for API contract integration checks, including pagination, modera
 ### Admin account directory
 
 /admin/accounts uses the admin-only backend directory for server-side name/contact/UUID search, role/status/verification filters and 20-row pages. /admin/accounts/:accountId shows account and associated profile information. The directory includes real deactivated accounts but excludes anonymous history placeholders. Filters remain in the URL when opening and returning from details. Account details link to existing verification evidence/history and offer suspend/reactivate confirmations. Deploy the backend directory endpoints before releasing this frontend.
+
+### Administrator access and Headquarters
+
+The Headquarters navigation item opens `/admin/headquarters`, a paginated administrator directory using the existing account API with `role=ADMIN`. Search and status filters remain server-side; a supplied role query cannot override the admin-only filter. Each other administrator has a Demote action. Self-demotion is disabled.
+
+Account details show **Promote to admin** above account suspension/deletion controls for non-admin accounts, or **Demote** for existing admins. Promotion is enabled only for active accounts with a verified email or phone. Both actions use `PUT /api/v1/admin/accounts/{accountId}/admin-access` with `{ "enabled": true }` or `false`. A confirmation dialog explains the permissions and session impact before submitting; a success popup appears only after the backend confirms the change. Lists and account controls refresh afterwards. Backend authorization, auditing, session revocation, and last-admin protections remain authoritative.
+
+For a handover, promote the successor, sign in afresh as the successor, and then demote the original administrator. Existing customer/provider roles and profiles are kept; an admin-only account becomes a customer when demoted. No new frontend environment variables are needed.
+
+Install the browser once with `npx playwright install chromium --only-shell`, then run `npm run build` and `npm run test:e2e`. These tests intercept every API request and never modify live accounts. They cover Headquarters paging/search, promotion/demotion, confirmation and success dialogs, errors, eligibility, access controls, English/Amharic, and desktop/mobile themes. CI runs them before deployment. `PLAYWRIGHT_BASE_URL=https://lenny-app.tera.et` can run the same browser checks against deployed frontend assets with the API still mocked.

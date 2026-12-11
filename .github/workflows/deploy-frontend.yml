@@ -47,6 +47,10 @@ jobs:
           npm run build
           test -s dist/index.html
           test -d dist/assets
+      - name: Test admin access flows
+        run: |
+          npx playwright install --with-deps chromium --only-shell
+          npm run test:e2e
       - name: Validate deployment settings
         if: github.event_name != 'pull_request'
         shell: bash

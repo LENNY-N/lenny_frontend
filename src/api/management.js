@@ -16,4 +16,7 @@ export const listAdminAccounts = (filters = {}) => {
   return api(`/admin/accounts?${query}`);
 };
 export const getAdminAccount = id => api(`/admin/accounts/${encodeURIComponent(id)}`);
+export const changeAdminAccess = (id, enabled) => api(`/admin/accounts/${encodeURIComponent(id)}/admin-access`, {
+  method: "PUT", body: { enabled },
+});
 export const deleteAdminAccount = id => api(`/admin/accounts/${encodeURIComponent(id)}`, { method: "DELETE" });

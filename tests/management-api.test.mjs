@@ -73,6 +73,25 @@ test("missing account detail propagates not-found errors",async()=>{
  await assert.rejects(management.getAdminAccount("missing"),e=>e.status===404);
 });
 
+test("admin access changes use authenticated PUT with an explicit boolean and an encoded account ID", async () => {
+  for (const enabled of [true, false]) {
+    const response = { id: "account/id", adminAccess: enabled, roles: enabled ? ["CUSTOMER", "ADMIN"] : ["CUSTOMER"], reauthenticationRequired: true };
+    const calls = reply(response);
+    assert.deepEqual(await management.changeAdminAccess("account/id", enabled), response);
+    assert.equal(calls[0].url, "https://api.example/api/v1/admin/accounts/account%2Fid/admin-access");
+    assert.equal(calls[0].options.method, "PUT");
+    assert.equal(calls[0].options.headers.Authorization, "Bearer access");
+    assert.deepEqual(calls[0].body, { enabled });
+  }
+});
+
+test("admin access safeguards and expired permissions propagate without reporting success", async () => {
+  for (const [status, code] of [[409, "identity.last_active_admin"], [403, "security.access_denied"]]) {
+    reply({ code, detail: "Administrator access change refused" }, status);
+    await assert.rejects(management.changeAdminAccess("target", false), error => error.status === status && error.code === code);
+  }
+});
+
 test("admin deletion sends the selected account ID and handles a bodyless success", async () => {
   const calls = reply(null, 204);
   assert.equal(await management.deleteAdminAccount("account/id"), null);

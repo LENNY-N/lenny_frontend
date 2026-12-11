@@ -14651,6 +14651,14 @@ button.am__item:disabled { opacity: 0.6; cursor: default; }
 .mg code { font-size: .85em; }
 
 /* Administration workspace */
+.admin-workspace .au-admin-access-dialog { width:min(32rem,calc(100% - 2rem)); max-height:calc(100dvh - 2rem); overflow:auto; margin:auto; padding:24px; border:1px solid var(--theme-line); border-radius:12px; background:var(--theme-panel); color:var(--theme-ink); }
+.au-admin-access-dialog::backdrop { background:rgb(0 0 0 / .6); }
+.admin-workspace .au-admin-access-dialog h2 { margin:0; }
+.admin-workspace .au-admin-access-dialog p { font-size:13px; line-height:1.7; color:var(--theme-muted); }
+.admin-workspace .au-admin-access-dialog .au-admin-access-person { color:var(--theme-ink); font-weight:600; overflow-wrap:anywhere; }
+.admin-workspace .au-admin-access-dialog .pj-error { color:var(--theme-danger-ink); }
+.au-admin-access-dialog .mg-actions { margin-bottom:0; }
+.au-admin-access-card > button { display:inline-flex; align-items:center; gap:8px; }
 .admin-workspace { display:block; --au-ink:var(--theme-ink); --au-muted:var(--theme-muted); --au-line:var(--theme-line); --au-green:var(--theme-accent-ink); background:var(--theme-page); color:var(--au-ink); min-height:100vh; }
 .admin-workspace * { box-sizing:border-box; }
 .admin-workspace .admin-side { display:flex; flex-direction:column; align-items:stretch; position:fixed; top:0; left:0; height:100vh; z-index:20; width:248px; background:var(--theme-panel); border-right:1px solid var(--au-line); padding:28px 16px 20px; }

@@ -114,6 +114,7 @@ export default function App() {
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminOverview />} />
           <Route path="/admin/accounts" element={<AdminAccounts />} />
+          <Route path="/admin/headquarters" element={<AdminAccounts headquarters />} />
           <Route path="/admin/accounts/:accountId" element={<AdminAccounts />} />
           <Route path="/admin/feedback" element={<AdminFeedback />} />
           <Route path="/admin/verifications" element={<AdminVerifications />} />

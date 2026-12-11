@@ -26,12 +26,14 @@ const MENU = [
   { to: "/admin/support", label: "Support", icon: "headset" },
   { to: "/admin/feedback", label: "Review moderation", icon: "flag" },
   { to: "/admin/accounts", label: "Accounts", icon: "users" },
+  { to: "/admin/headquarters", label: "Headquarters", icon: "building" },
   { to: "/admin/settings", label: "Service categories", icon: "tag" },
 ];
 // Page title for each admin address.
 const TITLES = {
   "/admin": "Admin Dashboard",
   "/admin/accounts": "Accounts",
+  "/admin/headquarters": "Headquarters",
   "/admin/feedback": "Review moderation",
   "/admin/verifications": "Verifications",
   "/admin/support": "Support & Disputes",
@@ -107,7 +109,7 @@ export default function AdminLayout() {
           </div>
         </header>
         <main id="main" className="admin-main">
-          <div className="au-page-heading"><p>{t("LENNY administration")}</p><h1>{t(TITLES[pathname.startsWith("/admin/accounts") ? "/admin/accounts" : pathname] || "Admin")}</h1><span>{t({"/admin":"Your marketplace at a glance. Start with the items that need attention.","/admin/verifications":"Review identity evidence and decide on the current submission.","/admin/reports":"Investigate reported behavior and record your decision.","/admin/support":"Help customers and providers resolve their requests.","/admin/feedback":"Keep marketplace reviews useful and trustworthy.","/admin/accounts":"Find accounts, review profiles, and manage access.","/admin/activity":"Follow actions across the platform.","/admin/settings":"Organize the services available in your marketplace."}[pathname] || "")}</span></div>
+          <div className="au-page-heading"><p>{t("LENNY administration")}</p><h1>{t(TITLES[pathname.startsWith("/admin/accounts") ? "/admin/accounts" : pathname] || "Admin")}</h1><span>{t({"/admin":"Your marketplace at a glance. Start with the items that need attention.","/admin/verifications":"Review identity evidence and decide on the current submission.","/admin/reports":"Investigate reported behavior and record your decision.","/admin/support":"Help customers and providers resolve their requests.","/admin/feedback":"Keep marketplace reviews useful and trustworthy.","/admin/accounts":"Find accounts, review profiles, and manage access.","/admin/headquarters":"Review administrator accounts and manage who has admin access.","/admin/activity":"Follow actions across the platform.","/admin/settings":"Organize the services available in your marketplace."}[pathname] || "")}</span></div>
           <Outlet />
         </main>
       </div>

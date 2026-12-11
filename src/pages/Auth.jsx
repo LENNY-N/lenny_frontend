@@ -160,19 +160,9 @@ export default function Auth() {
         <div className="ax-card">
           <aside className="ax-brandbox">
             <img className="ax-editorial-photo" src={professional} width="1024" height="1536" alt={t("Skilled professional working on residential maintenance in Addis Ababa")} />
-            <div className="ax-brandbox__top">
-              <span className="ax-marketplace">
-                {t("Skilled Services Marketplace")}
-              </span>
-              <p className="ax-city">Addis Ababa አዲስ አበባ</p>
-            </div>
-            <div className="ax-brandbox__mid">
-              <h2>{t("Find the Right Professional for Every Job")}</h2>
-              <p>
-                {t(
-                  "Connect with verified service providers, compare proposals, and book trusted trade expertise with LENNY.",
-                )}
-              </p>
+            <div className="ax-location">
+              <p>{t("Skilled Services Marketplace")}</p>
+              <h2>Addis Ababa <span lang="am">አዲስ አበባ</span></h2>
             </div>
             <div className="ax-brandbox__foot">
               <Icon name="shieldCheck" size={18} />
@@ -207,6 +197,24 @@ export default function Auth() {
                 ))}
               </div>
             )}
+            <div className="ax-methods" data-phone={viaPhone}>
+              {[false, true].map((phone) => (
+                <button
+                  key={String(phone)}
+                  type="button"
+                  aria-pressed={viaPhone === phone}
+                  disabled={busy}
+                  onClick={() => {
+                    if (viaPhone === phone) return;
+                    setViaPhone(phone);
+                    setErrors({});
+                  }}
+                >
+                  <Icon name={phone ? "phone" : "mailOpen"} size={17} />
+                  {phone ? t("Phone") : t("Email")}
+                </button>
+              ))}
+            </div>
             {viaPhone ? (
               <PhoneAuth
                 key={mode + role}
@@ -370,18 +378,6 @@ export default function Auth() {
                 {t("Continue with Google")}
               </button>
             )}
-            <p className="ax-switch ax-phone-switch">
-              <button
-                type="button"
-                className="ax-link"
-                onClick={() => {
-                  setViaPhone(!viaPhone);
-                  setErrors({});
-                }}
-              >
-                {viaPhone ? t("Use email instead") : t("Use phone number instead")}
-              </button>
-            </p>
             <p className="ax-switch ax-account-switch">
               {mode === "login" ? t("New to LENNY?") : t("Already have an account?")}{" "}
               <button

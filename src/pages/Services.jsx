@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import { useT, useLanguage } from "../utils/language.js";
 import { getCategories } from "../api/profiles.js";
@@ -42,7 +42,8 @@ export default function Services() {
       .finally(() => setLoading(false));
   }
   useEffect(() => { load(); }, []);
-  const [q, setQ] = useState("");
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(() => params.get("q") || "");
   const [cat, setCat] = useState("all");
   const [openCode, setOpenCode] = useState(null);
   const term = q.trim().toLowerCase();

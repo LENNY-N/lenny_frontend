@@ -1,37 +1,21 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import useHomeMotion from "../utils/useHomeMotion.js";
 import useAuth from "../utils/auth.js";
 import hero from "../assets/auth-professional.webp";
 import Icon from "../components/Icon.jsx";
 import "./Home.css";
-import checkSmall from "../assets/check-small.svg";
-import verified from "../assets/verified.svg";
+import AddisSkyline from "../components/AddisSkyline.jsx";
 import arrow16 from "../assets/arrow-right-16.svg";
 import arrow20 from "../assets/arrow-right-20.svg";
-import chevron from "../assets/chevron-right.svg";
+import TradeIllustration, { trades } from "../components/TradeIllustration.jsx";
 import check from "../assets/check.svg";
 import wayFind from "../assets/way-find.svg";
 import wayPost from "../assets/way-post.svg";
-import catPlumbing from "../assets/cat-plumbing.svg";
-import catElectrical from "../assets/cat-electrical.svg";
-import catCleaning from "../assets/cat-cleaning.svg";
-import catCarpentry from "../assets/cat-carpentry.svg";
-import catAppliance from "../assets/cat-appliance.svg";
-import catPainting from "../assets/cat-painting.svg";
 import trustProfiles from "../assets/trust-profiles.svg";
 import trustVerified from "../assets/trust-verified.svg";
 import trustReviews from "../assets/trust-reviews.svg";
 import { useT } from "../utils/language.js";
-// Popular categories shown on the home page.
-const CATEGORIES = [
-  { name: "Plumbing", icon: catPlumbing },
-  { name: "Electrical", icon: catElectrical },
-  { name: "Cleaning", icon: catCleaning },
-  { name: "Carpentry", icon: catCarpentry },
-  { name: "Appliance Repair", icon: catAppliance },
-  { name: "Painting", icon: catPainting },
-];
 // The three trust points.
 const TRUST = [
   {
@@ -56,6 +40,7 @@ const BENEFITS = [
 export default function Home() {
   const t = useT();
   const [user] = useAuth();
+  const navigate = useNavigate();
   const page = useRef(null);
   useHomeMotion(page);
   // Logged in users go straight to the page. Others sign up first and then continue there.
@@ -65,28 +50,27 @@ export default function Home() {
       <section className="hero" id="overview">
         <div className="hero__grid">
           <div className="hero__copy">
-            <h1>{t("Find the right professional for your job.")}</h1>
+            <h1>{t("Find skilled help")} <span>{t("in Addis Ababa.")}</span></h1>
             <p className="hero__lead">
-              {t(
-                "Connect with skilled service providers in Addis Ababa. Browse professionals or post a job and receive proposals.",
-              )}
+              {t("Choose a local professional or post a job and compare proposals from providers near you.")}
             </p>
+            <form className="service-finder" role="search" onSubmit={(event) => {
+              event.preventDefault();
+              const term = event.currentTarget.elements.service.value.trim();
+              navigate(term ? `/services?q=${encodeURIComponent(term)}` : "/services");
+            }}>
+              <Icon name="search" size={21} />
+              <input type="search" name="service" maxLength={100}
+                placeholder={t("What service do you need today?")} aria-label={t("Search services")} />
+              <button type="submit" aria-label={t("Search services")}>
+                <Icon name="arrowRight" size={22} />
+              </button>
+            </form>
             <div className="hero__actions">
-              <Link {...go("/providers")} className="btn btn--primary">
-                {t("Find a Provider")}
-                <Icon name="arrowRight" size={18} />
-              </Link>
-              <Link {...go("/post-job")} className="btn btn--outline">
-                {t("Post a Job")}
-              </Link>
+              <Link {...go("/providers")}>{t("Find a Provider")}</Link>
+              <Link {...go("/post-job")}>{t("Post a Job")}</Link>
             </div>
-            <p className="hero__note">
-              <img data-theme-icon src={checkSmall} alt="" width="16" height="16" />
-              {t("Plumbing, electrical, cleaning, carpentry, and more.")}
-            </p>
-            <a className="hero__explore" href="#services">
-              {t("Explore services")} <Icon name="chevronDown" size={16} />
-            </a>
+            <AddisSkyline />
           </div>
           <div className="hero__visual">
             <div className="hero__card">
@@ -96,15 +80,6 @@ export default function Home() {
                 width="1024" height="1536" fetchpriority="high"
                 alt={t("Skilled professional working on residential maintenance in Addis Ababa")}
               />
-              <div className="hero__overlay">
-                <div>
-                  <p className="hero__caption-label">{t("Verified Professional Network")}</p>
-                  <p className="hero__overlay-title">{t("Vetted trades across all Addis Ababa sub-cities")}</p>
-                </div>
-                <span className="hero__overlay-icon">
-                  <img data-theme-icon src={verified} alt="" width="16" height="16" />
-                </span>
-              </div>
             </div>
           </div>
         </div>
@@ -114,22 +89,16 @@ export default function Home() {
           <div className="section__head section__head--row">
             <div>
               <h2>{t("Browse Services")}</h2>
-              <p>{t("Explore professionals by service category.")}</p>
             </div>
             <Link to="/services" className="textlink">
               {t("View All Services")} <img data-theme-icon src={arrow16} alt="" width="16" height="16" />
             </Link>
           </div>
-          <div className="cats">
-            {CATEGORIES.map((c) => (
-              <Link key={c.name} to={`/providers?category=${encodeURIComponent(c.name)}`} className="cat">
-                <span className="cat__left">
-                  <span className="cat__icon">
-                    <img src={c.icon} alt="" width="24" height="24" />
-                  </span>
-                  <span className="cat__name">{t(c.name)}</span>
-                </span>
-                <img data-theme-icon src={chevron} alt="" width="20" height="20" />
+          <div className="trade-directory">
+            {trades.map((name) => (
+              <Link key={name} to={`/providers?category=${encodeURIComponent(name)}`}>
+                <TradeIllustration name={name} />
+                <span>{t(name)}</span>
               </Link>
             ))}
           </div>
@@ -138,8 +107,8 @@ export default function Home() {
       <section className="section section--tint section--bordered" id="how-it-works">
         <div className="container container--stack container--center">
           <div className="section__head section__head--center">
-            <h2>{t("Two Simple Ways to Get Help")}</h2>
-            <p>{t("Choose the hiring method that best fits your schedule and requirements.")}</p>
+            <h2>{t("How It Works")}</h2>
+            <p>{t("Choose a provider yourself or let providers come to you.")}</p>
           </div>
           <div className="ways">
             <article className="way">
@@ -180,8 +149,7 @@ export default function Home() {
       <section className="section section--white" id="why-lenny">
         <div className="container container--stack container--center">
           <div className="section__head section__head--center">
-            <h2>{t("Hire with More Confidence")}</h2>
-            <p>{t("Clear information to help you evaluate and choose the right partner.")}</p>
+            <h2>{t("What to look for in a provider")}</h2>
           </div>
           <div className="trust">
             {TRUST.map((tr) => (

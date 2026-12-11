@@ -2,6 +2,13 @@ import { AM_ADMIN } from "./am_admin.js";
 import { AM_API } from "./am_api.js";
 import { AM_PROVIDER } from "./am_provider.js";
 export const AM = {
+  "Choose a provider yourself or let providers come to you.": "ባለሙያ ራስዎ ይምረጡ ወይም ባለሙያዎች ሀሳብ እንዲያቀርቡልዎ ይፍቀዱ።",
+  "What to look for in a provider": "ባለሙያ ሲመርጡ ማየት ያለብዎት",
+  "Email": "ኢሜይል",
+  "Phone": "ስልክ",
+  "Find skilled help": "በአዲስ አበባ",
+  "in Addis Ababa.": "ብቁ ባለሙያ ያግኙ።",
+  "Choose a local professional or post a job and compare proposals from providers near you.": "በአቅራቢያዎ ያለ ባለሙያ ይምረጡ ወይም ሥራ ይለጥፉና ከአገልግሎት ሰጪዎች የሚቀርቡ ሀሳቦችን ያወዳድሩ።",
   "You’re offline. Reconnect before saving changes.": "ከመስመር ውጭ ነዎት። ለውጦችን ከማስቀመጥዎ በፊት እንደገና ይገናኙ።",
   "Connection interrupted. Please try again shortly.": "ግንኙነቱ ተቋርጧል። እባክዎ ትንሽ ቆይተው ይሞክሩ።",
   "Showing the last loaded dashboard.": "በመጨረሻ የተጫነውን ዳሽቦርድ እያሳየ ነው።",

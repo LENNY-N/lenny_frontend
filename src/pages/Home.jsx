@@ -96,7 +96,7 @@ export default function Home() {
           </div>
           <div className="trade-directory">
             {trades.map((name) => (
-              <Link key={name} to={`/providers?category=${encodeURIComponent(name)}`}>
+              <Link key={name} to={`/providers?category=${encodeURIComponent(name === "Cleaning" ? "House Cleaning" : name)}`}>
                 <TradeIllustration name={name} />
                 <span>{t(name)}</span>
               </Link>
